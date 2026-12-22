@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l04",
+  "task": "debug",
+  "concept": "debugging",
+  "textKey": "w1_l04",
+  "rooms": [
+    {
+      "map": [
+        "#B.D",
+        "#.##",
+        "#S##"
+      ],
+      "facing": "north"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "robot.turn",
+    "robot.repair"
+  ],
+  "tidyBlocks": 6,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "robot.move"
+      },
+      {
+        "id": "n2",
+        "type": "robot.move"
+      },
+      {
+        "id": "n3",
+        "type": "robot.repair"
+      },
+      {
+        "id": "n4",
+        "type": "robot.turn",
+        "fields": {
+          "direction": "left"
+        }
+      },
+      {
+        "id": "n5",
+        "type": "robot.move"
+      },
+      {
+        "id": "n6",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "robot.move"
+      },
+      {
+        "id": "n2",
+        "type": "robot.move"
+      },
+      {
+        "id": "n3",
+        "type": "robot.repair"
+      },
+      {
+        "id": "n4",
+        "type": "robot.turn",
+        "fields": {
+          "direction": "right"
+        }
+      },
+      {
+        "id": "n5",
+        "type": "robot.move"
+      },
+      {
+        "id": "n6",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "highlight",
+        "node": "n4"
+      }
+    }
+  ]
+}

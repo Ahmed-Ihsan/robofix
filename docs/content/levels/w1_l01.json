@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l01",
+  "task": "build",
+  "concept": "sequence",
+  "textKey": "w1_l01",
+  "rooms": [
+    {
+      "map": [
+        "S.D"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move"
+  ],
+  "tidyBlocks": 2,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "robot.move"
+      },
+      {
+        "id": "n2",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "robot.move"
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}

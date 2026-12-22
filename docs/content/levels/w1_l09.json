@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l09",
+  "task": "build",
+  "concept": "if_else",
+  "textKey": "w1_l09",
+  "rooms": [
+    {
+      "map": [
+        "S...",
+        "###.",
+        "###D",
+        "####"
+      ],
+      "facing": "east"
+    },
+    {
+      "map": [
+        "S..#",
+        "##.#",
+        "##.#",
+        "##D#"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "robot.turn",
+    "core.repeat",
+    "core.if_else",
+    {
+      "type": "robot.path_clear",
+      "allow": {
+        "direction": [
+          "ahead"
+        ]
+      }
+    }
+  ],
+  "maxBlocks": 6,
+  "tidyBlocks": 4,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 6
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "core.if_else",
+              "inputs": {
+                "condition": {
+                  "id": "n3",
+                  "type": "robot.path_clear",
+                  "fields": {
+                    "direction": "ahead"
+                  }
+                }
+              },
+              "bodies": {
+                "then": [
+                  {
+                    "id": "n4",
+                    "type": "robot.move"
+                  }
+                ],
+                "else": [
+                  {
+                    "id": "n5",
+                    "type": "robot.turn",
+                    "fields": {
+                      "direction": "right"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "core.repeat",
+              "bodies": {
+                "body": [
+                  {
+                    "id": "h2",
+                    "type": "core.if_else",
+                    "inputs": {
+                      "condition": {
+                        "id": "h3",
+                        "type": "robot.path_clear",
+                        "fields": {
+                          "direction": "ahead"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "then": [
+                        {
+                          "id": "h4",
+                          "type": "robot.move"
+                        }
+                      ],
+                      "else": []
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l07",
+  "task": "reorder",
+  "concept": "patterns",
+  "textKey": "w1_l07",
+  "rooms": [
+    {
+      "map": [
+        "S.###",
+        "#B.##",
+        "##B.#",
+        "###BD"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [],
+  "maxBlocks": 7,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 3
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "robot.turn",
+              "fields": {
+                "direction": "left"
+              }
+            },
+            {
+              "id": "n3",
+              "type": "robot.repair"
+            },
+            {
+              "id": "n4",
+              "type": "robot.move"
+            },
+            {
+              "id": "n5",
+              "type": "robot.turn",
+              "fields": {
+                "direction": "right"
+              }
+            },
+            {
+              "id": "n6",
+              "type": "robot.move"
+            }
+          ]
+        }
+      },
+      {
+        "id": "n7",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 3
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "robot.move"
+            },
+            {
+              "id": "n3",
+              "type": "robot.turn",
+              "fields": {
+                "direction": "right"
+              }
+            },
+            {
+              "id": "n4",
+              "type": "robot.move"
+            },
+            {
+              "id": "n5",
+              "type": "robot.repair"
+            },
+            {
+              "id": "n6",
+              "type": "robot.turn",
+              "fields": {
+                "direction": "left"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "n7",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "place",
+        "moves": [
+          {
+            "node": "n4",
+            "parent": "n1",
+            "body": "body",
+            "index": 0
+          },
+          {
+            "node": "n5",
+            "parent": "n1",
+            "body": "body",
+            "index": 1
+          }
+        ]
+      }
+    }
+  ]
+}

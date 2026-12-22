@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboFix screen designs</title>
+<style>
+/*FONTS*/
+:root{
+  --ink:#14204a;--soft:#53608a;--cobalt:#2348bd;--deep:#1a368f;--wall:#3a62da;
+  --floor:#dce6fb;--bed:#edf2fc;--line:#d3ddf2;--white:#fff;
+  --marigold:#ffb31f;--amber:#d98a00;--coral:#ef5a43;--mint:#2fc7a0;
+  --motion:#2d5be3;--motion-d:#1d3fa8;--act:#c93a22;--act-d:#942614;
+  --loop:#0b7a64;--loop-d:#065444;--decide:#7a3cc2;--decide-d:#56268e;
+  --display:"RHD","Red Hat Display",system-ui,sans-serif;--text:"RHT","Red Hat Text",system-ui,sans-serif;--mono:"RHM","Adwaita Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--white);color:var(--ink);font:500 17px/1.55 var(--text)}
+svg{display:block}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px}
+h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+
+/* opening */
+.open{background:var(--deep);color:#fff}
+.open .wrap{display:grid;grid-template-columns:minmax(300px,1fr) auto minmax(240px,.72fr);gap:64px;align-items:center;padding-top:56px;padding-bottom:64px}
+.open h1{font-size:clamp(40px,4.6vw,68px)}
+.open p{max-width:44ch;margin:20px 0 0;color:#d5e0fb}
+.open a{color:#ffc95c;text-underline-offset:4px}.open a:focus-visible{outline:4px solid #7fe3c9;outline-offset:4px;border-radius:4px}
+.notes{display:grid;gap:26px;margin:0}.notes dt{font:800 19px/1.2 var(--display)}.notes dd{margin:4px 0 0;color:#d5e0fb;font-size:15.5px;max-width:34ch}
+
+.set{padding:72px 0 8px}
+.set+.set{padding-top:64px}
+.set h2{font-size:36px}.set .lead{max-width:62ch;margin:10px 0 0;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:44px 28px;margin-top:32px}
+figure{margin:0;width:300px}
+figure.wide{width:100%}
+figcaption{margin-top:16px;font-size:15px;line-height:1.45;color:var(--soft)}
+figcaption b{display:block;font:800 18px/1.25 var(--display);color:var(--ink);margin-bottom:3px}
+
+/* device: everything inside is drawn in real dp, then scaled */
+.dev{width:360px;height:760px;zoom:.8;border-radius:44px;outline:8px solid var(--ink);margin:8px;background:var(--bed);overflow:hidden;position:relative;display:flex;flex-direction:column;font:600 16px/1.35 var(--text);color:var(--ink);isolation:isolate}
+.open .dev{zoom:.92;outline-color:#0d1738}
+.dev.tab{width:1060px;height:640px;zoom:.92;border-radius:34px}
+.shop{background:var(--cobalt);color:#fff;padding:14px 16px 34px}
+.bar{display:flex;align-items:center;gap:4px;height:48px;margin:0 -8px 8px}
+.bar h3{font-size:20px;flex:1;letter-spacing:-.01em;padding-inline-start:4px}
+.ib{width:48px;height:48px;border:0;background:none;color:inherit;display:grid;place-items:center;border-radius:14px;flex:none}
+.ib.hot{background:var(--marigold);color:var(--ink)}
+.rooms{display:flex;justify-content:center;gap:4px;margin:0 auto 12px;font-size:14px;width:max-content;background:var(--deep);border-radius:99px;padding:4px}
+.rooms span{padding:5px 14px;border-radius:99px;color:#cdd9fb;display:flex;gap:5px;align-items:center}.rooms .on{background:#fff;color:var(--ink);font-weight:700}
+.board{margin:0 auto}
+.bench{flex:1;min-height:0;background:var(--bed);border-radius:24px 24px 0 0;margin-top:-22px;padding:16px 14px 0;overflow:hidden;position:relative}
+.bench.more:after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(#edf2fc00,#edf2fc);z-index:4}
+
+/* blocks */
+.b{--c:var(--motion);--d:var(--motion-d);background:var(--c);color:#fff;border-radius:11px;box-shadow:inset 0 -3px 0 var(--d);position:relative;margin-bottom:4px}
+.b:after{content:"";position:absolute;inset-inline-start:24px;bottom:-6px;width:24px;height:6px;border-radius:0 0 6px 6px;background:var(--d);z-index:2}
+.act{--c:var(--act);--d:var(--act-d)}.loop{--c:var(--loop);--d:var(--loop-d)}.decide{--c:var(--decide);--d:var(--decide-d)}
+.hd{height:48px;display:flex;align-items:center;gap:10px;padding-block:0 2px;padding-inline:12px 4px;white-space:nowrap}
+.hd .g{margin-inline-start:auto;opacity:.65;padding:0 6px}
+.well{margin-inline-start:14px;background:var(--bed);border-start-start-radius:11px;border-end-start-radius:11px;padding-block:6px;padding-inline:6px 0;min-height:46px}
+.well>.b:last-child{margin-bottom:2px}.ft{height:15px}
+.el{height:36px}
+.n{background:#fff;color:var(--ink);border-radius:8px;padding:3px 11px;font-weight:700}
+.q{background:#fff;color:var(--decide-d);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+.q.empty{background:#ffffff2e;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.on-now{outline:4px solid var(--marigold);outline-offset:1px;z-index:3}.sel{outline:3px solid var(--ink);outline-offset:2px;z-index:3}.bad{outline:4px solid var(--coral);outline-offset:1px;z-index:3}
+.gone{opacity:.3}.land{height:10px;border-radius:9px;background:var(--marigold);margin:2px 0 6px}
+.lift{position:absolute;z-index:5;width:228px;filter:drop-shadow(0 12px 14px #14204a55);rotate:-3deg}
+.gap{height:44px;border-radius:11px;border:2px dashed #9fb0dc}
+.tools{display:flex;gap:4px;background:#fff;border-radius:14px;padding:2px;width:max-content;margin:8px 0 8px;box-shadow:0 0 0 1px var(--line)}.tools .ib{height:44px;color:var(--ink)}
+.box{background:#fff;padding:10px 12px 4px;display:flex;gap:4px;box-shadow:0 -1px 0 var(--line)}
+.t{flex:1;max-width:84px;text-align:center;font-size:12.5px;font-weight:700}
+.t i{display:grid;place-items:center;height:46px;border-radius:13px;background:var(--c);box-shadow:inset 0 -3px 0 var(--d);color:#fff;margin:0 2px 4px;padding-bottom:3px}
+.t.motion{--c:var(--motion);--d:var(--motion-d)}
+.bin{height:85px;align-items:center;justify-content:center;gap:10px;background:#fde3de;color:var(--act-d);font-weight:700}
+.ctl{background:#fff;padding:8px 12px 18px;display:flex;gap:6px;align-items:center}
+.btn{height:52px;border-radius:16px;border:0;background:var(--bed);color:var(--ink);font:700 16px var(--text);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;white-space:nowrap}
+.go{background:var(--marigold);box-shadow:inset 0 -4px 0 var(--amber);flex:1;font:800 18px var(--display);padding-bottom:4px}
+button.btn,button.ib{cursor:pointer}button:focus-visible{outline:4px solid #7fe3c9;outline-offset:2px}
+.say{position:relative;z-index:5;margin:4px 12px 10px;background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:15.5px;line-height:1.35;box-shadow:0 0 0 2px var(--coral)}
+.say.ok{box-shadow:0 0 0 2px var(--mint)}
+.dim{position:absolute;inset:0;background:#14204ab8;z-index:6}
+.sheet{position:absolute;inset:auto 0 0;background:#fff;border-radius:28px 28px 0 0;padding:24px 20px 20px;z-index:7}
+.sheet h3{font-size:24px;margin-bottom:8px}.sheet p{margin:0 0 16px;font-weight:500}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{height:6px;flex:1;border-radius:9px;background:var(--line)}.dots .y{background:var(--marigold)}
+.opt{display:flex;align-items:center;gap:14px;min-height:64px;border-radius:16px;background:#f2eafb;color:var(--decide-d);padding:0 16px;margin-bottom:10px;font-weight:700}
+pre{margin:0 0 14px;background:var(--ink);color:#e7edff;border-radius:16px;padding:16px 0;font:500 15px/1.9 var(--mono);direction:ltr}
+pre span{display:block;padding:0 16px}pre .hl{background:#33447f;box-shadow:inset 4px 0 0 var(--marigold)}pre em{font-style:normal;color:#ffc95c}pre u{text-decoration:none;color:#74e3c6}
+.full{flex:1;display:flex;flex-direction:column;background:var(--cobalt);color:#fff;position:relative}
+.full .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.full .c h3{font-size:44px}.full p{text-wrap:balance;margin:12px 0 0;font-weight:500;font-size:17px;color:#e3eafe}
+.foot{padding:0 20px 28px;display:grid;gap:10px}.foot .btn{height:58px}.ghost{background:var(--deep);color:#fff}
+.tidy{display:inline-flex;gap:8px;align-items:center;background:var(--deep);border-radius:99px;padding-block:9px;padding-inline:12px 18px;margin-top:20px;font-weight:700}
+.plain{flex:1;background:#fff;padding:14px 20px;display:flex;flex-direction:column}.plain .bar{margin:0 -12px 8px}
+.li{display:flex;align-items:center;gap:14px;min-height:62px;border-bottom:1px solid var(--line)}.li>:last-child{margin-inline-start:auto}.li .v{color:var(--soft);display:flex;gap:4px;align-items:center}
+.sw{width:54px;height:32px;border-radius:99px;background:#a9b5d4;position:relative}.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;inset-inline-start:4px}.sw.y{background:var(--loop)}.sw.y:after{inset-inline-start:26px}
+.plain h4{font:800 19px/1.25 var(--display);margin:14px 0 4px}.plain p{margin:0 0 6px;font-weight:500;font-size:15.5px;color:#3c4873}
+.ask{font:800 34px/1 var(--display);background:var(--bed);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.pair{display:flex;flex:1;min-height:0}.pair .shop{width:52%;display:flex;flex-direction:column;padding-bottom:20px}.pair .mid{flex:1;display:grid;place-content:center}.pair .work{flex:1;display:flex;flex-direction:column}.pair .bench{border-radius:0;margin:0;padding:22px 20px 0}
+
+/* visual system */
+.sys{display:grid;grid-template-columns:repeat(12,1fr);gap:48px 40px;margin-top:32px}
+.sys h3{font-size:22px;margin-bottom:16px}
+.sys>div{min-width:0}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.cols div{padding:56px 14px 14px;font-size:14px;line-height:1.3}.cols b{display:block;font:800 16px var(--display)}
+.pieces{display:flex;gap:28px;flex-wrap:wrap}.pieces div{font-size:14.5px;text-align:center;font-weight:600}.pieces svg{margin:0 auto 8px}
+.icons{display:flex;flex-wrap:wrap;gap:22px 24px;color:var(--ink)}
+.spec{font-size:15px;color:var(--soft)}.spec strong{display:block;color:var(--ink)}
+.demo-b{background:var(--bed);border-radius:20px;padding-block:20px;padding-inline:20px 0;overflow:hidden;font-weight:600}
+footer{padding:72px 0 64px;color:var(--soft);font-size:15px}
+.mv{transition:transform .42s cubic-bezier(.5,0,.3,1)}
+@media(max-width:1180px){.open .wrap{grid-template-columns:1fr auto;gap:40px}.notes{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.wrap{padding:0 20px}.open .wrap{grid-template-columns:1fr;justify-items:start}.open .dev{zoom:.84}.notes{grid-template-columns:1fr}figure.wide{overflow-x:auto}.sys{display:block}.sys>div{margin-bottom:44px}.cols{grid-template-columns:repeat(2,1fr)}.row{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.mv{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <g id="bolt" stroke="#14204a" stroke-width="2.2" stroke-linejoin="round">
+  <rect x="-18" y="-20" width="30" height="9" rx="4.5" fill="#14204a"/><rect x="-18" y="11" width="30" height="9" rx="4.5" fill="#14204a"/>
+  <path d="M-12-20v4M-5-20v4M2-20v4M-12 16v4M-5 16v4M2 16v4" stroke="#6b7bb0" stroke-width="2"/>
+  <rect x="-19" y="-15" width="36" height="30" rx="11" fill="#ffb31f"/><path d="M-17.5 5v0c0 5 4 8.500 9 8.500h16c5 0 8-3 8.500-8.500z" fill="#e89a08" stroke="none"/>
+  <rect x="3" y="-10.500" width="11" height="21" rx="5.500" fill="#14204a"/><circle cx="8.700" cy="-4.500" r="2.600" fill="#74f0d0" stroke="none"/><circle cx="8.700" cy="4.500" r="2.600" fill="#74f0d0" stroke="none"/>
+  <circle cx="-8" cy="0" r="5" fill="#fff"/><circle cx="-8" cy="0" r="1.600" fill="#14204a" stroke="none"/>
+  <path d="M17-6l6 6-6 6z" fill="#fff"/>
+ </g>
+ <g id="broken" stroke="#14204a" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="-16" y="-16" width="32" height="32" rx="8" fill="#ef5a43"/><path d="M-14.800 7c0 5 3 7.800 7 7.800H8c4 0 6.800-3 6.800-7.800z" fill="#c93a22" stroke="none"/>
+  <rect x="-9.500" y="-10" width="19" height="17" rx="4" fill="#fff"/><path d="M-5-6L0-1M0-6L-5-1M2.500 3.500h3M-5 3.500h3" fill="none"/><path d="M4-10l-2.500 5 4 1-2 5" fill="none" stroke="#ef5a43"/>
+ </g>
+ <g id="fixed" stroke="#14204a" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="-16" y="-16" width="32" height="32" rx="8" fill="#2fc7a0"/><path d="M-14.800 7c0 5 3 7.800 7 7.800H8c4 0 6.800-3 6.800-7.800z" fill="#189a79" stroke="none"/>
+  <rect x="-9.500" y="-10" width="19" height="17" rx="4" fill="#fff"/><path d="M-5-1.500l3.500 3.500L5-5" fill="none" stroke-width="3"/>
+ </g>
+ <g id="dock" stroke="#14204a" stroke-width="2.200" stroke-linejoin="round"><circle r="18" fill="#fff"/><circle r="18" fill="none" stroke="#2fc7a0" stroke-width="4"/><path d="M2.500-11L-7 2h6l-2 9.500L7-2.500H1z" fill="#ffb31f"/></g>
+</defs></svg>
+
+<header class="open"><div class="wrap">
+ <div><h1>RoboFix screen designs</h1>
+ <p>A puzzle game about repairing a space station with code. Press Run to watch one program fix two different rooms, or Step to follow it block by block.</p>
+ <p>This page is for review. The level at the top is an animated drawing, not the app.</p>
+ <p><a href="2026-12-22-robofix-screens-ar.html">See the Arabic version</a></p></div>
+ <div id="live"></div>
+ <dl class="notes">
+  <div><dt>Workshop</dt><dd>Always visible. Pale floor makes Bolt, machines and the dock easy to see.</dd></div>
+  <div><dt>Workbench</dt><dd>The player's program. Loops and decisions wrap around the blocks they control.</dd></div>
+  <div><dt>Toolbox</dt><dd>Only the blocks this level needs. Tap to add one, or drag it up.</dd></div>
+ </dl>
+</div></header>
+<main class="wrap" id="m"></main>
+
+<script>
+/* ---------- icons: one 24px grid, one line weight ---------- */
+const P={back:'M15 5l-7 7 7 7',restart:'M4 5v5h5M4.600 10A8 8 0 1 1 4 14',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',bulb:'M9 18h6M10 21h4M8.500 15c-1.700-1.300-2.500-3-2.500-5a6 6 0 0 1 12 0c0 2-.8 3.700-2.500 5z',
+play:'M8 5l11 7-11 7z',stop:'M7 7h10v10H7z',undo:'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3',redo:'M16 5l4 4-4 4M20 9H10a5.500 5.500 0 0 0 0 11h3',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',
+right:'M6 20v-7a4 4 0 0 1 4-4h9M14 4l5 5-5 5',left:'M18 20v-7a4 4 0 0 0-4-4H5M10 4L5 9l5 5',wrench:'M14.500 9.500L5 19M20 7a5 5 0 0 1-6.700 4.700M17 4a5 5 0 0 0-4.700 6.700M20 7l-3 1-1-1 1-3',
+loop:'M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1',fork:'M12 20v-6M12 14L6 8V4M12 14l6-6V4M3.500 6.500L6 4l2.500 2.500M15.500 6.500L18 4l2.500 2.500',ask:'M12 3l9 9-9 9-9-9zM12 8.500v4.500M12 15.800v.1',
+copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',lock:'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',check:'M5 12.500l4.500 4.500L19 7',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100',
+next:'M9 5l7 7-7 7',out:'M8 16L18 6M10 6h8v8',grip:'M9 6v.1M15 6v.1M9 12v.1M15 12v.1M9 18v.1M15 18v.1',sound:'M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6',music:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18M19 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 19 16',speed:'M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5',calm:'M4 9h10M4 15h16M18 9h2',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',people:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5M17 12a2.300 2.300 0 1 0 0-4.600A2.300 2.300 0 0 0 17 12M16.500 14.500c3 0 5 1.800 5 4.500',tidy:'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z',warn:'M12 4l9 16H3zM12 10v4.500M12 17.200v.1'};
+const ic=(n,s=24,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill||(n=='play'||n=='stop'||n=='tidy'?'currentColor':'none')}" stroke="currentColor" stroke-width="${n=='grip'?3:2.3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- Bolt, front view ---------- */
+const bolt=(w=200)=>`<svg width="${w}" viewBox="-24 0 268 236" role="img" aria-label="Bolt, a yellow repair robot holding a wrench"><g stroke="#14204a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M110 40V18" fill="none"/><circle cx="110" cy="15" r="9" fill="#ef5a43"/>
+<path d="M58 146c-22 2-32 14-32 32" fill="none" stroke-width="24"/><path d="M58 146c-22 2-32 14-32 32" fill="none" stroke="#ffb31f" stroke-width="12"/><circle cx="26" cy="182" r="11" fill="#fff"/>
+<path d="M162 152c24 4 42-4 50-24" fill="none" stroke-width="24"/><path d="M162 152c24 4 42-4 50-24" fill="none" stroke="#ffb31f" stroke-width="12"/>
+<g transform="translate(217 116) rotate(12)"><path d="M-8 26V-28a22 22 0 0 1-8-34v17l16 9 16-9v-17a22 22 0 0 1-8 34v54a8 8 0 0 1-16 0z" fill="#dce6fb"/></g><circle cx="214" cy="124" r="12" fill="#fff"/>
+<rect x="62" y="192" width="96" height="36" rx="18" fill="#14204a"/><path d="M82 210h.1M101 210h.1M120 210h.1M139 210h.1" stroke="#7f90c8" stroke-width="10"/>
+<rect x="54" y="122" width="112" height="78" rx="26" fill="#fff"/><path d="M57 174c2 14 12 23 24 23h58c12 0 22-9 24-23z" fill="#cddaf6" stroke="none"/><rect x="54" y="122" width="112" height="78" rx="26" fill="none"/>
+<path d="M114 136l-20 27h14l-4 21 22-29h-14z" fill="#ffb31f" stroke-width="5"/>
+<rect x="26" y="66" width="18" height="34" rx="8" fill="#dce6fb"/><rect x="176" y="66" width="18" height="34" rx="8" fill="#dce6fb"/>
+<rect x="38" y="38" width="144" height="90" rx="36" fill="#ffb31f"/><path d="M42 100c5 15 17 25 32 25h72c15 0 27-10 32-25z" fill="#e89a08" stroke="none"/><rect x="38" y="38" width="144" height="90" rx="36" fill="none"/>
+<rect x="56" y="54" width="108" height="52" rx="25" fill="#14204a"/></g>
+<rect x="80" y="67" width="15" height="26" rx="7.500" fill="#74f0d0"/><rect x="125" y="67" width="15" height="26" rx="7.500" fill="#74f0d0"/><path d="M70 74c2-6 5-9 11-11" stroke="#5366a8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- workshop floor ---------- */
+const board=(rows,o={})=>{const T=48,W=rows[0].length*T,H=rows.length*T;let floor='',things='';
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{const X=x*T+1.5,Y=y*T+1.5,k=x+','+y,m=(o.mark||{})[k];
+  floor+=c=='#'?`<rect x="${X}" y="${Y}" width="45" height="45" rx="9" fill="#17307f"/><rect x="${X}" y="${Y}" width="45" height="38" rx="9" fill="#3a62da"/><path d="M${X+13} ${Y+19}h19" stroke="#2a4dba" stroke-width="4" stroke-linecap="round"/>`
+   :`<rect x="${X}" y="${Y}" width="45" height="45" rx="9" fill="#b3c5ef"/><rect x="${X}" y="${Y}" width="45" height="42" rx="9" fill="${m=='pick'?'#ffe3a6':m=='bad'?'#ffd2ca':'#dce6fb'}"/>`+(m?`<rect x="${X+1}" y="${Y+1}" width="43" height="43" rx="8" fill="none" stroke="${m=='bad'?'#ef5a43':'#ffb31f'}" stroke-width="4"/>`:'');
+  const u={B:'broken',F:'fixed',D:'dock'}[c];if(u)things+=`<use href="#${u}" x="${X+22.5}" y="${Y+21}" data-k="${k}"/>`}));
+ const [bx,by]=(o.at||'0,0').split(',').map(Number);
+ return `<svg class="board" width="${W*(o.s||1)}" height="${H*(o.s||1)}" viewBox="0 -2 ${W} ${H+4}" role="img" aria-label="${o.label||'Workshop floor'}">${floor}${things}<g class="mv bot" style="transform-box:view-box;transform-origin:0 0;transform:translate(${(bx*T+24)/W*100}%,${(by*T+22.5)/(H+4)*100}%) rotate(${o.dir||0}deg)"><use href="#bolt" transform="translate(-1 0) scale(.9)"/></g></svg>`};
+
+/* ---------- blocks ---------- */
+const grip=`<span class="g">${ic('grip',22)}</span>`;
+const st=(k,i,t,c='',id='')=>`<div class="b ${k} ${c}" ${id&&`data-b="${id}"`}><div class="hd">${ic(i)}<span>${t}</span>${grip}</div></div>`;
+const wrap=(k,i,t,body,o={})=>`<div class="b ${k} ${o.c||''}" ${o.id?`data-b="${o.id}"`:''}><div class="hd">${ic(i)}<span>${t}</span>${grip}</div><div class="well">${body}</div>${o.els?`<div class="hd el"><span>Else</span></div><div class="well">${o.els}</div>`:''}<div class="ft"></div></div>`;
+const mv=(c,id)=>st('motion','up','Move forward',c,id),tr=c=>st('motion','right','Turn right',c),tl=c=>st('motion','left','Turn left',c),rp=(c,id)=>st('act','wrench','Repair',c,id);
+const rep=(n,b,o)=>wrap('loop','loop',`Repeat <span class="n">${n}</span> times`,b,o);
+const iff=(q,b,o)=>wrap('decide','fork',`If <span class="q ${q=='choose one'?'empty':''}">${q}</span>`,b,o);
+const BR='on a broken machine',PA='path ahead is clear';
+const L8=(o={})=>rep(6,mv(o.m,'m')+(o.land||'')+iff(BR,o.inside||rp(o.r,'r'),{c:o.i,id:'i'}),{c:o.l,id:'l'});
+const tile=(k,i,t)=>`<div class="t ${k}"><i>${ic(i)}</i>${t}</div>`;
+const TM=tile('motion','up','Move'),TT=tile('motion','right','Turn'),TR=tile('act','wrench','Repair'),TL=tile('loop','loop','Repeat'),TI=tile('decide','fork','If'),TE=tile('decide','fork','If/else');
+const box=(...t)=>`<div class="box">${t.join('')}</div>`,B8=box(TM,TR,TL,TI);
+const ib=(n,c='')=>`<span class="ib ${c}">${ic(n)}</span>`;
+const bar=(t,hot)=>`<div class="bar">${ib('back')}<h3>${t}</h3>${ib('restart')}${ib('code')}${ib('bulb',hot?'hot':'')}</div>`;
+const rooms=(n,done)=>`<div class="rooms"><span class="${n==1?'on':''}">${done?ic('check',16):''}Room 1</span><span class="${n==2?'on':''}">Room 2</span></div>`;
+const ctl=(run)=>`<div class="ctl">${ib('undo')}${ib('redo')}<span class="btn">Step</span><span class="btn go">${ic(run?'stop':'play',22)}${run?'Reset':'Run'}</span></div>`;
+const R1=['SB.B..D'],s8=328/336;
+const top8=(o={})=>`<div class="shop">${bar('Level 8',o.hot)}${rooms(1)}${board(o.rows||R1,{s:s8,at:o.at,mark:o.mark})}</div>`;
+const bench=(h,c='')=>`<div class="bench ${c}">${h}</div>`;
+const sheet=h=>`<div class="dim"></div><div class="sheet">${h}</div>`;
+const btn=(t,c='',i)=>`<span class="btn ${c}">${i?ic(i,22):''}${t}</span>`;
+let N=0;const S=(t,d,h,c='')=>`<figure class="${c}"><div class="dev ${c?'tab':''}">${h}</div><figcaption><b>${++N}. ${t}</b>${d}</figcaption></figure>`;
+const set=(t,l,h)=>`<section class="set"><h2>${t}</h2><p class="lead">${l}</p><div class="row">${h}</div></section>`;
+
+/* ---------- level map ---------- */
+const nodes=[[66,70],[180,70],[294,70],[294,190],[180,190],[66,190],[66,310],[180,310],[294,310],[294,430]],names=['Wake up, Bolt!','First repair','Around the corner','Wrong turn','Say it once','Where will Bolt stop?','Mixed-up stairs','Check first','Find the way','Restart the station'],tidy=[1,1,0,1,1,0,0];
+const levelMap=()=>{const pth=n=>'M'+nodes.slice(0,n).map(p=>p.join(' ')).join('L');
+ return `<svg width="360" height="500" viewBox="0 0 360 500" role="img" aria-label="Station map with ten levels"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${pth(10)}" stroke="#17307f" stroke-width="30"/><path d="${pth(10)}" stroke="#3a62da" stroke-width="18"/><path d="${pth(8)}" stroke="#dce6fb" stroke-width="18"/></g>`+
+ nodes.map(([x,y],i)=>{const done=i<7,now=i==7,f=done?'#fff':now?'#ffb31f':'#17307f';const words=names[i].split(' '),two=names[i].length>13,mid=Math.ceil(words.length/2),a=two?words.slice(0,mid).join(' '):names[i],b=two?words.slice(mid).join(' '):'';
+ return `<rect x="${x-29}" y="${y-29}" width="58" height="60" rx="18" fill="${done?'#a9bdec':now?'#d98a00':'#102463'}"/><rect x="${x-29}" y="${y-29}" width="58" height="56" rx="18" fill="${f}"/>`+
+ (now?`<g transform="translate(${x} ${y-1}) scale(1.05)"><use href="#bolt"/></g>`:done?`<text x="${x}" y="${y+8}" text-anchor="middle" font-family="RHD" font-weight="900" font-size="25" fill="#14204a">${i+1}</text>`:`<g transform="translate(${x-12} ${y-13})" stroke="#8fa6e6" fill="none" stroke-width="2.3" stroke-linejoin="round"><path d="${P.lock}"/></g>`)+
+ (tidy[i]?`<circle cx="${x+25}" cy="${y-25}" r="12" fill="#ffb31f" stroke="#2348bd" stroke-width="3"/><g transform="translate(${x+17} ${y-33}) scale(.66)" fill="#14204a"><path d="${P.tidy}"/></g>`:'')+
+ `<rect x="${x-Math.max(a.length,b.length)*3.7-8}" y="${y+35}" width="${Math.max(a.length,b.length)*7.4+16}" height="${b?38:22}" rx="8" fill="${done||now?'#1a368f':'#2348bd'}"/><g font-family="RHT" font-weight="600" font-size="13.500" fill="${done||now?'#fff':'#c3d1f8'}" text-anchor="middle"><text x="${x}" y="${y+50}">${a}</text><text x="${x}" y="${y+66}">${b}</text></g>`}).join('')+`</svg>`};
+
+/* ---------- screens ---------- */
+const L10=['S.B..','####B','####.','####D'];
+const p10=rep(8,iff(PA,mv(),{els:tr()})+iff(BR,rp()));
+const stairs=['S.###','#B.##','##B.#','###BD'];
+document.getElementById('m').innerHTML=
+set('Getting into a level','A new player goes straight from Play to level 1. Returning players see the station map.',
+ S('Start','One clear action. No sign-up.',`<div class="full"><div class="bar" style="margin:14px 8px 0;justify-content:flex-end">${ib('gear')}</div><div class="c">${bolt(230)}<h3 style="font-size:60px;margin-top:26px">RoboFix</h3><p>Fix the station. Learn to code.</p></div><div class="foot"><span class="btn go">Play</span></div></div>`)+
+ S('Station map','The lit corridor shows progress. A star marks tidy code.',`<div class="full"><div class="bar" style="margin:14px 8px 0">${ib('back')}<h3>Repair Station</h3>${ib('gear')}</div>${levelMap()}<div class="foot" style="margin-top:auto"><span class="btn go">Play level 8</span></div></div>`)+
+ S('Level story','Two short sentences, then the puzzle. Tap anywhere to continue.',top8()+bench('')+B8+ctl()+sheet(`<div style="margin:-92px 0 8px">${bolt(120)}</div><h3>Check first</h3><p>The broken machines keep changing places. Teach Bolt to check before repairing.</p><span class="btn go">Start</span>`)))+
+set('Building a program','Tapping and dragging do the same job, so every player can choose what feels easier.',
+ S('Selected block','Its tools appear below it: move up, move down, copy and delete.',top8()+bench(rep(6,mv('sel')+`<div class="tools">${ib('up')}${ib('down')}${ib('copy')}${ib('trash')}</div>`+iff(BR,rp())),'more')+B8+ctl())+
+ S('Dragging','The yellow line shows where the block will land. The toolbox becomes a bin.',top8()+bench(L8({land:'<div class="land"></div>',r:'gone'})+`<div class="lift" style="inset-inline-start:104px;top:150px">${rp()}</div>`)+`<div class="box bin">${ic('trash')}Drop here to delete</div>`+ctl())+
+ S('Condition picker','Opens from the empty slot in an If block.',top8()+bench(rep(6,mv()+iff('choose one','<div class="gap"></div>',{c:'sel'})))+B8+ctl()+sheet(`<h3 style="margin-bottom:16px">If what is true?</h3><div class="opt">${ic('wrench')}Bolt is on a broken machine</div><div class="two">${btn('Cancel')}</div>`))+
+ S('Longest program','Level 10. The workbench scrolls, and all six blocks fit in the toolbox.',`<div class="shop">${bar('Level 10')}${rooms(1)}${board(L10,{s:.88})}</div>`+bench(p10,'more')+box(TM,TT,TR,TL,TI,TE)+ctl()))+
+set('Running, reading and repairing code','The active block and Bolt always move together, so players can see what each block does.',
+ S('Running','The active block has a yellow outline. Editing is locked until Reset.',top8({rows:['.F.B..D'],at:'3,0'})+bench(L8({r:'on-now'}))+B8+ctl(1))+
+ S('Something went wrong','The message says what happened and points to the block. The hint button lights up after two failed runs.',top8({hot:1,rows:['.F.B..D'],at:'2,0',mark:{'2,0':'bad'}})+bench(rep(6,mv()+rp('bad')))+`<div class="say"><span style="color:var(--coral)">${ic('warn',28)}</span>Nothing to repair here. Check where Bolt is standing.</div>`+ctl(1))+
+ S('Predict level','Level 6. Read the locked program, then tap the tile where Bolt will stop.',`<div class="shop"><div class="bar">${ib('back')}<h3>Level 6</h3>${ib('code')}${ib('bulb')}</div>${board(['.....','.....','.....','.....'],{at:'0,1',mark:{'2,3':'pick'}})}</div>`+bench(`<div style="font:800 19px/1.25 var(--display);margin:0 2px 12px">Where will Bolt stop?</div>`+rep(2,mv()+mv()+tr()).replaceAll('class="g"','class="g" hidden'))+`<div class="ctl"><span class="btn go">Check my answer</span></div>`)+
+ S('Reorder level','Level 7. Every block is already here, so nothing can be added or deleted.',`<div class="shop">${bar('Level 7')}${board(stairs,{s:.95})}</div>`+bench(rep(3,tl()+rp()+mv()+tr()+mv())+mv(),'more')+ctl()))+
+set('Getting help and finishing','Help opens over the level, so players never lose their place.',
+ S('First hint','A question, not an answer. Players decide when they want more.',top8()+bench(L8())+B8+ctl()+sheet(`<div class="dots"><i class="y"></i><i></i><i></i></div><h3>Hint 1 of 3</h3><p>The broken machines are in different places. How can Bolt check?</p><div class="two">${btn('Bigger hint')}${btn('Try it','go')}</div>`))+
+ S('Last hint','Shows part of the program. Skipping appears only after one more failed run.',top8()+bench(L8())+B8+ctl()+sheet(`<div class="dots"><i class="y"></i><i class="y"></i><i class="y"></i></div><h3>Hint 3 of 3</h3><p>Start like this. What belongs inside If?</p><div style="--bed:#fff;margin:0 0 16px">${rep('?',mv()+iff(BR,'<div class="gap"></div>'))}</div><div class="two">${btn('Skip for now')}${btn('Try it','go')}</div>`))+
+ S('Python view','The same program as real code. Tap a line to find its block.',top8()+bench(L8({r:'sel'}))+`<div class="sheet" style="box-shadow:0 -10px 30px #14204a40"><h3>Your program in Python</h3><pre><span><em>for</em> step <em>in</em> <u>range</u>(6):</span><span>    robot.<u>move</u>()</span><span>    <em>if</em> robot.<u>on_broken</u>():</span><span class="hl">        robot.<u>repair</u>()</span></pre>${btn('Back to blocks','go')}</div>`)+
+ S('Level complete','Names the skill, not a score.',`<div class="full"><div class="c">${bolt(200)}<h3 style="margin-top:22px">Fixed!</h3><p>You used <b>if</b>, so Bolt checks before it acts.</p><span class="tidy"><span style="color:var(--marigold)">${ic('tidy')}</span>Tidy code: 4 blocks</span></div><div class="foot"><span class="btn go">Next level</span><div class="two">${btn('Replay','ghost')}${btn('Station map','ghost')}</div></div></div>`))+
+set('Around the game','Quiet, familiar screens for settings and grown-ups.',
+ S('Station restored','Appears after level 10.',`<div class="full"><div class="c">${board(['F.F','.D.','F.F'],{s:1.35,at:'1,1',dir:-90})}<h3 style="font-size:40px;margin-top:30px">Station restored</h3><p>You can put steps in order, find bugs, use loops and make decisions. More worlds are planned.</p></div><div class="foot"><span class="btn go">Station map</span></div></div>`)+
+ S('Settings','Erasing progress asks for confirmation first.',`<div class="plain"><div class="bar">${ib('back')}<h3>Settings</h3></div><div class="li">${ic('sound')}Sound effects<span class="sw y"></span></div><div class="li">${ic('music')}Music<span class="sw"></span></div><div class="li">${ic('speed')}Bolt's speed<span class="v">Normal${ic('next',20)}</span></div><div class="li">${ic('calm')}Less movement<span class="sw"></span></div><div class="li">${ic('globe')}Language<span class="v">English${ic('next',20)}</span></div><div class="li">${ic('people')}For parents<span class="v">${ic('next',20)}</span></div><div class="li" style="color:var(--act);border:0">${ic('trash')}<span style="margin:0">Erase progress</span></div></div>`)+
+ S('For parents','Plain answers to the questions parents ask first.',`<div class="plain"><div class="bar">${ib('back')}<h3>For parents</h3></div><h4 style="margin-top:4px">What your child learns</h4><p>Putting steps in order, finding mistakes, using loops, and making decisions with if and else.</p><h4>Privacy</h4><p>RoboFix works offline. It has no accounts, ads or tracking. Progress stays on this device.</p><h4>How to help</h4><p>Ask: “What did you expect Bolt to do? What did it do instead?”</p><div style="margin-top:auto"><div class="li">Privacy policy<span class="v">${ic('out',20)}</span></div><div class="li">Contact us<span class="v">${ic('out',20)}</span></div><div class="li" style="border:0">Licences<span class="v">${ic('next',20)}</span></div></div></div>`)+
+ S('Grown-up check','Appears before a link opens outside the app. It slows children down but does not prove age.',`<div class="plain"><div class="bar">${ib('back')}<h3>For parents</h3></div></div>`+sheet(`<h3>Ask a grown-up</h3><p>This opens a page outside RoboFix. Answer to continue.</p><div class="ask">17 × 6 = ?</div><div class="two">${btn('Cancel')}${btn('Continue','go')}</div>`)))+
+set('Tablets','The same parts, side by side. Nothing new to learn.',
+ S('Tablet, landscape','Level 9. The corner is in a different place in each room.',`<div class="pair"><div class="shop">${bar('Level 9: Find the way')}<div class="mid">${rooms(1)}${board(['S...','###.','###D','####'],{s:2})}</div></div><div class="work">${bench(rep(6,iff(PA,mv(),{els:tr()})))}${box(TM,TT,TL,TE)}${ctl()}</div></div>`,'wide'))+
+`<section class="set"><h2>Visual system</h2><p class="lead">The rules behind every screen, ready to become the Flutter theme.</p><div class="sys">
+<div style="grid-column:span 7"><h3>Workshop colours</h3><div class="cols">${[['Cobalt','#2348BD','#fff','Workshop'],['Floor','#DCE6FB','#14204a','Tiles'],['Marigold','#FFB31F','#14204a','Bolt, main action'],['Ink','#14204A','#fff','Text, outlines'],['Coral','#EF5A43','#14204a','Broken, mistakes'],['Mint','#2FC7A0','#14204a','Fixed, dock'],['Workbench','#EDF2FC','#14204a','Editor background'],['White','#FFFFFF','#14204a','Panels']].map(c=>`<div style="background:${c[1]};color:${c[2]}"><b>${c[0]}</b>${c[1]}<br>${c[3]}</div>`).join('')}</div></div>
+<div style="grid-column:span 5"><h3>Block colours</h3><div class="cols" style="grid-template-columns:1fr 1fr">${[['Move','#2D5BE3'],['Act','#C93A22'],['Repeat','#0B7A64'],['Decide','#7A3CC2']].map(c=>`<div style="background:${c[1]};color:#fff"><b>${c[0]}</b>${c[1]}</div>`).join('')}</div><p class="spec" style="margin:14px 0 0">Each colour always comes with its own icon and label.</p></div>
+<div style="grid-column:span 5"><h3>Typefaces</h3><div style="font:900 58px/1 var(--display);letter-spacing:-.02em">Station restored</div><p class="spec"><strong>Red Hat Display</strong>Titles and main buttons</p><div style="font:600 24px/1.35 var(--text)">Teach Bolt to check before repairing.</div><p class="spec"><strong>Red Hat Text</strong>Blocks, messages and settings. Never smaller than 12.5 dp</p><div style="font:500 20px/1.4 var(--mono)">robot.on_broken()</div><p class="spec" style="margin-bottom:0"><strong>Adwaita Mono</strong>Python view only</p></div>
+<div style="grid-column:span 7"><h3>How blocks fit together</h3><div class="demo-b">${rep(3,mv()+iff(PA,mv(),{els:tr()}))}</div><p class="spec" style="margin:14px 0 0">A block that controls others wraps around them. Every row is at least 48 dp tall, except the Else label, which is not a separate control.</p></div>
+<div style="grid-column:span 5"><h3>Pieces on the map</h3><div class="pieces">${[['bolt','Bolt'],['broken','Broken'],['fixed','Fixed'],['dock','Dock']].map(x=>`<div><svg width="84" height="84" viewBox="-25 -25 50 50"><use href="#${x[0]}"/></svg>${x[1]}</div>`).join('')}</div></div>
+<div style="grid-column:span 7"><h3>Icons</h3><div class="icons">${Object.keys(P).filter(k=>!['ask'].includes(k)).map(k=>ic(k,28)).join('')}</div></div>
+</div></section><footer>The level names, block names and rules on these screens match the written specification.</footer>`;
+
+/* ---------- animated level at the top ---------- */
+const ROOMS=['SB.B..D','S.B.BBD'],live=document.getElementById('live');
+let room=0,x=0,job=null,timer=0,left;
+live.innerHTML=`<div class="dev"><div class="shop">${bar('Level 8')}<div id="rm"></div><div id="bd"></div></div>${bench(L8())}<div class="say ok" id="ms" role="status" hidden></div>${B8}<div class="ctl">${ib('undo')}${ib('redo')}<button class="btn" id="step">Step</button><button class="btn go" id="run"></button></div></div>`;
+const $=s=>live.querySelector(s),label=r=>$('#run').innerHTML=ic(r?'stop':'play',22)+(r?'Reset':'Run');
+const light=id=>live.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('on-now',e.dataset.b==id));
+const say=t=>{$('#ms').hidden=!t;$('#ms').innerHTML=t?`<span style="color:var(--loop)">${ic('check',28)}</span>${t}`:''};
+function show(n){room=n;x=0;left=new Set([...ROOMS[n]].map((c,i)=>c=='B'?i:-1).filter(i=>i>=0));$('#rm').innerHTML=rooms(n+1,n>0);$('#bd').innerHTML=board([ROOMS[n]],{s:s8})}
+function* play(){for(let n=0;n<2;n++){if(n){say('');show(1);light('');yield}
+ for(let i=0;i<6;i++){light('m');x++;$('.bot').style.transform=`translate(${(x*48+24)/3.36}%,${22.5/.52}%) rotate(0deg)`;yield;light('i');yield;
+  if(left.has(x)){light('r');left.delete(x);$(`[data-k="${x},0"]`).setAttribute('href','#fixed');yield}}
+ light('');say(n?'Fixed! One program works in both rooms.':'Room 1 works. Now room 2.');yield}}
+const reset=()=>{clearInterval(timer);timer=0;job=null;light('');say('');show(0);label(0)};
+const tick=()=>{job=job||play();label(1);if(job.next().done){clearInterval(timer);timer=0}};
+$('#run').onclick=()=>{if(job)return reset();tick();timer=setInterval(tick,520)};
+$('#step').onclick=()=>{clearInterval(timer);timer=0;tick()};
+reset();
+</script>
+</body>
+</html>

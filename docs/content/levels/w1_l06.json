@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l06",
+  "task": "predict",
+  "concept": "repeat",
+  "textKey": "w1_l06",
+  "rooms": [
+    {
+      "map": [
+        ".....",
+        "S....",
+        ".....",
+        "....."
+      ],
+      "facing": "east"
+    }
+  ],
+  "rounds": [
+    {
+      "program": {
+        "schemaVersion": 1,
+        "body": [
+          {
+            "id": "n1",
+            "type": "core.repeat",
+            "fields": {
+              "count": 2
+            },
+            "bodies": {
+              "body": [
+                {
+                  "id": "n2",
+                  "type": "robot.move"
+                },
+                {
+                  "id": "n3",
+                  "type": "robot.move"
+                },
+                {
+                  "id": "n4",
+                  "type": "robot.turn",
+                  "fields": {
+                    "direction": "right"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "definitions": []
+      },
+      "answer": [
+        2,
+        3
+      ],
+      "hintAt": {
+        "tile": [
+          2,
+          1
+        ],
+        "facing": "south"
+      }
+    },
+    {
+      "program": {
+        "schemaVersion": 1,
+        "body": [
+          {
+            "id": "n1",
+            "type": "core.repeat",
+            "fields": {
+              "count": 3
+            },
+            "bodies": {
+              "body": [
+                {
+                  "id": "n2",
+                  "type": "robot.move"
+                },
+                {
+                  "id": "n3",
+                  "type": "robot.turn",
+                  "fields": {
+                    "direction": "right"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "definitions": []
+      },
+      "answer": [
+        0,
+        2
+      ],
+      "hintAt": {
+        "tile": [
+          1,
+          1
+        ],
+        "facing": "south"
+      }
+    },
+    {
+      "program": {
+        "schemaVersion": 1,
+        "body": [
+          {
+            "id": "n1",
+            "type": "core.repeat",
+            "fields": {
+              "count": 3
+            },
+            "bodies": {
+              "body": [
+                {
+                  "id": "n2",
+                  "type": "robot.move"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n3",
+            "type": "robot.turn",
+            "fields": {
+              "direction": "right"
+            }
+          },
+          {
+            "id": "n4",
+            "type": "robot.move"
+          }
+        ],
+        "definitions": []
+      },
+      "answer": [
+        3,
+        2
+      ],
+      "hintAt": {
+        "tile": [
+          1,
+          1
+        ],
+        "facing": "east"
+      }
+    }
+  ],
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "robot_at"
+      }
+    }
+  ]
+}

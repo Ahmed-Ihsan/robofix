@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l02",
+  "task": "build",
+  "concept": "actions",
+  "textKey": "w1_l02",
+  "rooms": [
+    {
+      "map": [
+        "S.BD"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "robot.repair"
+  ],
+  "tidyBlocks": 4,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "robot.move"
+      },
+      {
+        "id": "n2",
+        "type": "robot.move"
+      },
+      {
+        "id": "n3",
+        "type": "robot.repair"
+      },
+      {
+        "id": "n4",
+        "type": "robot.move"
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "robot.move"
+            },
+            {
+              "id": "h2",
+              "type": "robot.move"
+            },
+            {
+              "id": "h3",
+              "type": "robot.repair"
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}

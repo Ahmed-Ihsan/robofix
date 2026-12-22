@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l05",
+  "task": "build",
+  "concept": "repeat",
+  "textKey": "w1_l05",
+  "rooms": [
+    {
+      "map": [
+        "S.....D"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "core.repeat"
+  ],
+  "maxBlocks": 3,
+  "tidyBlocks": 2,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 6
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "robot.move"
+            }
+          ]
+        }
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "core.repeat",
+              "bodies": {
+                "body": [
+                  {
+                    "id": "h2",
+                    "type": "robot.move"
+                  }
+                ]
+              }
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}

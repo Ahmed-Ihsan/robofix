@@ -1,0 +1,102 @@
+{
+  "w1_l01": {
+    "title": "Wake up, Bolt!",
+    "story": "The station has lost power. Guide Bolt to the charging dock.",
+    "hints": [
+      "Where does Bolt need to go?",
+      "Each Move goes one tile. Count the tiles.",
+      "Start like this."
+    ],
+    "learned": "You put commands in order."
+  },
+  "w1_l02": {
+    "title": "First repair",
+    "story": "The first broken machine is close. Repair it, then go to the dock.",
+    "hints": [
+      "Bolt can only repair the machine it is standing on.",
+      "Move to the machine first, then repair.",
+      "Start like this."
+    ],
+    "learned": "You used two different commands together."
+  },
+  "w1_l03": {
+    "title": "Around the corner",
+    "story": "The next machine is around a corner. Bolt moves only in the direction it is facing.",
+    "hints": [
+      "Imagine you are Bolt. Which way are you facing?",
+      "Turning doesn't move Bolt. Turn first, then move.",
+      "Start like this."
+    ],
+    "learned": "You turned from Bolt's point of view."
+  },
+  "w1_l04": {
+    "title": "Wrong turn",
+    "story": "This program is already written, but it has one bug. Find it and fix it.",
+    "hints": [
+      "Use Step to watch one block at a time.",
+      "The repair works. Look at what happens after it.",
+      "Look closely at this block."
+    ],
+    "learned": "You found a bug and fixed it."
+  },
+  "w1_l05": {
+    "title": "Say it once",
+    "story": "The dock is far away, and there is room for only three blocks.",
+    "hints": [
+      "You're doing the same thing many times. Is there a block for that?",
+      "Put one Move inside Repeat.",
+      "Use this shape. How many times should it repeat?"
+    ],
+    "learned": "You used a loop to repeat a command."
+  },
+  "w1_l06": {
+    "title": "Where will Bolt stop?",
+    "story": "Read the program before it runs, then choose the tile where Bolt will stop.",
+    "hints": [
+      "Follow the code with your finger.",
+      "Do everything inside Repeat, then start it again.",
+      "Bolt is here after one repeat."
+    ],
+    "learned": "You read a loop and predicted the result."
+  },
+  "w1_l07": {
+    "title": "Mixed-up stairs",
+    "story": "The blocks are in the wrong order. Put them right so Bolt can climb down.",
+    "hints": [
+      "Solve just one stair first.",
+      "At the end of each repeat, Bolt should face the same way as at the start.",
+      "The first two blocks are now in place."
+    ],
+    "learned": "You found a pattern and put it in a loop."
+  },
+  "w1_l08": {
+    "title": "Check first",
+    "story": "The broken machines keep changing places. Teach Bolt to check before repairing.",
+    "hints": [
+      "The broken machines are in different places. How can Bolt check?",
+      "After each Move, ask: is this machine broken?",
+      "Start like this. What belongs inside If?"
+    ],
+    "learned": "You used if, so Bolt checks before it acts."
+  },
+  "w1_l09": {
+    "title": "Find the way",
+    "story": "The corner keeps moving. One program must find the way in both rooms.",
+    "hints": [
+      "What should Bolt do when the path is clear? And when it isn't?",
+      "Clear: move. Not clear: turn. Then repeat.",
+      "Start like this. What belongs inside Else?"
+    ],
+    "learned": "You used if and else to choose between two actions."
+  },
+  "w1_l10": {
+    "title": "Restart the station",
+    "story": "This is the last repair. Find the way and fix every machine in both rooms.",
+    "hints": [
+      "You solved both parts in levels 8 and 9.",
+      "First find the way, then check for a broken machine. Repeat both.",
+      "This part finds the way. What is still missing?"
+    ],
+    "learned": "You combined loops and decisions in one program."
+  }
+}

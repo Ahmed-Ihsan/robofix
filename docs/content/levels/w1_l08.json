@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l08",
+  "task": "build",
+  "concept": "if",
+  "textKey": "w1_l08",
+  "rooms": [
+    {
+      "map": [
+        "SB.B..D"
+      ],
+      "facing": "east"
+    },
+    {
+      "map": [
+        "S.B.BBD"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "robot.repair",
+    "core.repeat",
+    "core.if",
+    "robot.on_broken"
+  ],
+  "maxBlocks": 6,
+  "tidyBlocks": 4,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 6
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "robot.move"
+            },
+            {
+              "id": "n3",
+              "type": "core.if",
+              "inputs": {
+                "condition": {
+                  "id": "n4",
+                  "type": "robot.on_broken"
+                }
+              },
+              "bodies": {
+                "then": [
+                  {
+                    "id": "n5",
+                    "type": "robot.repair"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "core.repeat",
+              "bodies": {
+                "body": [
+                  {
+                    "id": "h2",
+                    "type": "robot.move"
+                  },
+                  {
+                    "id": "h3",
+                    "type": "core.if",
+                    "inputs": {
+                      "condition": {
+                        "id": "h4",
+                        "type": "robot.on_broken"
+                      }
+                    },
+                    "bodies": {
+                      "then": []
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}

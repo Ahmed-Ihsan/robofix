@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "id": "w1_l10",
+  "task": "build",
+  "concept": "combining",
+  "textKey": "w1_l10",
+  "rooms": [
+    {
+      "map": [
+        "S.B..",
+        "####B",
+        "####.",
+        "####D"
+      ],
+      "facing": "east"
+    },
+    {
+      "map": [
+        "SB.##",
+        "##.##",
+        "DBB##",
+        "#####"
+      ],
+      "facing": "east"
+    }
+  ],
+  "goals": [
+    "all_repaired",
+    "at_dock"
+  ],
+  "palette": [
+    "robot.move",
+    "robot.turn",
+    "robot.repair",
+    "core.repeat",
+    "core.if",
+    "core.if_else",
+    "robot.on_broken",
+    {
+      "type": "robot.path_clear",
+      "allow": {
+        "direction": [
+          "ahead"
+        ]
+      }
+    }
+  ],
+  "maxBlocks": 8,
+  "tidyBlocks": 6,
+  "starter": {
+    "schemaVersion": 1,
+    "body": [],
+    "definitions": []
+  },
+  "solution": {
+    "schemaVersion": 1,
+    "body": [
+      {
+        "id": "n1",
+        "type": "core.repeat",
+        "fields": {
+          "count": 8
+        },
+        "bodies": {
+          "body": [
+            {
+              "id": "n2",
+              "type": "core.if_else",
+              "inputs": {
+                "condition": {
+                  "id": "n3",
+                  "type": "robot.path_clear",
+                  "fields": {
+                    "direction": "ahead"
+                  }
+                }
+              },
+              "bodies": {
+                "then": [
+                  {
+                    "id": "n4",
+                    "type": "robot.move"
+                  }
+                ],
+                "else": [
+                  {
+                    "id": "n5",
+                    "type": "robot.turn",
+                    "fields": {
+                      "direction": "right"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "n6",
+              "type": "core.if",
+              "inputs": {
+                "condition": {
+                  "id": "n7",
+                  "type": "robot.on_broken"
+                }
+              },
+              "bodies": {
+                "then": [
+                  {
+                    "id": "n8",
+                    "type": "robot.repair"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "definitions": []
+  },
+  "hints": [
+    {},
+    {},
+    {
+      "show": {
+        "kind": "example",
+        "program": {
+          "schemaVersion": 1,
+          "body": [
+            {
+              "id": "h1",
+              "type": "core.repeat",
+              "bodies": {
+                "body": [
+                  {
+                    "id": "h2",
+                    "type": "core.if_else",
+                    "inputs": {
+                      "condition": {
+                        "id": "h3",
+                        "type": "robot.path_clear",
+                        "fields": {
+                          "direction": "ahead"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "then": [
+                        {
+                          "id": "h4",
+                          "type": "robot.move"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "id": "h5",
+                          "type": "robot.turn",
+                          "fields": {
+                            "direction": "right"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "definitions": []
+        }
+      }
+    }
+  ]
+}
