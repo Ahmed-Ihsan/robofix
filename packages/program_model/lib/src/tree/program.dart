@@ -12,11 +12,7 @@ final class Location {
 
 /// A complete program. It never changes: every edit creates a new one.
 final class Program {
-  const Program({
-    this.schemaVersion = 1,
-    this.body = const [],
-    this.definitions = const [],
-  });
+  const Program({this.schemaVersion = 1, this.body = const [], this.definitions = const []});
 
   final int schemaVersion;
 
@@ -27,8 +23,7 @@ final class Program {
   final List<Node> definitions;
 
   /// Every block in reading order, conditions before bodies.
-  Iterable<Node> get allNodes =>
-      [...body, ...definitions].expand((node) => node.withDescendants);
+  Iterable<Node> get allNodes => [...body, ...definitions].expand((node) => node.withDescendants);
 
   Node? find(String id) {
     for (final node in allNodes) {
@@ -40,16 +35,9 @@ final class Program {
   /// The place of a block in the main program, or null.
   Location? locate(String id) => _locateIn(body, null, mainBody, 1, id);
 
-  static Location? _locateIn(
-    List<Node> list,
-    String? parentId,
-    String bodyName,
-    int depth,
-    String id,
-  ) {
+  static Location? _locateIn(List<Node> list, String? parentId, String bodyName, int depth, String id) {
     for (final (index, node) in list.indexed) {
-      if (node.id == id)
-        return Location(BodyTarget(parentId, bodyName, index), depth);
+      if (node.id == id) return Location(BodyTarget(parentId, bodyName, index), depth);
       final inside = _locateInside(node, depth, id);
       if (inside != null) return inside;
     }
@@ -78,8 +66,7 @@ final class Program {
       deepEquals(other.definitions, definitions);
 
   @override
-  int get hashCode =>
-      Object.hash(schemaVersion, deepHash(body), deepHash(definitions));
+  int get hashCode => Object.hash(schemaVersion, deepHash(body), deepHash(definitions));
 
   @override
   String toString() => 'Program(${body.length} top-level blocks)';

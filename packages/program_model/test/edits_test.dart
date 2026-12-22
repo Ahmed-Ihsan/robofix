@@ -9,10 +9,7 @@ void main() {
 
   group('insert', () {
     test('puts a block at an index', () {
-      expect(
-        ids(ok(edits.insert(prog([act('a'), act('b')]), act('c'), main(1)))),
-        ['a', 'c', 'b'],
-      );
+      expect(ids(ok(edits.insert(prog([act('a'), act('b')]), act('c'), main(1)))), ['a', 'c', 'b']);
     });
 
     test('leaves the original program unchanged', () {
@@ -23,31 +20,18 @@ void main() {
     });
 
     test('puts a block inside another', () {
-      final after = ok(
-        edits.insert(
-          prog([loop('l', [])]),
-          act('a'),
-          const BodyTarget('l', 'body', 0),
-        ),
-      );
+      final after = ok(edits.insert(prog([loop('l', [])]), act('a'), const BodyTarget('l', 'body', 0)));
 
       expect(idsIn(after, 'l', 'body'), ['a']);
     });
 
     test('treats an index past the end as the end', () {
-      expect(ids(ok(edits.insert(prog([act('a')]), act('b'), main(99)))), [
-        'a',
-        'b',
-      ]);
+      expect(ids(ok(edits.insert(prog([act('a')]), act('b'), main(99)))), ['a', 'b']);
     });
 
     test('replaces the condition in a filled slot', () {
       final after = ok(
-        edits.insert(
-          prog([choose('c', condition: yes('y'))]),
-          no('n'),
-          const InputTarget('c', 'condition'),
-        ),
+        edits.insert(prog([choose('c', condition: yes('y'))]), no('n'), const InputTarget('c', 'condition')),
       );
 
       expect(ids(after), ['c', 'n']);
@@ -55,13 +39,7 @@ void main() {
 
     test('refuses a statement in a condition slot', () {
       expect(
-        refusal(
-          edits.insert(
-            prog([choose('c')]),
-            act('a'),
-            const InputTarget('c', 'condition'),
-          ),
-        ),
+        refusal(edits.insert(prog([choose('c')]), act('a'), const InputTarget('c', 'condition'))),
         EditRefusal.wrongKind,
       );
     });
@@ -70,41 +48,18 @@ void main() {
       const five = Node(id: 'f', type: 'x.five');
 
       expect(
-        refusal(
-          edits.insert(
-            prog([choose('c')]),
-            five,
-            const InputTarget('c', 'condition'),
-          ),
-        ),
+        refusal(edits.insert(prog([choose('c')]), five, const InputTarget('c', 'condition'))),
         EditRefusal.wrongKind,
       );
     });
 
     test('refuses a condition in the list of statements', () {
-      expect(
-        refusal(edits.insert(prog([]), yes('y'), main(0))),
-        EditRefusal.wrongKind,
-      );
+      expect(refusal(edits.insert(prog([]), yes('y'), main(0))), EditRefusal.wrongKind);
     });
 
     test('refuses a place that does not exist', () {
-      expect(
-        refusal(
-          edits.insert(prog([]), act('a'), const BodyTarget('gone', 'body', 0)),
-        ),
-        EditRefusal.notFound,
-      );
-      expect(
-        refusal(
-          edits.insert(
-            prog([act('a')]),
-            act('b'),
-            const BodyTarget('a', 'body', 0),
-          ),
-        ),
-        EditRefusal.notFound,
-      );
+      expect(refusal(edits.insert(prog([]), act('a'), const BodyTarget('gone', 'body', 0))), EditRefusal.notFound);
+      expect(refusal(edits.insert(prog([act('a')]), act('b'), const BodyTarget('a', 'body', 0))), EditRefusal.notFound);
     });
   });
 
@@ -114,25 +69,11 @@ void main() {
     ]);
 
     test('allows a simple block at depth 3', () {
-      expect(
-        ids(
-          ok(edits.insert(twoDeep, act('a'), const BodyTarget('m', 'body', 0))),
-        ),
-        ['l', 'm', 'a'],
-      );
+      expect(ids(ok(edits.insert(twoDeep, act('a'), const BodyTarget('m', 'body', 0)))), ['l', 'm', 'a']);
     });
 
     test('refuses a container at depth 3', () {
-      expect(
-        refusal(
-          edits.insert(
-            twoDeep,
-            loop('k', []),
-            const BodyTarget('m', 'body', 0),
-          ),
-        ),
-        EditRefusal.tooDeep,
-      );
+      expect(refusal(edits.insert(twoDeep, loop('k', []), const BodyTarget('m', 'body', 0))), EditRefusal.tooDeep);
     });
 
     test('checks what is inside a block that moves', () {
@@ -141,41 +82,23 @@ void main() {
         loop('m', [loop('k', [])]),
       ]);
 
-      expect(
-        refusal(edits.move(program, 'm', const BodyTarget('l', 'body', 0))),
-        EditRefusal.tooDeep,
-      );
+      expect(refusal(edits.move(program, 'm', const BodyTarget('l', 'body', 0))), EditRefusal.tooDeep);
     });
   });
 
   group('block limit', () {
-    final limited = ProgramEdits(
-      fakeSpecs,
-      limits: const EditLimits(maxBlocks: 1),
-    );
+    final limited = ProgramEdits(fakeSpecs, limits: const EditLimits(maxBlocks: 1));
 
     test('does not count conditions', () {
-      final after = ok(
-        limited.insert(
-          prog([choose('c')]),
-          yes('y'),
-          const InputTarget('c', 'condition'),
-        ),
-      );
+      final after = ok(limited.insert(prog([choose('c')]), yes('y'), const InputTarget('c', 'condition')));
 
-      expect(
-        refusal(limited.insert(after, act('a'), main(1))),
-        EditRefusal.tooManyBlocks,
-      );
+      expect(refusal(limited.insert(after, act('a'), main(1))), EditRefusal.tooManyBlocks);
     });
 
     test('applies to copies', () {
       final program = prog([act('n1')]);
 
-      expect(
-        refusal(limited.duplicate(program, 'n1', IdSource.after(program))),
-        EditRefusal.tooManyBlocks,
-      );
+      expect(refusal(limited.duplicate(program, 'n1', IdSource.after(program))), EditRefusal.tooManyBlocks);
     });
   });
 
@@ -201,9 +124,7 @@ void main() {
         loop('l', [act('a')]),
         choose('c'),
       ]);
-      final after = ok(
-        edits.move(program, 'l', const BodyTarget('c', 'else', 0)),
-      );
+      final after = ok(edits.move(program, 'l', const BodyTarget('c', 'else', 0)));
 
       expect(ids(after), ['c', 'l', 'a']);
     });
@@ -213,24 +134,13 @@ void main() {
         loop('l', [loop('m', [])]),
       ]);
 
-      expect(
-        refusal(edits.move(program, 'l', const BodyTarget('m', 'body', 0))),
-        EditRefusal.intoItself,
-      );
-      expect(
-        refusal(edits.move(program, 'l', const BodyTarget('l', 'body', 0))),
-        EditRefusal.intoItself,
-      );
+      expect(refusal(edits.move(program, 'l', const BodyTarget('m', 'body', 0))), EditRefusal.intoItself);
+      expect(refusal(edits.move(program, 'l', const BodyTarget('l', 'body', 0))), EditRefusal.intoItself);
     });
 
     test('swaps the conditions of two slots', () {
-      final program = prog([
-        choose('c', condition: yes('y')),
-        choose('d', condition: no('n')),
-      ]);
-      final after = ok(
-        edits.move(program, 'y', const InputTarget('d', 'condition')),
-      );
+      final program = prog([choose('c', condition: yes('y')), choose('d', condition: no('n'))]);
+      final after = ok(edits.move(program, 'y', const InputTarget('d', 'condition')));
 
       expect(after.find('c')!.inputs['condition'], no('n'));
       expect(after.find('d')!.inputs['condition'], yes('y'));
@@ -238,9 +148,7 @@ void main() {
 
     test('of a condition to an empty slot leaves the old one empty', () {
       final program = prog([choose('c', condition: yes('y')), choose('d')]);
-      final after = ok(
-        edits.move(program, 'y', const InputTarget('d', 'condition')),
-      );
+      final after = ok(edits.move(program, 'y', const InputTarget('d', 'condition')));
 
       expect(after.find('c')!.inputs, {'condition': null});
       expect(after.find('d')!.inputs['condition'], yes('y'));
@@ -249,10 +157,7 @@ void main() {
     test('of a condition to its own slot changes nothing', () {
       final program = prog([choose('c', condition: yes('y'))]);
 
-      expect(
-        ok(edits.move(program, 'y', const InputTarget('c', 'condition'))),
-        program,
-      );
+      expect(ok(edits.move(program, 'y', const InputTarget('c', 'condition'))), program);
     });
 
     test('refuses an unknown block', () {
@@ -272,9 +177,7 @@ void main() {
     });
 
     test('empties a condition slot but keeps the slot', () {
-      final after = ok(
-        edits.remove(prog([choose('c', condition: yes('y'))]), 'y'),
-      );
+      final after = ok(edits.remove(prog([choose('c', condition: yes('y'))]), 'y'));
 
       expect(after.find('c')!.inputs, {'condition': null});
     });
@@ -307,32 +210,18 @@ void main() {
     test('refuses to copy a condition, because its slot is full', () {
       final program = prog([choose('n1', condition: yes('n2'))]);
 
-      expect(
-        refusal(edits.duplicate(program, 'n2', IdSource.after(program))),
-        EditRefusal.wrongKind,
-      );
+      expect(refusal(edits.duplicate(program, 'n2', IdSource.after(program))), EditRefusal.wrongKind);
     });
   });
 
   group('setField', () {
     test('changes a setting', () {
-      expect(
-        ok(edits.setField(prog([loop('l', [])]), 'l', 'count', 9))
-            .find('l')!
-            .fields,
-        {'count': 9},
-      );
+      expect(ok(edits.setField(prog([loop('l', [])]), 'l', 'count', 9)).find('l')!.fields, {'count': 9});
     });
 
     test('refuses a value outside its limits, or an unknown setting', () {
-      expect(
-        refusal(edits.setField(prog([loop('l', [])]), 'l', 'count', 10)),
-        EditRefusal.badValue,
-      );
-      expect(
-        refusal(edits.setField(prog([loop('l', [])]), 'l', 'speed', 3)),
-        EditRefusal.badValue,
-      );
+      expect(refusal(edits.setField(prog([loop('l', [])]), 'l', 'count', 10)), EditRefusal.badValue);
+      expect(refusal(edits.setField(prog([loop('l', [])]), 'l', 'speed', 3)), EditRefusal.badValue);
     });
   });
 }

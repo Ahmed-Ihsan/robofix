@@ -13,12 +13,7 @@ enum CodeRole {
 }
 
 final class CodeLine {
-  const CodeLine(
-    this.text, {
-    required this.indent,
-    required this.nodeId,
-    this.role = CodeRole.head,
-  });
+  const CodeLine(this.text, {required this.indent, required this.nodeId, this.role = CodeRole.head});
 
   final String text;
 

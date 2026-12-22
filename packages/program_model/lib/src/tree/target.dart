@@ -17,12 +17,10 @@ final class BodyTarget extends Target {
   /// The position as the list is *before* the edit.
   final int index;
 
-  bool isSameListAs(BodyTarget other) =>
-      other.parentId == parentId && other.bodyName == bodyName;
+  bool isSameListAs(BodyTarget other) => other.parentId == parentId && other.bodyName == bodyName;
 
   @override
-  bool operator ==(Object other) =>
-      other is BodyTarget && isSameListAs(other) && other.index == index;
+  bool operator ==(Object other) => other is BodyTarget && isSameListAs(other) && other.index == index;
 
   @override
   int get hashCode => Object.hash(parentId, bodyName, index);
@@ -39,10 +37,7 @@ final class InputTarget extends Target {
   final String inputName;
 
   @override
-  bool operator ==(Object other) =>
-      other is InputTarget &&
-      other.parentId == parentId &&
-      other.inputName == inputName;
+  bool operator ==(Object other) => other is InputTarget && other.parentId == parentId && other.inputName == inputName;
 
   @override
   int get hashCode => Object.hash(parentId, inputName);

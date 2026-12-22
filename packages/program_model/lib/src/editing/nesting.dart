@@ -9,7 +9,5 @@ const defaultMaxDepth = 3;
 bool fitsAtDepth(Node node, int depth, SpecRegistry specs, int maxDepth) {
   final isContainer = specs[node.type]?.isContainer ?? false;
   if (depth > (isContainer ? maxDepth - 1 : maxDepth)) return false;
-  return node.bodies.values
-      .expand((body) => body)
-      .every((child) => fitsAtDepth(child, depth + 1, specs, maxDepth));
+  return node.bodies.values.expand((body) => body).every((child) => fitsAtDepth(child, depth + 1, specs, maxDepth));
 }

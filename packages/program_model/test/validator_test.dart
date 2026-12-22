@@ -20,23 +20,14 @@ void main() {
     );
   });
 
-  test(
-    'an empty loop is allowed',
-    () => expect(check([loop('l', [])]), isEmpty),
-  );
+  test('an empty loop is allowed', () => expect(check([loop('l', [])]), isEmpty));
 
   test('points to a decision without a condition', () {
-    expect(check([choose('c')]), const [
-      ProgramIssue(IssueKind.emptyCondition, 'c'),
-    ]);
+    expect(check([choose('c')]), const [ProgramIssue(IssueKind.emptyCondition, 'c')]);
   });
 
   test('notices a condition slot missing from the saved text', () {
-    const saved = Node(
-      id: 'c',
-      type: 'x.choose',
-      bodies: {'then': [], 'else': []},
-    );
+    const saved = Node(id: 'c', type: 'x.choose', bodies: {'then': [], 'else': []});
 
     expect(check([saved]), const [ProgramIssue(IssueKind.emptyCondition, 'c')]);
   });
@@ -47,27 +38,19 @@ void main() {
         loop('l', [choose('c')]),
         const Node(id: 'g', type: 'x.gone'),
       ]),
-      const [
-        ProgramIssue(IssueKind.emptyCondition, 'c'),
-        ProgramIssue(IssueKind.unknownBlock, 'g'),
-      ],
+      const [ProgramIssue(IssueKind.emptyCondition, 'c'), ProgramIssue(IssueKind.unknownBlock, 'g')],
     );
   });
 
   test('points to a setting outside its limits, or missing', () {
-    expect(check([loop('l', [], count: 12)]), const [
-      ProgramIssue(IssueKind.badField, 'l'),
-    ]);
-    expect(check([const Node(id: 'l', type: 'x.loop')]), const [
-      ProgramIssue(IssueKind.badField, 'l'),
-    ]);
+    expect(check([loop('l', [], count: 12)]), const [ProgramIssue(IssueKind.badField, 'l')]);
+    expect(check([const Node(id: 'l', type: 'x.loop')]), const [ProgramIssue(IssueKind.badField, 'l')]);
   });
 
   test('points to a block the level does not offer', () {
-    expect(
-      check([act('a'), loop('l', [])], allowed: const AllowedBlocks({'x.act'})),
-      const [ProgramIssue(IssueKind.notAllowed, 'l')],
-    );
+    expect(check([act('a'), loop('l', [])], allowed: const AllowedBlocks({'x.act'})), const [
+      ProgramIssue(IssueKind.notAllowed, 'l'),
+    ]);
   });
 
   test('points to a choice the level does not offer', () {
@@ -82,8 +65,6 @@ void main() {
     const ahead = Node(id: 't', type: 'x.turn', fields: {'direction': 'ahead'});
     const left = Node(id: 'u', type: 'x.turn', fields: {'direction': 'left'});
 
-    expect(check([ahead, left], allowed: onlyAhead), const [
-      ProgramIssue(IssueKind.notAllowed, 'u'),
-    ]);
+    expect(check([ahead, left], allowed: onlyAhead), const [ProgramIssue(IssueKind.notAllowed, 'u')]);
   });
 }

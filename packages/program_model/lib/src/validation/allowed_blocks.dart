@@ -13,8 +13,6 @@ final class AllowedBlocks {
   bool allows(Node node) {
     if (!types.contains(node.type)) return false;
     final limits = choices[node.type] ?? const {};
-    return limits.entries.every(
-      (limit) => limit.value.contains(node.fields[limit.key]),
-    );
+    return limits.entries.every((limit) => limit.value.contains(node.fields[limit.key]));
   }
 }

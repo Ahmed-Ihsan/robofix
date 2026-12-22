@@ -34,12 +34,7 @@ class _Yes implements CodeEmitter {
 }
 
 void main() {
-  const emitters = {
-    'x.act': _Act(),
-    'x.loop': _Loop(),
-    'x.choose': _Choose(),
-    'x.yes': _Yes(),
-  };
+  const emitters = {'x.act': _Act(), 'x.loop': _Loop(), 'x.choose': _Choose(), 'x.yes': _Yes()};
 
   test('writes nested blocks with four spaces per level', () {
     final lines = codeView(
@@ -51,10 +46,7 @@ void main() {
       emitters,
     );
 
-    expect(
-      codeText(lines),
-      'for step in range(3):\n    if ___:\n        act()\n    else:\n        pass',
-    );
+    expect(codeText(lines), 'for step in range(3):\n    if ___:\n        act()\n    else:\n        pass');
   });
 
   test('remembers which block each line belongs to', () {
@@ -79,12 +71,7 @@ void main() {
   test('writes a condition inside its line', () {
     final lines = codeView(
       prog([
-        choose(
-          'c',
-          condition: yes('y'),
-          then: [act('a')],
-          otherwise: [act('b')],
-        ),
+        choose('c', condition: yes('y'), then: [act('a')], otherwise: [act('b')]),
       ]),
       emitters,
     );
@@ -92,8 +79,5 @@ void main() {
     expect(codeText(lines), 'if yes():\n    act()\nelse:\n    act()');
   });
 
-  test(
-    'an empty program has no lines',
-    () => expect(codeView(prog([]), emitters), isEmpty),
-  );
+  test('an empty program has no lines', () => expect(codeView(prog([]), emitters), isEmpty));
 }

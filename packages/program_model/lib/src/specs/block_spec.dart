@@ -14,12 +14,7 @@ sealed class FieldSpec {
 }
 
 final class IntField extends FieldSpec {
-  const IntField(
-    this.name, {
-    required this.min,
-    required this.max,
-    required this.defaultValue,
-  });
+  const IntField(this.name, {required this.min, required this.max, required this.defaultValue});
 
   @override
   final String name;
@@ -92,10 +87,7 @@ final class BlockSpec {
   Node create(String id, {Map<String, Object> fields = const {}}) => Node(
     id: id,
     type: type,
-    fields: {
-      for (final field in this.fields)
-        field.name: fields[field.name] ?? field.defaultValue,
-    },
+    fields: {for (final field in this.fields) field.name: fields[field.name] ?? field.defaultValue},
     inputs: {for (final input in inputs) input.name: null},
     bodies: {for (final body in bodies) body.name: const []},
   );

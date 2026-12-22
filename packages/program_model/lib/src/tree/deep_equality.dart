@@ -21,8 +21,6 @@ bool deepEquals(Object? a, Object? b) {
 /// A hash that matches [deepEquals]. The order of map keys does not matter.
 int deepHash(Object? value) => switch (value) {
   List() => Object.hashAll(value.map(deepHash)),
-  Map() => Object.hashAllUnordered(
-    value.entries.map((entry) => Object.hash(entry.key, deepHash(entry.value))),
-  ),
+  Map() => Object.hashAllUnordered(value.entries.map((entry) => Object.hash(entry.key, deepHash(entry.value)))),
   _ => value.hashCode,
 };

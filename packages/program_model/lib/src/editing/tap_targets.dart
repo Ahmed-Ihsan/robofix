@@ -23,24 +23,14 @@ Target addTarget(Program program, SpecRegistry specs, String? selectedId) {
 
 /// The next place above a block, or null at the top. Together with [stepDown]
 /// this reaches every place that dragging can reach.
-Target? stepUp(
-  Program program,
-  SpecRegistry specs,
-  String nodeId, {
-  int maxDepth = defaultMaxDepth,
-}) {
+Target? stepUp(Program program, SpecRegistry specs, String nodeId, {int maxDepth = defaultMaxDepth}) {
   final place = _Place.find(program, specs, nodeId);
   if (place == null) return null;
   final BodyTarget(:parentId, :bodyName, :index) = place.target;
   if (index > 0) {
     final above = place.siblings[index - 1];
     final body = place.enterableBodies(above, maxDepth).lastOrNull;
-    if (body != null)
-      return BodyTarget(
-        above.id,
-        body.name,
-        above.bodies[body.name]?.length ?? 0,
-      );
+    if (body != null) return BodyTarget(above.id, body.name, above.bodies[body.name]?.length ?? 0);
     return BodyTarget(parentId, bodyName, index - 1);
   }
   if (parentId == null) return null;
@@ -55,12 +45,7 @@ Target? stepUp(
 }
 
 /// The next place below a block, or null at the bottom.
-Target? stepDown(
-  Program program,
-  SpecRegistry specs,
-  String nodeId, {
-  int maxDepth = defaultMaxDepth,
-}) {
+Target? stepDown(Program program, SpecRegistry specs, String nodeId, {int maxDepth = defaultMaxDepth}) {
   final place = _Place.find(program, specs, nodeId);
   if (place == null) return null;
   final BodyTarget(:parentId, :bodyName, :index) = place.target;
@@ -73,21 +58,16 @@ Target? stepDown(
   if (parentId == null) return null;
   final bodies = specs[program.find(parentId)!.type]!.bodies;
   final position = bodies.indexWhere((body) => body.name == bodyName);
-  if (position < bodies.length - 1)
-    return BodyTarget(parentId, bodies[position + 1].name, 0);
+  if (position < bodies.length - 1) return BodyTarget(parentId, bodies[position + 1].name, 0);
   return _after(program.locate(parentId)!.target as BodyTarget);
 }
 
-BodyTarget _after(BodyTarget target) =>
-    BodyTarget(target.parentId, target.bodyName, target.index + 1);
+BodyTarget _after(BodyTarget target) => BodyTarget(target.parentId, target.bodyName, target.index + 1);
 
 /// The place of the statement that owns a condition slot.
 BodyTarget _owner(Program program, Target target) => switch (target) {
   BodyTarget() => target,
-  InputTarget(:final parentId) => _owner(
-    program,
-    program.locate(parentId)!.target,
-  ),
+  InputTarget(:final parentId) => _owner(program, program.locate(parentId)!.target),
 };
 
 /// A statement together with its list and depth.
@@ -106,15 +86,11 @@ class _Place {
     final target = location?.target;
     if (node == null || target is! BodyTarget) return null;
     final parentId = target.parentId;
-    final siblings = parentId == null
-        ? program.body
-        : program.find(parentId)!.bodies[target.bodyName]!;
+    final siblings = parentId == null ? program.body : program.find(parentId)!.bodies[target.bodyName]!;
     return _Place(node, target, location!.depth, siblings, specs);
   }
 
   /// The bodies of [neighbour], or none if this block would be too deep there.
   List<BodySpec> enterableBodies(Node neighbour, int maxDepth) =>
-      fitsAtDepth(node, depth + 1, specs, maxDepth)
-      ? specs[neighbour.type]?.bodies ?? const []
-      : const [];
+      fitsAtDepth(node, depth + 1, specs, maxDepth) ? specs[neighbour.type]?.bodies ?? const [] : const [];
 }

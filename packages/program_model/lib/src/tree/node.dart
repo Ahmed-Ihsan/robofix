@@ -60,13 +60,7 @@ final class Node {
       deepEquals(other.bodies, bodies);
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    type,
-    deepHash(fields),
-    deepHash(inputs),
-    deepHash(bodies),
-  );
+  int get hashCode => Object.hash(id, type, deepHash(fields), deepHash(inputs), deepHash(bodies));
 
   @override
   String toString() => 'Node($id, $type)';

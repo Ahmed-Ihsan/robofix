@@ -27,8 +27,7 @@ class _NodeWriter implements CodeWriter {
 
   void write() {
     final emitter = emitters[node.type];
-    if (emitter == null)
-      throw ArgumentError('No code for the block ${node.type}');
+    if (emitter == null) throw ArgumentError('No code for the block ${node.type}');
     emitter.emit(node, this);
   }
 
@@ -50,14 +49,7 @@ class _NodeWriter implements CodeWriter {
   void body(String name) {
     final blocks = node.bodies[name] ?? const [];
     if (blocks.isEmpty) {
-      lines.add(
-        CodeLine(
-          'pass',
-          indent: indent + 1,
-          nodeId: node.id,
-          role: CodeRole.emptyBody,
-        ),
-      );
+      lines.add(CodeLine('pass', indent: indent + 1, nodeId: node.id, role: CodeRole.emptyBody));
       return;
     }
     for (final block in blocks) {

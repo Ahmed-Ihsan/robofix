@@ -9,11 +9,7 @@ final fakeSpecs = SpecRegistry(const [
     kind: BlockKind.statement,
     category: 'motion',
     fields: [
-      ChoiceField('direction', [
-        'left',
-        'right',
-        'ahead',
-      ], defaultValue: 'right'),
+      ChoiceField('direction', ['left', 'right', 'ahead'], defaultValue: 'right'),
     ],
   ),
   BlockSpec(
@@ -30,24 +26,9 @@ final fakeSpecs = SpecRegistry(const [
     inputs: [InputSpec('condition', ValueType.boolean)],
     bodies: [BodySpec('then'), BodySpec('else')],
   ),
-  BlockSpec(
-    type: 'x.yes',
-    kind: BlockKind.value,
-    category: 'decision',
-    gives: ValueType.boolean,
-  ),
-  BlockSpec(
-    type: 'x.no',
-    kind: BlockKind.value,
-    category: 'decision',
-    gives: ValueType.boolean,
-  ),
-  BlockSpec(
-    type: 'x.five',
-    kind: BlockKind.value,
-    category: 'decision',
-    gives: ValueType.number,
-  ),
+  BlockSpec(type: 'x.yes', kind: BlockKind.value, category: 'decision', gives: ValueType.boolean),
+  BlockSpec(type: 'x.no', kind: BlockKind.value, category: 'decision', gives: ValueType.boolean),
+  BlockSpec(type: 'x.five', kind: BlockKind.value, category: 'decision', gives: ValueType.number),
 ]);
 
 Node act(String id) => Node(id: id, type: 'x.act');
@@ -56,31 +37,16 @@ Node yes(String id) => Node(id: id, type: 'x.yes');
 
 Node no(String id) => Node(id: id, type: 'x.no');
 
-Node loop(String id, List<Node> body, {int count = 3}) => Node(
-  id: id,
-  type: 'x.loop',
-  fields: {'count': count},
-  bodies: {'body': body},
-);
+Node loop(String id, List<Node> body, {int count = 3}) =>
+    Node(id: id, type: 'x.loop', fields: {'count': count}, bodies: {'body': body});
 
-Node choose(
-  String id, {
-  Node? condition,
-  List<Node> then = const [],
-  List<Node> otherwise = const [],
-}) => Node(
-  id: id,
-  type: 'x.choose',
-  inputs: {'condition': condition},
-  bodies: {'then': then, 'else': otherwise},
-);
+Node choose(String id, {Node? condition, List<Node> then = const [], List<Node> otherwise = const []}) =>
+    Node(id: id, type: 'x.choose', inputs: {'condition': condition}, bodies: {'then': then, 'else': otherwise});
 
 Program prog(List<Node> body) => Program(body: body);
 
 /// Every block id in reading order.
-List<String> ids(Program program) => [
-  for (final node in program.allNodes) node.id,
-];
+List<String> ids(Program program) => [for (final node in program.allNodes) node.id];
 
 /// The ids inside one body.
 List<String> idsIn(Program program, String parentId, String body) => [

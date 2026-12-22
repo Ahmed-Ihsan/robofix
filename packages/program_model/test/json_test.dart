@@ -3,11 +3,7 @@ import 'dart:convert';
 import 'package:program_model/program_model.dart';
 import 'package:test/test.dart';
 
-Map<String, Object?> _programWith(List<Object?> body) => {
-  'schemaVersion': 1,
-  'body': body,
-  'definitions': <Object?>[],
-};
+Map<String, Object?> _programWith(List<Object?> body) => {'schemaVersion': 1, 'body': body, 'definitions': <Object?>[]};
 
 void main() {
   const loop = Node(
@@ -23,12 +19,7 @@ void main() {
     const program = Program(
       body: [
         loop,
-        Node(
-          id: 'n3',
-          type: 'core.if',
-          inputs: {'condition': null},
-          bodies: {'then': []},
-        ),
+        Node(id: 'n3', type: 'core.if', inputs: {'condition': null}, bodies: {'then': []}),
       ],
       definitions: [Node(id: 'n4', type: 'core.define')],
     );
@@ -65,14 +56,8 @@ void main() {
     );
 
     expect(() => program.body.add(loop), throwsUnsupportedError);
-    expect(
-      () => program.body.first.fields['count'] = 9,
-      throwsUnsupportedError,
-    );
-    expect(
-      () => program.body.first.bodies['body']!.clear(),
-      throwsUnsupportedError,
-    );
+    expect(() => program.body.first.fields['count'] = 9, throwsUnsupportedError);
+    expect(() => program.body.first.bodies['body']!.clear(), throwsUnsupportedError);
   });
 
   group('rejects', () {
@@ -104,32 +89,17 @@ void main() {
       ],
     };
     for (final MapEntry(key: name, value: body) in broken.entries) {
-      test(
-        name,
-        () => expect(
-          () => programFromJson(_programWith(body)),
-          throwsFormatException,
-        ),
-      );
+      test(name, () => expect(() => programFromJson(_programWith(body)), throwsFormatException));
     }
 
     test('a newer version', () {
-      expect(
-        () => programFromJson({'schemaVersion': 2, 'body': <Object?>[]}),
-        throwsFormatException,
-      );
+      expect(() => programFromJson({'schemaVersion': 2, 'body': <Object?>[]}), throwsFormatException);
     });
     test('a missing version', () {
-      expect(
-        () => programFromJson({'body': <Object?>[]}),
-        throwsFormatException,
-      );
+      expect(() => programFromJson({'body': <Object?>[]}), throwsFormatException);
     });
     test('a program without a body', () {
-      expect(
-        () => programFromJson({'schemaVersion': 1}),
-        throwsFormatException,
-      );
+      expect(() => programFromJson({'schemaVersion': 1}), throwsFormatException);
     });
   });
 }
