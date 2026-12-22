@@ -8,28 +8,91 @@ An offline Android puzzle game that teaches programming to ages 8–15. Players 
 
 "RoboFix" / «روبوفيكس» is a working title. Nobody has checked yet whether the name is free.
 
+## Start here in a new chat
+
+Send this message:
+
+> Read notes.md. Part A of RoboFix is built. Help me with the next step.
+
+**Next step:** the drag test on a real phone (see below). The block editor (M2) must not start before the test passes.
+
 ## Where we are
 
-- [x] Research features and similar games
-- [x] Choose the technology and approach
-- [x] Write the specification
-- [x] Design the screens in English and Arabic
-- [x] Approve the specification and designs (2026-12-22)
-- [x] Write the implementation plan
-- [ ] **Approve the plan (next step)**
-- [ ] Start building
+- [x] Specification and screen designs in English and Arabic, approved
+- [x] Implementation plan, 42 tasks. You approved **Part A only** (Tasks 1–12)
+- [x] M1: the game's "brain" is built and tested, without screens
+- [ ] M0: Flutter is still downloading, so the app project and drag test are not finished
+- [ ] **You:** install the Android tools, then run the drag test on a phone
+- [ ] M2 and later: each milestone needs detailed steps and your approval first
 
-No app code has been written.
+## What is built
+
+| Part | What it does |
+|---|---|
+| `packages/program_model` | The player's program: add, move, copy, delete, undo, checks, Python view |
+| `packages/execution_engine` | Runs a program step by step and stops endless loops |
+| `packages/robot_world` | Bolt, the rooms and the rules |
+| `packages/block_packs` | The eight blocks |
+| `packages/level_kit` | Reads levels, plays all rooms, chooses messages, hints and predict rounds |
+| `app/assets/levels` | The ten levels and their texts in both languages |
+| `prototypes/drag_test` | A small throwaway app for the drag test |
+
+There is no playable game yet. Screens start in M2 and M3.
+
+[README.md](README.md) explains how to set up, check everything, and add blocks or levels.
+
+## The drag test
+
+1. Install Android Studio. In its SDK Manager, install the latest SDK Platform, Build-Tools, Command-line Tools and Platform-Tools.
+2. Install the Java compiler:
+
+   ```bash
+   sudo dnf install java-25-openjdk-devel
+   ```
+
+3. Read and accept the Android licences yourself:
+
+   ```bash
+   ~/development/flutter/bin/flutter doctor --android-licenses
+   ```
+
+4. Connect a low-cost Android phone (3–4 GB of memory) with USB debugging on, then run:
+
+   ```bash
+   cd prototypes/drag_test && ~/development/flutter/bin/flutter run --profile
+   ```
+
+5. Build the level 10 program three times by dragging, in Arabic and in English:
+
+   ```python
+   for step in range(8):
+       if robot.path_ahead():
+           robot.move()
+       else:
+           robot.turn_right()
+       if robot.on_broken():
+           robot.repair()
+   ```
+
+The app shows your time and extra moves. The test **passes** when:
+
+- [ ] The third attempt takes less than 90 seconds
+- [ ] At most 2 blocks land in the wrong place in the third attempt
+- [ ] Dragging looks smooth
+- [ ] All words are readable in both languages
+- [ ] One other person, ideally a child aged 8–11, puts a block inside Repeat without help
+
+Tell Claude the results. If it passes, Claude records the decision in `docs/decisions/0001-drag-interaction.md`, deletes the prototype and prepares M2. If it fails, change section 5.2 of the specification together first.
 
 ## Files
 
 | File | What it contains |
 |---|---|
 | [Specification](docs/superpowers/specs/2026-12-22-robofix-design.md) | Architecture, blocks, levels, project structure, scope and milestones |
-| [Implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md) | 42 tasks in order. M0 and M1 are ready to build |
+| [Implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md) | 42 tasks in order. Part A is done; Part B needs more detail before each milestone |
 | [English screens](docs/superpowers/specs/2026-12-22-robofix-screens.html) | 20 screens, a playable example and the visual system |
 | [Arabic screens](docs/superpowers/specs/2026-12-22-robofix-screens-ar.html) | The same 20 screens, right to left, with the direction rules |
-| `docs/content/` | Final texts in both languages, the ten level files, the artwork, and the checks |
+| `docs/content/` | Interface texts in both languages, the artwork, and the design checks |
 
 If these notes and the specification disagree, the specification is correct.
 
@@ -83,7 +146,7 @@ These are in the specification. You can still change any of them.
 
 ## To do outside the code
 
-- [ ] Install Android Studio and accept its licences (plan, Task 1). Flutter is not installed yet either
+- [ ] Install Android Studio and the Java compiler, and accept the licences
 - [ ] Get a low-cost Android phone for the M0 drag test
 - [ ] Check that the name is free in both languages
 - [ ] Ask an Arabic-speaking teacher or parent to check the Arabic wording
@@ -102,8 +165,25 @@ These are in the specification. You can still change any of them.
 2. Levels 9 and 10 may be too big a jump. We watch this in the playtest and can add practice levels without code.
 3. Players aged 12–15 may find the first version too easy until Coder mode arrives.
 
+## Technical decisions made while building
+
+- The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded.
+- The hint button glows after two failed runs, and again after two more, until all three hints are open.
+- The level reader refuses any level that cannot work, for example one without a solution.
+- A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
+- The full search for level 10 tries about a million programs. It makes them one at a time, because keeping them all in memory used 23 GB and crashed the computer's apps.
+
+## Small things left for later
+
+- Add a test for a world that crashes while doing a command.
+- Add a test for editing a program that is already over its block limit.
+- Ignore fast second taps in predict levels (written in plan Task 26).
+
 ## Checks done so far
 
-- Every level solution works in every room, tested in a small simulator and not in a real app.
+- 269 automatic tests pass for the five packages.
+- Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.
+- Levels 8 and 9 cannot be solved without a condition.
+- An independent review found no critical problems. Its important findings are fixed.
 - The research was mostly read as search summaries, and most of the studies tested teenagers or adults. Testing with real children matters more.
