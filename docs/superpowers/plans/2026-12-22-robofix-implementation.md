@@ -293,7 +293,7 @@ final class BlockSpec {
 }
 final class SpecRegistry { SpecRegistry(Iterable<BlockSpec> specs); BlockSpec? operator [](String type); Iterable<BlockSpec> get all; int countStatements(Program p); }
 
-final class IdSource { IdSource.after(Program p); String next(); }   // n1, n2, … skipping used ids
+final class IdSource { IdSource.after(Program p, {Iterable<String> reserved}); String next(); }   // n1, n2, … skipping used and reserved ids
 final class EditLimits { const EditLimits({this.maxBlocks, this.maxDepth = 3}); }
 enum EditRefusal { notFound, intoItself, tooDeep, tooManyBlocks, wrongKind, badValue }
 sealed class EditResult {}
@@ -385,7 +385,7 @@ final class AllowedBlocks {
   final Map<String, Map<String, List<Object>>> choices;     // type → field → allowed values
   bool allows(Node node);
 }
-enum IssueKind { emptyProgram, emptyCondition, notAllowed, unknownBlock, badField }
+enum IssueKind { emptyProgram, emptyCondition, notAllowed, unknownBlock, badField, wrongKind }
 final class ProgramIssue { const ProgramIssue(this.kind, [this.nodeId]); }
 List<ProgramIssue> validateProgram(Program p, SpecRegistry specs, {AllowedBlocks? allowed});   // in reading order
 ```
@@ -687,6 +687,8 @@ Each task below is expanded into steps before its milestone starts. Names here a
 - **Produces:** `EditorController extends ChangeNotifier` with `program`, `selectedId`, `activeId`, `problemId`, `isLocked`, `isDragging`, `refusal`; `addFromPalette(type)`, `applyMoves(List<({String nodeId, BodyTarget to})>)` as one undo step, `moveSelectedUp/Down`, `duplicateSelected`, `deleteSelected`, `setField`, `cycleChoice`, `setCondition`, `undo`, `redo`, `startOver`.
 - **Main tests:** a new block becomes selected, so tapping Repeat then Move puts Move inside; every edit is ignored while locked; `startOver` can be undone; a refused edit changes nothing and sets `refusal`; `cycleChoice` skips values the level does not allow.
 
+**From the Part A review:** always create ids with `IdSource.after(program, reserved: <ids of the level's starter>)`. Otherwise a deleted starter block's id is used again, and the level 4 hint outlines the wrong block.
+
 ### Task 15: Drawing blocks
 - **Files:** `packages/block_editor/lib/src/program_view/`, `lib/src/theme/{block_appearance,editor_theme}.dart`, `app/lib/blocks/block_appearances.dart`
 - **Produces:** `BlockAppearance({icon, color, label, paletteLabel, meaning})`, where the last three are functions of the block and current language; `EditorTheme`, which the app passes in and which holds every colour, text style, icon builder (grip, bin, copy, up, down) and text the editor needs; `ProgramView`.
@@ -737,7 +739,7 @@ Each task below is expanded into steps before its milestone starts. Names here a
 ### Task 23: Saved progress
 - **Files:** `app/lib/progress/`
 - **Produces:** `abstract interface class ProgressRepository { Future<LoadResult> load(); Future<void> save(Progress p); Future<void> clear(); }`; immutable `Progress`, `LevelProgress`, `Settings`; `ProgressStore extends ChangeNotifier` with `isUnlocked(levelId)`.
-- **Main tests:** damaged data is copied to `robofix.save.damaged` and the player sees `saveReset`; an unknown block discards only that draft; a sample file for every save version is kept and still loads; erase clears progress but keeps language and settings; no name, age or identifier is saved.
+- **Main tests:** damaged data is copied to `robofix.save.damaged` and the player sees `saveReset`; `unknownBlock`, `badField`, `wrongKind` or `notAllowed` discards only that draft, while `emptyCondition` and `emptyProgram` are normal unfinished work and are kept; a sample file for every save version is kept and still loads; erase clears progress but keeps language and settings; no name, age or identifier is saved.
 
 ### Task 24: Saving work in progress
 - **Main tests:** the draft is saved within one second of an edit and whenever Android hides the app; **after a kill during a run, the program is back in editing state;** switching language keeps the draft.
@@ -747,6 +749,8 @@ Each task below is expanded into steps before its milestone starts. Names here a
 
 ### Task 26: Debug, reorder and predict levels
 - **Main tests:** level 7 can be solved without losing a block; level 6 accepts taps on tiles, shows Bolt's real path, and brings back wrong rounds; tiles are announced with `a11yTile`.
+
+**From the Part A review:** ignore taps on tiles while Bolt's path is playing and after the last round. A second fast tap would answer the next round, and `PredictSession.answer` throws when all rounds are done. Add a double-tap test.
 
 ### Task 27: Hint panel
 - **Main tests:** all four visual kinds work; one Undo reverses level 7's hint; a deleted block falls back to text; "Skip for now" follows `HintTracker` and does not mark the level fixed.

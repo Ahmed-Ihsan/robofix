@@ -895,7 +895,7 @@ ProgramingGames/
 |---|---|
 | Saved data is damaged | Keep a copy, start with fresh progress and tell the player simply |
 | Saved data is from an older version | Upgrade it step by step |
-| A saved program uses an unknown block | Discard that unfinished program only and load the level's starter |
+| A saved program uses an unknown block, or its blocks are damaged | Discard that unfinished program only and load the level's starter |
 | A level file is invalid | Tests block the release. In the app, show "This level can't open" and return to the map |
 | The app closes during a run | The program is already saved. The level opens in editing state |
 | A block's code crashes | Stop the run, show a general message, keep the program |

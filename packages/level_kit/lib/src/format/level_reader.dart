@@ -8,6 +8,12 @@ import 'level.dart';
 
 const _currentVersion = 1;
 
+/// A starter may be empty, and may leave conditions for the player to fill.
+const _starterMayHave = {IssueKind.emptyProgram, IssueKind.emptyCondition};
+
+/// An example may leave out what the player should work out, such as a number.
+const _exampleMayHave = {IssueKind.emptyCondition, IssueKind.badField};
+
 const _goals = {'all_repaired': Goal.allRepaired, 'at_dock': Goal.atDock};
 
 /// A level file that cannot be used.
@@ -46,7 +52,7 @@ class _LevelReader {
   }
 
   Level _readBuild(TaskType task, List<RoomMap> rooms) {
-    final starter = parts.has('starter') ? _readProgram(parts, 'starter') : const Program();
+    final starter = parts.has('starter') ? _readProgram(parts, 'starter', mayHave: _starterMayHave) : const Program();
     return Level(
       id: parts.text('id'),
       task: task,
@@ -55,8 +61,8 @@ class _LevelReader {
       rooms: List.unmodifiable(rooms),
       goals: List.unmodifiable(_readGoals(rooms)),
       palette: List.unmodifiable(parts.list('palette').map(_readPaletteEntry)),
-      maxBlocks: parts.optionalNumber('maxBlocks'),
-      tidyBlocks: parts.optionalNumber('tidyBlocks'),
+      maxBlocks: _readBlockCount('maxBlocks'),
+      tidyBlocks: _readBlockCount('tidyBlocks'),
       starter: starter,
       solution: _readProgram(parts, 'solution'),
       hints: _readHints(starter),
@@ -81,14 +87,22 @@ class _LevelReader {
   }
 
   List<Goal> _readGoals(List<RoomMap> rooms) {
-    final goals = [
+    final named = {
       for (final name in _nonEmpty(parts.list('goals'), 'goals'))
         _goals[name] ?? (throw FormatException('unknown goal: $name')),
-    ];
+    };
+    // The order decides which message the player sees first.
+    final goals = Goal.values.where(named.contains).toList();
     if (goals.contains(Goal.atDock) && rooms.any((room) => room.dock == null)) {
       throw const FormatException('the goal is a dock, but a room has none');
     }
     return goals;
+  }
+
+  int? _readBlockCount(String key) {
+    final count = parts.optionalNumber(key);
+    if (count != null && count < 1) throw FormatException('"$key" must be at least 1');
+    return count;
   }
 
   PaletteEntry _readPaletteEntry(Object? json) {
@@ -114,9 +128,12 @@ class _LevelReader {
     ]);
   }
 
-  Program _readProgram(JsonParts parent, String key) {
+  Program _readProgram(JsonParts parent, String key, {Set<IssueKind> mayHave = const {}}) {
     final program = programFromJson(parent.object(key).json);
-    program.allNodes.map((node) => node.type).forEach(_knownSpec);
+    final problem = validateProgram(program, specs).where((issue) => !mayHave.contains(issue.kind)).firstOrNull;
+    if (problem != null) {
+      throw FormatException('"$key" has the problem ${problem.kind.name} in block ${problem.nodeId}');
+    }
     return program;
   }
 
@@ -145,20 +162,26 @@ class _LevelReader {
   }
 
   HintVisual _readVisual(JsonParts show, Program starter) => switch (show.text('kind')) {
-    'example' => ExampleHint(_readProgram(show, 'program')),
+    'example' => ExampleHint(_readProgram(show, 'program', mayHave: _exampleMayHave)),
     'highlight' => HighlightHint(_blockIn(starter, show.text('node'))),
     'place' => PlaceHint(
       List.unmodifiable([
         for (final move in show.list('moves').map((move) => JsonParts.of(move, 'a move')))
-          (
-            nodeId: _blockIn(starter, move.text('node')),
-            to: BodyTarget(_blockIn(starter, move.text('parent')), move.text('body'), move.number('index')),
-          ),
+          (nodeId: _blockIn(starter, move.text('node')), to: _readPlace(move, starter)),
       ]),
     ),
     'robot_at' => const RobotAtHint(),
     final kind => throw FormatException('unknown kind of hint: $kind'),
   };
+
+  BodyTarget _readPlace(JsonParts move, Program starter) {
+    final parentId = _blockIn(starter, move.text('parent'));
+    final body = move.text('body');
+    if (!starter.find(parentId)!.bodies.containsKey(body)) {
+      throw FormatException('block $parentId has no body called $body');
+    }
+    return BodyTarget(parentId, body, move.number('index'));
+  }
 
   String _blockIn(Program starter, String nodeId) =>
       starter.find(nodeId) != null ? nodeId : throw FormatException('a hint needs block $nodeId, which is not there');

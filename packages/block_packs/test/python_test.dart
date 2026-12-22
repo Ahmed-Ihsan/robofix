@@ -19,6 +19,10 @@ void main() {
     );
   });
 
+  test('a turn without its direction, from a damaged program, still shows', () {
+    expect(_python(const [Node(id: 'n1', type: 'robot.turn')]), 'robot.turn____()');
+  });
+
   test('loops and decisions', () {
     expect(
       _python([

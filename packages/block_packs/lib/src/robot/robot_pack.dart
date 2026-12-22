@@ -50,17 +50,20 @@ const robotPack = BlockPack('robot', [
 
 String _direction(Node node) => node.fields['direction']! as String;
 
+/// The Python panel also shows programs that are not complete.
+Object _directionCode(Node node) => node.fields['direction'] ?? '___';
+
 MoveForward _move(Node node) => const MoveForward();
 String _moveCode(Node node) => 'robot.move()';
 
 Turn _turn(Node node) => Turn(TurnDirection.values.byName(_direction(node)));
-String _turnCode(Node node) => 'robot.turn_${_direction(node)}()';
+String _turnCode(Node node) => 'robot.turn_${_directionCode(node)}()';
 
 Repair _repair(Node node) => const Repair();
 String _repairCode(Node node) => 'robot.repair()';
 
 IsPathClear _isPathClear(Node node) => IsPathClear(PathDirection.values.byName(_direction(node)));
-String _isPathClearCode(Node node) => 'robot.path_${_direction(node)}()';
+String _isPathClearCode(Node node) => 'robot.path_${_directionCode(node)}()';
 
 IsOnBroken _isOnBroken(Node node) => const IsOnBroken();
 String _isOnBrokenCode(Node node) => 'robot.on_broken()';

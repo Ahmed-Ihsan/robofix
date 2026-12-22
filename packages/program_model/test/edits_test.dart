@@ -207,6 +207,12 @@ void main() {
       expect(after.find('n4')!.type, 'x.yes');
     });
 
+    test('never uses a reserved id, even when its block was deleted', () {
+      final source = IdSource.after(prog([act('n1')]), reserved: ['n2', 'n3']);
+
+      expect([source.next(), source.next()], ['n4', 'n5']);
+    });
+
     test('refuses to copy a condition, because its slot is full', () {
       final program = prog([choose('n1', condition: yes('n2'))]);
 

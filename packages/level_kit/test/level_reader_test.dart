@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 
 import 'support/levels.dart';
 
+Map<String, Object?> _program(List<Object?> body) => {'schemaVersion': 1, 'body': body};
+
 void main() {
   Level read(Map<String, Object?> json) => levelFromJson(json, mvpLibrary.specs);
 
@@ -117,6 +119,23 @@ void main() {
           {'id': 'n1', 'type': 'robot.fly'},
         ],
       },
+      'a command as a condition in its solution': (json) => json['solution'] = _program([
+        {
+          'id': 'n1',
+          'type': 'core.if',
+          'inputs': {
+            'condition': {'id': 'n2', 'type': 'robot.move'},
+          },
+        },
+      ]),
+      'an unfinished solution': (json) => json['solution'] = _program([
+        {'id': 'n1', 'type': 'core.if'},
+      ]),
+      'a starter block without its setting': (json) => json['starter'] = _program([
+        {'id': 'n1', 'type': 'robot.turn'},
+      ]),
+      'a block limit below one': (json) => json['maxBlocks'] = -1,
+      'a tidy number below one': (json) => json['tidyBlocks'] = 0,
       'two hints': (json) => json['hints'] = [<String, Object?>{}, <String, Object?>{}],
       'a hint pointing to a missing block': (json) => json['hints'] = [
         <String, Object?>{},
@@ -144,6 +163,27 @@ void main() {
       });
     }
 
+    test('a predict program without its number', () {
+      final json = loadLevelJson(6);
+      ((json['rounds']! as List<Object?>).first! as Map<String, Object?>)['program'] = _program([
+        {
+          'id': 'n1',
+          'type': 'core.repeat',
+          'bodies': {'body': <Object?>[]},
+        },
+      ]);
+
+      expect(() => read(json), throwsA(isA<LevelFormatException>()));
+    });
+
+    test('a hint that moves a block into a body that does not exist', () {
+      final json = loadLevelJson(7);
+      final show = ((json['hints']! as List<Object?>).last! as Map<String, Object?>)['show']! as Map<String, Object?>;
+      ((show['moves']! as List<Object?>).first! as Map<String, Object?>)['body'] = 'bodi';
+
+      expect(() => read(json), throwsA(isA<LevelFormatException>()));
+    });
+
     test('a predict task but no rounds', () {
       expect(() => read(loadLevelJson(6)..remove('rounds')), throwsA(isA<LevelFormatException>()));
     });
@@ -154,6 +194,21 @@ void main() {
 
       expect(() => read(json), throwsA(isA<LevelFormatException>()));
     });
+  });
+
+  test('a starter may have an empty condition for the player to fill', () {
+    final json = loadLevelJson(1)
+      ..['starter'] = _program([
+        {'id': 'n1', 'type': 'core.if'},
+      ]);
+
+    expect(read(json).starter.body, hasLength(1));
+  });
+
+  test('goals are always checked in the same order', () {
+    final json = loadLevelJson(1)..['goals'] = ['at_dock', 'all_repaired'];
+
+    expect(read(json).goals, [Goal.allRepaired, Goal.atDock]);
   });
 
   test('the error names the level', () {

@@ -41,22 +41,27 @@ final class Execution {
     if (_isOver) return const [];
     _status = ExecutionStatus.running;
     final events = <ExecutionEvent>[];
-    var hasStarted = false;
+    String? startedId;
     var next = _pending ?? _advance();
     _pending = null;
 
     while (true) {
       switch (next) {
         case _Start(:final node):
-          if (hasStarted) {
+          if (startedId != null) {
             _pending = next;
             return events;
           }
-          hasStarted = true;
+          startedId = node.id;
           _enter(node);
           events.add(BlockStarted(node.id));
           next = _advance();
           continue;
+        // An empty block has nothing to show. What comes next belongs to
+        // another block, and gets a step of its own.
+        case _Act(:final node) || _Check(:final node) when startedId != null && startedId != node.id:
+          _pending = next;
+          return events;
         case _Act(:final node, :final command):
           final failure = _perform(command);
           if (failure != null) return events..add(_fail(failure, node.id));
@@ -117,6 +122,8 @@ final class Execution {
     if (_resumeCount > _resumeLimit) return _Failure(EngineFailure.tooManySteps, node.id);
     try {
       switch (_executors[node.type]!.resume(frame)) {
+        case Perform() || RunBody() when entry.isValue:
+          throw StateError('A condition can only ask and answer');
         case Perform(:final command):
           return _Act(node, command);
         case Ask(:final question):

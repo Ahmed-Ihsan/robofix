@@ -60,6 +60,42 @@ void main() {
     ]);
   });
 
+  test('a check after an empty block is a step of its own', () {
+    expect(
+      play([
+        whileTrue('w', const Node(id: 'q', type: 'clear'), [go('a'), loop('l', 2, [])]),
+      ], 'S.'),
+      [
+        ['start w', 'checked w true'],
+        ['start a', 'changed a'],
+        ['start l'],
+        ['checked w false', 'finished'],
+      ],
+    );
+  });
+
+  group('a block that is not a condition, in a condition slot, stops the run politely', () {
+    test('a command does nothing in the world', () {
+      expect(play([choose('c', go('a')), go('b')], 'S..'), [
+        ['start c', 'failed a internal_error'],
+      ]);
+      expect(world.position, 0);
+    });
+
+    test('a loop', () {
+      expect(
+        play([
+          choose('c', loop('l', 2, [go('a')])),
+          go('b'),
+        ], 'S..'),
+        [
+          ['start c', 'failed l internal_error'],
+        ],
+      );
+      expect(world.position, 0);
+    });
+  });
+
   test('an empty loop is one step', () {
     expect(play([loop('l', 9, [])], 'S'), [
       ['start l', 'finished'],

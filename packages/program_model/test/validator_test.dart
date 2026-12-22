@@ -47,6 +47,43 @@ void main() {
     expect(check([const Node(id: 'l', type: 'x.loop')]), const [ProgramIssue(IssueKind.badField, 'l')]);
   });
 
+  group('points to a block in a place where its kind cannot be', () {
+    void isWrong(String id, List<Node> body) => expect(check(body), [ProgramIssue(IssueKind.wrongKind, id)]);
+
+    test('a command as a condition', () => isWrong('a', [choose('c', condition: act('a'))]));
+
+    test('a number as a condition', () {
+      isWrong('five', [
+        choose(
+          'c',
+          condition: const Node(id: 'five', type: 'x.five'),
+        ),
+      ]);
+    });
+
+    test('a condition as a command', () {
+      isWrong('y', [yes('y')]);
+      isWrong('y', [
+        loop('l', [yes('y')]),
+      ]);
+    });
+
+    test('a block with a body or a slot that it does not have', () {
+      isWrong('a', [
+        Node(
+          id: 'a',
+          type: 'x.act',
+          bodies: {
+            'body': [act('b')],
+          },
+        ),
+      ]);
+      isWrong('a', [
+        Node(id: 'a', type: 'x.act', inputs: {'condition': yes('y')}),
+      ]);
+    });
+  });
+
   test('points to a block the level does not offer', () {
     expect(check([act('a'), loop('l', [])], allowed: const AllowedBlocks({'x.act'})), const [
       ProgramIssue(IssueKind.notAllowed, 'l'),

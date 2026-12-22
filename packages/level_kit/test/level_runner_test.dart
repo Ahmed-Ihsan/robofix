@@ -24,6 +24,19 @@ List<List<LevelEvent>> _play(LevelRunner runner) {
   return steps;
 }
 
+/// Level 1 with other rooms, each a single row with Bolt facing east.
+Level _withRooms(List<String> rows) => levelFromJson(
+  loadLevelJson(1)
+    ..['rooms'] = [
+      for (final row in rows)
+        {
+          'map': [row],
+          'facing': 'east',
+        },
+    ],
+  mvpLibrary.specs,
+);
+
 LevelFailure _failure(LevelRunner runner) => (_play(runner).last.last as LevelFailed).failure;
 
 void main() {
@@ -68,6 +81,34 @@ void main() {
     expect(failure.message, FailureMessage.otherRoom);
     expect((failure.room, failure.nodeId), (1, 'r'));
     expect(runner.roomIndex, 1);
+  });
+
+  test('says so when room 2 ends with a broken machine', () {
+    final failure = _failure(_runner(_withRooms(['SD', 'SBD']), const Program(body: [_move])));
+
+    expect((failure.message, failure.room, failure.repairsLeft), (FailureMessage.otherRoom, 1, 1));
+  });
+
+  test('says so when room 2 ends away from the dock', () {
+    final failure = _failure(_runner(_withRooms(['SD', 'S.D']), const Program(body: [_move])));
+
+    expect((failure.message, failure.room), (FailureMessage.otherRoom, 1));
+  });
+
+  test('a crash in room 2 is still a general problem', () {
+    const crashIfClear = Node(
+      id: 'c',
+      type: 'core.if',
+      inputs: {
+        'condition': Node(id: 'q', type: 'robot.path_clear', fields: {'direction': 'ahead'}),
+      },
+      bodies: {
+        'then': [Node(id: 'x', type: 'missing')],
+      },
+    );
+    final failure = _failure(_runner(_withRooms(['SD', 'S.D']), const Program(body: [_move, crashIfClear])));
+
+    expect((failure.message, failure.room, failure.nodeId), (FailureMessage.internalError, 1, 'x'));
   });
 
   test('stops in room 1 with the real reason', () {
