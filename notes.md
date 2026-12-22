@@ -77,11 +77,11 @@ Send this message:
            robot.repair()
    ```
 
-Swipe the row of blocks sideways to find "If/else". Tap a white label to change a number or a question. The app shows your time and extra moves. The test **passes** when:
+Swipe the row of blocks sideways to find "If/else". Tap a white label to change a number or a question. Press Clear before each attempt. The app shows your time and extra moves in one list for both languages, so write down which language each result was. The test **passes** when:
 
-- [ ] The third attempt takes less than 90 seconds
-- [ ] At most 2 blocks land in the wrong place in the third attempt
-- [ ] Dragging looks smooth
+- [ ] The third attempt in each language takes less than 90 seconds
+- [ ] The third attempt in each language shows +2 or less. The number after + counts extra moves
+- [ ] Dragging has no visible stutter, and fewer than 5% of frames are slower than 16 ms. Press `P` in the terminal to show the speed graph on the phone
 - [ ] All words are readable in both languages
 - [ ] One other person, ideally a child aged 8–11, puts a block inside Repeat without help
 
@@ -172,7 +172,8 @@ These are in the specification. You can still change any of them.
 
 - Flutter moved its buttons and other Material widgets into its own package, `material_ui`. The app uses it, so it needs one more package than the plan first listed.
 - The Android build tool is set to version 9.3.2, because 9.3.1 can crash in the release checks. Java 25 has not been tried with a real build yet.
-- The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded.
+- The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded. Keep it there until the drag test and the first Android build pass.
+- `.superpowers/sdd/2026-12-22-robofix-implementation/progress.md` is Claude's work log for this plan. A new chat continues from it. It is not in Git, so do not delete it.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
 - The level reader refuses any level that cannot work, for example one without a solution.
 - A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
@@ -187,9 +188,9 @@ These are in the specification. You can still change any of them.
 ## Checks done so far
 
 - `tool/check.sh` passes: formatting, analysis and all 269 tests of the five packages. It takes about one minute.
-- The drag test app's two tests build a program by dragging, in Arabic and in English. Nobody has tried it on a phone yet.
+- The drag test app's three tests build a program by dragging in Arabic and in English, and check scrolling during a drag. Nobody has tried it on a phone yet.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.
 - Levels 8 and 9 cannot be solved without a condition.
-- An independent review found no critical problems. Its important findings are fixed.
+- An independent review found no critical problems. Its important findings are fixed and tested, but the fixes were not reviewed again.
 - The research was mostly read as search summaries, and most of the studies tested teenagers or adults. Testing with real children matters more.

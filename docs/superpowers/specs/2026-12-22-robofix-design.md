@@ -887,7 +887,7 @@ ProgramingGames/
     └── game_scene/              # Flutter and Flame
 ```
 
-**Outside packages in the MVP:** `flame`, `shared_preferences`, an audio package and `url_launcher`. State uses Flutter's built-in `ChangeNotifier`, so no package forces a state-management library on the others. Each new dependency must be checked against Google Play's Families policy.
+**Outside packages in the MVP:** `flame`, `shared_preferences`, an audio package, `url_launcher`, and `material_ui`, Flutter's own package for Material widgets. State uses Flutter's built-in `ChangeNotifier`, so no package forces a state-management library on the others. Each new dependency must be checked against Google Play's Families policy.
 
 ## 9. Error handling
 
@@ -980,4 +980,7 @@ These fill gaps. They do not change what was approved.
 | `IconData` cannot show our own icons | Icons are drawn from the approved art in `docs/content/art/` |
 | Flutter's translations are functions, not keys looked up by name | `BlockAppearance` holds label functions instead of `labelKey` |
 | The scene plays engine events | `game_scene` may also depend on `execution_engine` |
+| Flutter 3.50 moved its Material widgets into a separate package | The app uses `material_ui`; the old import is deprecated |
+| The hint button's glow after a hint was opened was not defined | It glows again after two more failed runs, until all three hints are open |
+| An empty block followed by another block's check looked like one step | Each is a step of its own |
 | Python explanations in Arabic had no text | Added to `docs/content/app_ar.arb` |

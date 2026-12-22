@@ -1,4 +1,8 @@
-"""Throwaway check of the step rule: frames, outcomes, eager hidden work."""
+"""Throwaway check of the step rule: frames, outcomes, eager hidden work.
+
+The real engine and execution_test.dart are right if they disagree with this
+model. It still shows an empty block and the next block's check as one step.
+"""
 import itertools
 class Frame:
     def __init__(s,node): s.node=node; s.stage=0; s.received=None

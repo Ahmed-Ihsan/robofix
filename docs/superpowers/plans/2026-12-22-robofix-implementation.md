@@ -460,7 +460,7 @@ final class Execution {
 }
 ```
 
-**The step rule.** `docs/content/checks/engine_trace.py` is a working model; run it to see exact events.
+**The step rule.** `docs/content/checks/engine_trace.py` is a working model; run it to see exact events. If it and the engine disagree, the engine and `execution_test.dart` are right: the model still joins an empty block with the next block's check in one step.
 
 1. Keep one stack of block frames and body positions. Never use nested Dart calls for nested blocks.
 2. One `step()` begins with one visible thing: starting a statement, or checking a condition again.

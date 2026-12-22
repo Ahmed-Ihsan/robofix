@@ -171,6 +171,12 @@ class _DragTestPageState extends State<DragTestPage> {
   }
 
   void follow(Offset pointer) {
+    aim(pointer);
+    autoScroll(pointer);
+  }
+
+  /// Chooses the landing place nearest to the finger.
+  void aim(Offset pointer) {
     Gap? best;
     var bestDistance = double.infinity;
     for (final gap in gaps) {
@@ -185,7 +191,6 @@ class _DragTestPageState extends State<DragTestPage> {
       }
     }
     if (best?.list != target?.list || best?.index != target?.index) setState(() => target = best);
-    autoScroll(pointer);
   }
 
   void autoScroll(Offset pointer) {
@@ -197,6 +202,10 @@ class _DragTestPageState extends State<DragTestPage> {
     scrollTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
       if (!scroll.hasClients) return;
       scroll.jumpTo((scroll.offset + speed).clamp(0, scroll.position.maxScrollExtent));
+      // The blocks move under a finger that stays still.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && dragged != null && scrollTimer != null) aim(pointer);
+      });
     });
   }
 
@@ -286,6 +295,7 @@ class _DragTestPageState extends State<DragTestPage> {
     onMove: (details) => follow(details.offset),
     onLeave: (_) {
       scrollTimer?.cancel();
+      scrollTimer = null;
       setState(() => target = null);
     },
     onAcceptWithDetails: (details) => drop(details.data),

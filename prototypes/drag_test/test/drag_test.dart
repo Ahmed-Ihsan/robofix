@@ -47,4 +47,36 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('a block held still at the edge lands where the finger is after scrolling', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const DragTestApp());
+    final page = tester.state(find.byType(DragTestPage)) as dynamic;
+    final program = page.program as List<Block>;
+    page.change(() => program.addAll(List.generate(14, (_) => Block(Kind.move))));
+    await tester.pump();
+
+    final tile = find.descendant(of: find.byType(ListView), matching: find.byIcon(Kind.repair.icon));
+    final hand = await tester.startGesture(tester.getCenter(tile));
+    await hand.moveBy(const Offset(0, -30));
+    await tester.pump();
+    final bench = tester.getRect(find.byKey(page.benchKey as Key));
+    final finger = Offset(180, bench.bottom - 20);
+    await hand.moveTo(finger);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    double distance(Gap gap) => (tester.getCenter(find.byKey(gap.key)).dy - finger.dy).abs();
+    final nearest = (page.gaps as List<Gap>).reduce((a, b) => distance(a) <= distance(b) ? a : b).index;
+    expect((page.scroll as ScrollController).offset, greaterThan(100));
+    await hand.up();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final landed = program.indexWhere((block) => block.kind == Kind.repair);
+    expect(landed, closeTo(nearest, 1));
+    await tester.pumpWidget(const SizedBox());
+  });
 }
