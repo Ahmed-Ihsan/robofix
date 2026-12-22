@@ -21,6 +21,7 @@
 
 - Dart SDK `^3.14.0`. Flutter `3.50.4` stable. Android only.
 - Outside packages in the app: `flame ^1.38.2`, `shared_preferences ^2.5.6`, `audioplayers ^6.8.1`, `url_launcher ^6.3.3`. Nothing else without asking.
+- Material widgets come from Flutter's own package: `import 'package:material_ui/material_ui.dart'` (`material_ui ^1.1.0`). The old `package:flutter/material.dart` is deprecated in Flutter 3.50. Add `material_ui` to `block_editor` when M2 starts.
 - `flutter_test` and `flutter_localizations` choose their own versions of `test` packages and `intl`. The workspace has one shared version list, so write `test: any` and `intl: any`, and commit `pubspec.lock`.
 - `program_model`, `execution_engine`, `block_packs`, `robot_world`, `level_kit`: no Flutter import.
 - Allowed imports between packages: only the arrows in spec section 3.1. `depend_on_referenced_packages` is an error.
@@ -73,7 +74,7 @@ Situations the specification does not describe, most likely first. Each has a te
 **Interfaces:**
 - Produces: `tool/check.sh`, which formats, analyses and tests everything. Every later task ends by running it.
 
-- [ ] **Step 1: Install Flutter**
+- [x] **Step 1: Install Flutter**
 
 ```bash
 mkdir -p ~/development && cd ~/development
@@ -90,7 +91,7 @@ Install Android Studio, open its SDK Manager, and install the latest SDK Platfor
 
 Expected: `flutter doctor` shows a tick for "Android toolchain".
 
-- [ ] **Step 3: Start the repository and commit the documents**
+- [x] **Step 3: Start the repository and commit the documents**
 
 `.gitignore`: `.dart_tool/`, `build/`, `.idea/`, `*.iml`, `local.properties`, `key.properties`, `*.jks`, `*.keystore`, `__pycache__/`.
 
@@ -99,7 +100,7 @@ git init -b main && git add .gitignore docs notes.md && git commit -m "docs: add
 git switch -c m0-m1-foundation
 ```
 
-- [ ] **Step 4: Create the app and packages**
+- [x] **Step 4: Create the app and packages**
 
 ```bash
 flutter create --platforms android --org app.robofix --project-name robofix app
@@ -120,13 +121,13 @@ Root `pubspec.yaml`: name `robofix_workspace`, `publish_to: none`, SDK `^3.14.0`
 | `game_scene` | `flutter`, `flame`, `robot_world`, `execution_engine` | – |
 | `app` | all of the above and the outside packages | `integration_test` |
 
-- [ ] **Step 5: Add the shared checks**
+- [x] **Step 5: Add the shared checks**
 
 `analysis_options.yaml` includes `package:flutter_lints/flutter.yaml`, enables `strict-casts` and `strict-inference`, and sets `depend_on_referenced_packages` to `error`.
 
 `tool/check.sh` (`set -euo pipefail`): `dart format --output=none --set-exit-if-changed app packages`, then `flutter analyze`, then `dart test` in each pure package and `flutter test` in each Flutter package that has a `test/` folder.
 
-- [ ] **Step 6: Prove the architecture check works**
+- [x] **Step 6: Prove the architecture check works**
 
 Temporarily add `import 'package:robot_world/robot_world.dart';` to `program_model.dart`.
 Run: `flutter analyze`
@@ -139,7 +140,7 @@ Expected: `Built build/app/outputs/flutter-apk/app-release.apk`.
 
 If the Android Gradle plugin version in `android/settings.gradle.kts` is 9.3.0 or 9.3.1, set it to `9.3.2`, which fixes a crash in the release checks. If the build rejects Java 25, install Temurin 21 and run `flutter config --jdk-dir=<path>`. Write the working versions in `README.md`.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A && git commit -m "chore: create workspace, packages and checks"
@@ -153,7 +154,7 @@ git add -A && git commit -m "chore: create workspace, packages and checks"
 **Interfaces:**
 - Produces: a written decision in `docs/decisions/0001-drag-interaction.md`. No code is reused.
 
-- [ ] **Step 1: Build one screen with hard-coded blocks**
+- [x] **Step 1: Build one screen with hard-coded blocks**
 
 - Top 40%: a plain blue box. Middle: the program. Bottom: palette with six tiles.
 - Blocks: Move, Turn, Repair, Repeat, If, If/Else, drawn as in the screen designs, nested to three levels.
@@ -233,7 +234,7 @@ Map<String, Object?> programToJson(Program program);
 
 `Node`, `Program` and both targets use deep value equality.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```dart
 final loop = Node(id: 'n1', type: 'core.repeat', fields: {'count': 6}, bodies: {'body': [Node(id: 'n2', type: 'robot.move')]});
@@ -262,10 +263,10 @@ test('rejects repeated ids', () => expect(() => programFromJson({'schemaVersion'
 test('rejects a newer version', () => expect(() => programFromJson({'schemaVersion': 2, 'body': []}), throwsFormatException));
 ```
 
-- [ ] **Step 2:** Run `dart test`. Expected: compile errors for the missing types.
-- [ ] **Step 3:** Implement the interfaces above. Leave empty maps out of the JSON. Missing `fields`, `inputs`, `bodies` and `definitions` load as empty.
-- [ ] **Step 4:** Run `dart test`. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(program_model): add program tree and JSON"`
+- [x] **Step 2:** Run `dart test`. Expected: compile errors for the missing types.
+- [x] **Step 3:** Implement the interfaces above. Leave empty maps out of the JSON. Missing `fields`, `inputs`, `bodies` and `definitions` load as empty.
+- [x] **Step 4:** Run `dart test`. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(program_model): add program tree and JSON"`
 
 ### Task 4: Block specifications and edits
 
@@ -321,9 +322,9 @@ Target? stepDown(Program p, SpecRegistry specs, String nodeId);
 - `duplicate` places the copy directly after the original.
 - `stepUp` and `stepDown` make every drag possible by tapping: enter the end (or start) of a neighbouring container if depth allows, leave a container at its edge, move between Then and Else; otherwise swap with the neighbour. At the end of the program they return `null`.
 
-- [ ] **Step 1: Write the fake specs.** `x.act` (statement), `x.loop` (body `body`, `IntField count` 2–9, default 3), `x.choose` (input `condition` boolean; bodies `then`, `else`), `x.yes` and `x.no` (boolean values). Helpers: `act(id)`, `loop(id, List<Node>)`, `choose(id, {Node? condition, List<Node> then, List<Node> otherwise})`, `yes(id)`, `no(id)`, `prog(List<Node>)`, `ids(Program)` (ids of `allNodes`), `ok(EditResult)` (returns the program or fails the test).
+- [x] **Step 1: Write the fake specs.** `x.act` (statement), `x.loop` (body `body`, `IntField count` 2–9, default 3), `x.choose` (input `condition` boolean; bodies `then`, `else`), `x.yes` and `x.no` (boolean values). Helpers: `act(id)`, `loop(id, List<Node>)`, `choose(id, {Node? condition, List<Node> then, List<Node> otherwise})`, `yes(id)`, `no(id)`, `prog(List<Node>)`, `ids(Program)` (ids of `allNodes`), `ok(EditResult)` (returns the program or fails the test).
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```dart
 final edits = ProgramEdits(fakeSpecs);
@@ -364,10 +365,10 @@ Tap-target tests, with program `[a, l[b], c]` where `l` is a loop:
 
 Add: the first block of Else steps up to the end of Then; a loop next to a depth-2 loop swaps instead of entering; a selected condition adds after its own If.
 
-- [ ] **Step 3:** Run `dart test`. Expected: fails to compile.
-- [ ] **Step 4:** Implement. Build `move` as remove, corrected index, insert, then one limits check on the result.
-- [ ] **Step 5:** Run `dart test`. Expected: all pass.
-- [ ] **Step 6:** `git add -A && git commit -m "feat(program_model): add block specs, edits and history"`
+- [x] **Step 3:** Run `dart test`. Expected: fails to compile.
+- [x] **Step 4:** Implement. Build `move` as remove, corrected index, insert, then one limits check on the result.
+- [x] **Step 5:** Run `dart test`. Expected: all pass.
+- [x] **Step 6:** `git add -A && git commit -m "feat(program_model): add block specs, edits and history"`
 
 ### Task 5: Validation
 
@@ -390,9 +391,9 @@ final class ProgramIssue { const ProgramIssue(this.kind, [this.nodeId]); }
 List<ProgramIssue> validateProgram(Program p, SpecRegistry specs, {AllowedBlocks? allowed});   // in reading order
 ```
 
-- [ ] **Step 1: Write the failing tests:** an empty program gives exactly `[ProgramIssue(emptyProgram)]`; a `choose` without a condition gives `emptyCondition` with its id; two problems come back in reading order; type `x.gone` gives `unknownBlock`; `count: 12` gives `badField`; `AllowedBlocks({'x.act'})` flags a loop; `choices: {'x.turn': {'direction': ['ahead']}}` flags `direction: left`; an empty loop body gives no issue.
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(program_model): add validation"`
+- [x] **Step 1: Write the failing tests:** an empty program gives exactly `[ProgramIssue(emptyProgram)]`; a `choose` without a condition gives `emptyCondition` with its id; two problems come back in reading order; type `x.gone` gives `unknownBlock`; `count: 12` gives `badField`; `AllowedBlocks({'x.act'})` flags a loop; `choices: {'x.turn': {'direction': ['ahead']}}` flags `direction: left`; an empty loop body gives no issue.
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(program_model): add validation"`
 
 ### Task 6: Python view
 
@@ -417,15 +418,15 @@ List<CodeLine> codeView(Program p, Map<String, CodeEmitter> emitters);
 String codeText(List<CodeLine> lines);  // four spaces per level
 ```
 
-- [ ] **Step 1: Write the failing test** with three small emitters defined in the test. Input: a loop holding a `choose` with an empty condition, an action in `then`, and an empty `else`.
+- [x] **Step 1: Write the failing test** with three small emitters defined in the test. Input: a loop holding a `choose` with an empty condition, an action in `then`, and an empty `else`.
 
 ```dart
 expect(codeText(lines), 'for step in range(3):\n    if ___:\n        act()\n    else:\n        pass');
 expect(lines.map((l) => (l.nodeId, l.role)), [('l', CodeRole.head), ('c', CodeRole.head), ('a', CodeRole.head), ('c', CodeRole.otherwise), ('c', CodeRole.emptyBody)]);
 ```
 
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(program_model): add code view"`
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(program_model): add code view"`
 
 ### Task 7: Execution engine
 
@@ -470,9 +471,9 @@ final class Execution {
 7. Every `resume` call counts. Call 2,001 fails with `tooManySteps`.
 8. An exception from an executor becomes `ProgramFailed(internalError, nodeId)`. After finishing or failing, `step()` returns `[]`.
 
-- [ ] **Step 1: Write `LineWorld`**, a row such as `'SB.'` with commands `Go`, `Fix` and questions `Broken`, `Clear`, and test executors `act`, `loop`, `choose`, `whileClear` and `jump` (asks `Clear`, then performs `Go` only if true).
+- [x] **Step 1: Write `LineWorld`**, a row such as `'SB.'` with commands `Go`, `Fix` and questions `Broken`, `Clear`, and test executors `act`, `loop`, `choose`, `whileClear` and `jump` (asks `Clear`, then performs `Go` only if true).
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 | Test | Program and world | Expected |
 |---|---|---|
@@ -487,10 +488,10 @@ final class Execution {
 | crash in a block | executor throws | `failed('internal_error', id)`; no exception escapes |
 | deep nesting | 500 nested loops made in code | finishes or reaches the limit; no stack overflow |
 
-- [ ] **Step 3:** Run `dart test`. Expected: fails to compile.
-- [ ] **Step 4:** Implement the step rule.
-- [ ] **Step 5:** Run `dart test`. Expected: all pass.
-- [ ] **Step 6:** `git add -A && git commit -m "feat(execution_engine): add step-by-step engine"`
+- [x] **Step 3:** Run `dart test`. Expected: fails to compile.
+- [x] **Step 4:** Implement the step rule.
+- [x] **Step 5:** Run `dart test`. Expected: all pass.
+- [x] **Step 6:** `git add -A && git commit -m "feat(execution_engine): add step-by-step engine"`
 
 ### Task 8: Robot world
 
@@ -518,9 +519,9 @@ enum TurnDirection { left, right }   enum PathDirection { ahead, left, right }
 abstract final class RobotFailure { static const bumped = 'bumped', nothingToRepair = 'nothing_to_repair'; }
 ```
 
-- [ ] **Step 1: Write the failing tests:** `parse(['S.D'], east)` has start `(0,0)`, dock `(2,0)`; a map without `D` is allowed; uneven rows, no `S`, two `S`, two `D` and letter `X` each throw `FormatException`; moving into `#` or off the edge gives `bumped` and leaves the position unchanged; from north, `left` gives west and `right` gives east; repairing moves a tile from `broken` to `fixed`, and repairing it again gives `nothing_to_repair`; on `['S.', '#.']` facing east, ahead is clear, left and right are not; a question changes nothing; an unknown command throws `ArgumentError`.
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(robot_world): add rooms and robot rules"`
+- [x] **Step 1: Write the failing tests:** `parse(['S.D'], east)` has start `(0,0)`, dock `(2,0)`; a map without `D` is allowed; uneven rows, no `S`, two `S`, two `D` and letter `X` each throw `FormatException`; moving into `#` or off the edge gives `bumped` and leaves the position unchanged; from north, `left` gives west and `right` gives east; repairing moves a tile from `broken` to `fixed`, and repairing it again gives `nothing_to_repair`; on `['S.', '#.']` facing east, ahead is clear, left and right are not; a question changes nothing; an unknown command throws `ArgumentError`.
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(robot_world): add rooms and robot rules"`
 
 ### Task 9: The eight blocks
 
@@ -545,7 +546,7 @@ final mvpLibrary = BlockLibrary([corePack, robotPack]);
 
 Categories: `motion` (move, turn), `action` (repair), `loop` (repeat), `decision` (if, if_else, both conditions). `turn` defaults to `right`, `path_clear` to `ahead`, `count` to 3.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```dart
 test('there are exactly eight blocks', () => expect(mvpLibrary.specs.all.map((s) => s.type).toSet(), {'robot.move', 'robot.turn', 'robot.repair', 'core.repeat', 'core.if', 'core.if_else', 'robot.path_clear', 'robot.on_broken'}));
@@ -560,8 +561,8 @@ test('every block can run and be shown as Python', () { for (final s in mvpLibra
 | `SB.B..D` | 15 | 49 | `[start n1]`, `[start n2, changed n2]`, `[start n3, checked n3 true]`, `[start n5, changed n5]` | `[start n3, checked n3 false, finished]` |
 | `S.B.BBD` | 16 | 52 | `[start n1]`, `[start n2, changed n2]`, `[start n3, checked n3 false]`, `[start n2, changed n2]` | same |
 
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement; `corePack` must not import `robot_world`. **Step 4:** Run. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(block_packs): add the eight MVP blocks"`
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement; `corePack` must not import `robot_world`. **Step 4:** Run. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(block_packs): add the eight MVP blocks"`
 
 ### Task 10: Level format
 
@@ -591,9 +592,9 @@ final class LevelText { final String title, story, learned; final List<String> h
 Map<String, LevelText> levelTextsFromJson(Map<String, Object?> json);
 ```
 
-- [ ] **Step 1: Write the failing tests:** all ten files in `docs/content/levels` load; level 9 allows `path_clear` with `ahead` and refuses `left`; level 7 allows its starter's blocks although its palette is empty, and `canDelete` is false; level 6 has three rounds with hint positions (2,1) south, (1,1) south, (1,1) east. Rejected with `LevelFormatException`: unknown block in the palette, unknown goal, unknown task, no rooms, a predict level without rounds, `highlight` naming a missing block, any number of hints except three.
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(level_kit): read level files"`
+- [x] **Step 1: Write the failing tests:** all ten files in `docs/content/levels` load; level 9 allows `path_clear` with `ahead` and refuses `left`; level 7 allows its starter's blocks although its palette is empty, and `canDelete` is false; level 6 has three rounds with hint positions (2,1) south, (1,1) south, (1,1) east. Rejected with `LevelFormatException`: unknown block in the palette, unknown goal, unknown task, no rooms, a predict level without rounds, `highlight` naming a missing block, any number of hints except three.
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(level_kit): read level files"`
 
 ### Task 11: Playing a level
 
@@ -620,7 +621,7 @@ final class HintTracker {
 }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -635,8 +636,8 @@ final class HintTracker {
 | hints glow | after two failures and none opened; stops after opening one |
 | skip | false with three hints shown; true after one more failure |
 
-- [ ] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
-- [ ] **Step 5:** `git add -A && git commit -m "feat(level_kit): play rooms, predict rounds and hints"`
+- [x] **Step 2:** Run. Expected: fails to compile. **Step 3:** Implement. **Step 4:** Run. Expected: all pass.
+- [x] **Step 5:** `git add -A && git commit -m "feat(level_kit): play rooms, predict rounds and hints"`
 
 ### Task 12: The ten levels and their automatic tests
 
@@ -648,8 +649,8 @@ final class HintTracker {
 - Consumes: everything in M1. The test reads `../../app/assets/levels/`.
 - Produces: `bool existsShorterSolution(Level level, BlockLibrary library)`
 
-- [ ] **Step 1: Copy the files.** From now on, `app/assets/levels` is the only source. Delete `docs/content/levels`, the two level text files and `docs/content/checks/build_levels.py`, which would recreate them, and point the tests from Tasks 9 and 10 at the new place.
-- [ ] **Step 2: Write tests for every level**
+- [x] **Step 1: Copy the files.** From now on, `app/assets/levels` is the only source. Delete `docs/content/levels`, the two level text files and `docs/content/checks/build_levels.py`, which would recreate them, and point the tests from Tasks 9 and 10 at the new place.
+- [x] **Step 2: Write tests for every level**
 
 - The solution passes every room, uses only allowed blocks, obeys `maxBlocks` and depth 3, and has no validation issue.
 - The starter does not already solve the level.
@@ -659,10 +660,10 @@ final class HintTracker {
 - Levels 8 and 9 have no solution without a condition: search all Move/Repair lists up to 11 blocks for level 8, and Move/Turn lists up to 9 for level 9.
 - Both text files have the same ten ids, three hints each, and no empty text.
 
-- [ ] **Step 3: Implement the search** as in `docs/content/checks/minimal.py`: list every program smaller than the tidy number from the palette, with counts 2–9 and conditions from the palette, and stop at the first that passes all rooms. Level 10 tries about one million programs. Tag it `slow`; `tool/check.sh` runs it, and `dart test -x slow` skips it.
-- [ ] **Step 4:** Run `dart test`. Expected: all pass, and no shorter solution for levels 1–5 and 8–10.
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: no issues, all tests pass.
-- [ ] **Step 6:** `git add -A && git commit -m "feat: add the ten levels and prove they can be solved"`
+- [x] **Step 3: Implement the search** as in `docs/content/checks/minimal.py`: list every program smaller than the tidy number from the palette, with counts 2–9 and conditions from the palette, and stop at the first that passes all rooms. Level 10 tries about one million programs. Tag it `slow`; `tool/check.sh` runs it, and `dart test -x slow` skips it.
+- [x] **Step 4:** Run `dart test`. Expected: all pass, and no shorter solution for levels 1–5 and 8–10.
+- [x] **Step 5:** Run `tool/check.sh`. Expected: no issues, all tests pass.
+- [x] **Step 6:** `git add -A && git commit -m "feat: add the ten levels and prove they can be solved"`
 
 **M1 finish line:** all ten levels pass their automatic tests, with no screens.
 

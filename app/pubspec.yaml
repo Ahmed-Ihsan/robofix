@@ -1,0 +1,40 @@
+name: robofix
+description: An offline puzzle game that teaches programming with a repair robot.
+publish_to: none
+resolution: workspace
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  audioplayers: ^6.8.1
+  block_editor: any
+  block_packs: any
+  execution_engine: any
+  flame: ^1.38.2
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  game_scene: any
+  intl: any
+  level_kit: any
+  material_ui: ^1.1.0
+  program_model: any
+  robot_world: any
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/levels/text/
+    - assets/levels/world_1/

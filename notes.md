@@ -1,6 +1,6 @@
 # RoboFix: project notes
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## The idea
 
@@ -21,8 +21,9 @@ Send this message:
 - [x] Specification and screen designs in English and Arabic, approved
 - [x] Implementation plan, 42 tasks. You approved **Part A only** (Tasks 1–12)
 - [x] M1: the game's "brain" is built and tested, without screens
-- [ ] M0: Flutter is still downloading, so the app project and drag test are not finished
+- [x] M0, Claude's part: Flutter 3.50.4 is installed in `~/development/flutter`, the app project exists, and the drag test app is ready
 - [ ] **You:** install the Android tools, then run the drag test on a phone
+- [ ] First Android build of the app. It has not been tried, because the Android tools are missing (plan Task 1, Step 7)
 - [ ] M2 and later: each milestone needs detailed steps and your approval first
 
 ## What is built
@@ -37,7 +38,7 @@ Send this message:
 | `app/assets/levels` | The ten levels and their texts in both languages |
 | `prototypes/drag_test` | A small throwaway app for the drag test |
 
-There is no playable game yet. Screens start in M2 and M3.
+`app` shows only the game's name for now. There is no playable game yet: screens start in M2 and M3.
 
 [README.md](README.md) explains how to set up, check everything, and add blocks or levels.
 
@@ -59,8 +60,10 @@ There is no playable game yet. Screens start in M2 and M3.
 4. Connect a low-cost Android phone (3–4 GB of memory) with USB debugging on, then run:
 
    ```bash
-   cd prototypes/drag_test && ~/development/flutter/bin/flutter run --profile
+   cd ~/Documents/myProject/ProgramingGames/prototypes/drag_test && ~/development/flutter/bin/flutter run --profile
    ```
+
+   The first run downloads more files, so it can take a long time.
 
 5. Build the level 10 program three times by dragging, in Arabic and in English:
 
@@ -74,7 +77,7 @@ There is no playable game yet. Screens start in M2 and M3.
            robot.repair()
    ```
 
-The app shows your time and extra moves. The test **passes** when:
+Swipe the row of blocks sideways to find "If/else". Tap a white label to change a number or a question. The app shows your time and extra moves. The test **passes** when:
 
 - [ ] The third attempt takes less than 90 seconds
 - [ ] At most 2 blocks land in the wrong place in the third attempt
@@ -167,6 +170,8 @@ These are in the specification. You can still change any of them.
 
 ## Technical decisions made while building
 
+- Flutter moved its buttons and other Material widgets into its own package, `material_ui`. The app uses it, so it needs one more package than the plan first listed.
+- The Android build tool is set to version 9.3.2, because 9.3.1 can crash in the release checks. Java 25 has not been tried with a real build yet.
 - The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
 - The level reader refuses any level that cannot work, for example one without a solution.
@@ -181,7 +186,8 @@ These are in the specification. You can still change any of them.
 
 ## Checks done so far
 
-- 269 automatic tests pass for the five packages.
+- `tool/check.sh` passes: formatting, analysis and all 269 tests of the five packages. It takes about one minute.
+- The drag test app's two tests build a program by dragging, in Arabic and in English. Nobody has tried it on a phone yet.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.
 - Levels 8 and 9 cannot be solved without a condition.
