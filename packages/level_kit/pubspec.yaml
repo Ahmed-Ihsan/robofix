@@ -1,0 +1,16 @@
+name: level_kit
+description: Level files, goals, hints and playing a program through every room.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  execution_engine: any
+  program_model: any
+  robot_world: any
+
+dev_dependencies:
+  block_packs: any
+  test: any

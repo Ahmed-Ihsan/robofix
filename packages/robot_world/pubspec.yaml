@@ -1,0 +1,13 @@
+name: robot_world
+description: The robot's grid and its rules, without any drawing.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  execution_engine: any
+
+dev_dependencies:
+  test: any

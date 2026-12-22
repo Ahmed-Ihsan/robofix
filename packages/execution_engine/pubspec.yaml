@@ -1,0 +1,13 @@
+name: execution_engine
+description: Runs a program step by step and reports what happened.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  program_model: any
+
+dev_dependencies:
+  test: any

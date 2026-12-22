@@ -1,0 +1,17 @@
+name: block_editor
+description: Shows and edits a program by touch.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  program_model: any
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  block_packs: any
+  flutter_test:
+    sdk: flutter
