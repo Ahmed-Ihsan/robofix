@@ -16,7 +16,8 @@ String _short(ExecutionEvent event) => switch (event) {
 };
 
 void main() {
-  final level = jsonDecode(File('../../docs/content/levels/w1_l08.json').readAsStringSync()) as Map<String, Object?>;
+  final level =
+      jsonDecode(File('../../app/assets/levels/world_1/w1_l08.json').readAsStringSync()) as Map<String, Object?>;
   final solution = programFromJson(level['solution']! as Map<String, Object?>);
 
   (Execution, RobotWorld, List<List<String>>) play(Program program, List<String> rows) {
