@@ -79,4 +79,59 @@ void main() {
     expect(landed, closeTo(nearest, 1));
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final arabic in [true, false]) {
+    for (final longPress in [true, false]) {
+      final way = longPress ? 'a long press' : 'its handle';
+      testWidgets('a placed block can be moved by $way, ${arabic ? 'Arabic' : 'English'}', (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(const DragTestApp());
+        if (!arabic) await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
+        final page = tester.state(find.byType(DragTestPage)) as dynamic;
+        final program = page.program as List<Block>;
+        final repeat = Block(Kind.repeat);
+        final move = Block(Kind.move);
+        page.change(() => program.addAll([repeat, move]));
+        await tester.pump();
+
+        // Twice: a drag that fails to end also blocks the next one.
+        for (final list in [repeat.bodies[0], program]) {
+          final bench = find.byKey(page.benchKey as Key);
+          final grip = longPress
+              ? find.descendant(of: bench, matching: find.byIcon(Kind.move.icon))
+              : find.descendant(
+                  of: find
+                      .ancestor(
+                        of: find.descendant(of: bench, matching: find.byIcon(Kind.move.icon)),
+                        matching: find.byType(Row),
+                      )
+                      .first,
+                  matching: find.byIcon(Icons.drag_indicator),
+                );
+          final hand = await tester.startGesture(tester.getCenter(grip));
+          if (longPress) await tester.pump(const Duration(milliseconds: 400));
+          await hand.moveBy(const Offset(0, 25));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          for (var i = 0; i < 3; i++) {
+            final gap = (page.gaps as List<Gap>).firstWhere((gap) => identical(gap.list, list) && gap.index == 0);
+            await hand.moveTo(tester.getCenter(find.byKey(gap.key)));
+            await tester.pump(const Duration(milliseconds: 120));
+          }
+          await hand.up();
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(list.first, same(move));
+          expect(page.dragged, isNull);
+          // One icon in the palette and one on the bench: no copy floats on the screen.
+          expect(find.byIcon(Kind.move.icon), findsNWidgets(2));
+        }
+        expect(codeOf(program), 'm3()');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
 }

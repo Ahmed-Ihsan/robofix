@@ -163,25 +163,26 @@ class _DragTestPageState extends State<DragTestPage> {
     }
   }
 
-  bool fits(Gap gap) {
-    final block = dragged!;
+  bool fits(Block block, Gap gap) {
     if (block.contains(gap.list)) return false;
     if (gap.depth + block.height - 1 > 3) return false;
     return block.kind.bodies == 0 || gap.depth + block.containerDepth - 1 <= 2;
   }
 
-  void follow(Offset pointer) {
-    aim(pointer);
-    autoScroll(pointer);
+  /// Takes the block from the drag itself: for a block already on the bench, Flutter
+  /// reports the first move before [start] has set [dragged].
+  void follow(Block block, Offset pointer) {
+    aim(block, pointer);
+    autoScroll(block, pointer);
   }
 
   /// Chooses the landing place nearest to the finger.
-  void aim(Offset pointer) {
+  void aim(Block block, Offset pointer) {
     Gap? best;
     var bestDistance = double.infinity;
     for (final gap in gaps) {
       final box = gap.key.currentContext?.findRenderObject() as RenderBox?;
-      if (box == null || !fits(gap)) continue;
+      if (box == null || !fits(block, gap)) continue;
       final top = box.localToGlobal(Offset.zero).dy;
       final bottom = top + box.size.height;
       final distance = pointer.dy < top ? top - pointer.dy : (pointer.dy > bottom ? pointer.dy - bottom : 0.0);
@@ -193,7 +194,7 @@ class _DragTestPageState extends State<DragTestPage> {
     if (best?.list != target?.list || best?.index != target?.index) setState(() => target = best);
   }
 
-  void autoScroll(Offset pointer) {
+  void autoScroll(Block block, Offset pointer) {
     final box = benchKey.currentContext!.findRenderObject()! as RenderBox;
     final y = box.globalToLocal(pointer).dy;
     final speed = y < 56 ? -9.0 : (y > box.size.height - 56 ? 9.0 : 0.0);
@@ -204,7 +205,7 @@ class _DragTestPageState extends State<DragTestPage> {
       scroll.jumpTo((scroll.offset + speed).clamp(0, scroll.position.maxScrollExtent));
       // The blocks move under a finger that stays still.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && dragged != null && scrollTimer != null) aim(pointer);
+        if (mounted && dragged != null && scrollTimer != null) aim(block, pointer);
       });
     });
   }
@@ -292,7 +293,7 @@ class _DragTestPageState extends State<DragTestPage> {
   );
 
   Widget bench() => DragTarget<Block>(
-    onMove: (details) => follow(details.offset),
+    onMove: (details) => follow(details.data, details.offset),
     onLeave: (_) {
       scrollTimer?.cancel();
       scrollTimer = null;

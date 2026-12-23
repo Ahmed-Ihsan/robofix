@@ -175,6 +175,7 @@ These are in the specification. You can still change any of them.
 - The Android build tool is set to version 9.3.2, because 9.3.1 can crash in the release checks. The first real build used JDK 17 (Temurin), because Java 25 needs a `javac` that was not installed; Java 25 has still not been tried for a build.
 - The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded. Keep it there until the drag test and the first Android build pass.
 - `.superpowers/sdd/2026-12-22-robofix-implementation/progress.md` is Claude's work log for this plan. A new chat continues from it. It is not in Git, so do not delete it.
+- For the real editor (M2): when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the dragged block from the drag details, and test moving placed blocks, not only new ones.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
 - The level reader refuses any level that cannot work, for example one without a solution.
 - A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
@@ -189,8 +190,8 @@ These are in the specification. You can still change any of them.
 ## Checks done so far
 
 - `tool/check.sh` passes: formatting, analysis and all 269 tests of the five packages. It takes about one minute.
-- The drag test app's three tests build a program by dragging in Arabic and in English, and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
-- Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Touch dragging was not tried by hand on the emulator.
+- The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
+- Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
 - Debug APK of the game (`app/`): built with `flutter build apk --debug`, installed and launched on the same emulator. It shows the start screen with the name RoboFix only, as expected before M2.
 - Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before M2.
 - Every level's solution works in every room, in the real game engine.
