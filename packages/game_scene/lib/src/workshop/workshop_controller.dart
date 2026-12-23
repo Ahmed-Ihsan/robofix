@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:robot_world/robot_world.dart';
 
 import 'workshop_motion.dart';
 import 'workshop_scene.dart';
@@ -12,6 +13,8 @@ class WorkshopController extends ChangeNotifier {
   WorkshopScene? _scene;
   WorkshopMotion? _motion;
   int _views = 0;
+  Tile? _picked;
+  bool _isPickWrong = false;
 
   /// Fades from scene to scene instead of moving Bolt.
   bool lessMovement = false;
@@ -19,6 +22,16 @@ class WorkshopController extends ChangeNotifier {
   /// What is shown, or will be when the present motion ends. Null before the
   /// first room is shown.
   WorkshopScene? get scene => _scene;
+
+  /// The tile the player has chosen. It stays marked whatever is shown.
+  Tile? get picked => _picked;
+  bool get isPickWrong => _isPickWrong;
+
+  void pick(Tile? tile, {bool isWrong = false}) {
+    _picked = tile;
+    _isPickWrong = isWrong;
+    notifyListeners();
+  }
 
   @internal
   WorkshopMotion? get motion => _motion;

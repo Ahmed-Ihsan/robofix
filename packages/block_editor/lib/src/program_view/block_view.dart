@@ -153,12 +153,13 @@ class _Header extends StatelessWidget {
               children: [
                 _LeadingIcon(node),
                 Expanded(child: BlockLabel(node)),
-                ExcludeSemantics(
-                  child: SizedBox.square(
-                    dimension: 48,
-                    child: Center(child: theme.icon(EditorIcon.grip, color.withValues(alpha: 0.65), 22)),
+                if (!scope.controller.isReadOnly)
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: Center(child: theme.icon(EditorIcon.grip, color.withValues(alpha: 0.65), 22)),
+                    ),
                   ),
-                ),
               ],
             ),
           ),

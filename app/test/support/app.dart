@@ -67,6 +67,8 @@ Future<void> waitForPage(WidgetTester tester) async {
 Future<void> openLevelNumber(WidgetTester tester, int number, {bool closeStory = true}) async {
   final row = find.byKey(ValueKey('level $number'));
   await tester.scrollUntilVisible(row, 100);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
   await tapAndLoad(tester, row);
   if (closeStory) await closeTheStory(tester);
 }

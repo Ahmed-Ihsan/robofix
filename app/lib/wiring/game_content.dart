@@ -26,8 +26,8 @@ final class GameContent {
     });
   }
 
-  /// The levels that can be played, in order. Level 6 needs its own screen.
-  static const levels = [1, 2, 3, 4, 5, 7, 8, 9, 10];
+  /// The levels in order.
+  static const levels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   final AssetBundle _bundle;
   final VectorArt art;

@@ -8,6 +8,8 @@ import 'package:robofix/l10n/app_text.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level/run_bar.dart';
 import 'package:robofix/screens/level/run_controller.dart';
+import 'package:robofix/screens/predict/predict_screen.dart';
+import 'package:robot_world/robot_world.dart';
 
 /// Plays a level through what is on the screen, in the current language.
 class Player {
@@ -129,4 +131,21 @@ Future<void> reorder(WidgetTester tester, Program wanted) async {
   await tester.tap(find.text(text.run));
   await tester.pumpAndSettle();
   expect(player.run.state, RunState.solved);
+}
+
+Finder floor(Tile tile) => find.byKey(ValueKey('floor ${tile.x},${tile.y}'));
+
+/// Answers every round of a predict level, and goes on to the next page.
+Future<void> predictAll(WidgetTester tester, Level level) async {
+  final text = AppText.of(tester.element(find.byType(PredictScreen)));
+  for (final round in level.rounds) {
+    await tester.tap(floor(round.answer));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text.checkAnswer));
+    await tester.pumpAndSettle();
+    expect(find.text(text.predictRight), findsOneWidget);
+    await tester.tap(find.text(text.continueLabel));
+    await tester.pumpAndSettle();
+  }
+  expect(find.byType(PredictScreen), findsNothing);
 }

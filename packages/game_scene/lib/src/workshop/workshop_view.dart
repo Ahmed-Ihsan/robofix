@@ -15,8 +15,10 @@ class WorkshopView extends StatefulWidget {
     required this.art,
     required this.describe,
     this.maxTile = 48,
+    this.onTile,
+    this.describeTile,
     super.key,
-  });
+  }) : assert(onTile == null || describeTile != null, 'A tile to tap needs words for screen readers');
 
   final WorkshopController controller;
   final VectorArt art;
@@ -26,6 +28,12 @@ class WorkshopView extends StatefulWidget {
 
   /// The largest width of a tile, in dp.
   final double maxTile;
+
+  /// Makes every floor tile a button.
+  final ValueChanged<Tile>? onTile;
+
+  /// The name of a tile that can be tapped.
+  final String Function(BuildContext context, Tile tile)? describeTile;
 
   @override
   State<WorkshopView> createState() => _WorkshopViewState();
@@ -91,28 +99,66 @@ class _WorkshopViewState extends State<WorkshopView> with SingleTickerProviderSt
       return Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: Semantics(
-          label: widget.describe(context, scene),
-          image: true,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width * widget.maxTile, maxHeight: height * widget.maxTile),
-            child: AspectRatio(
-              aspectRatio: width / height,
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: WorkshopPainter(
-                    scene,
-                    widget.art,
-                    animation: _animation,
-                    motion: widget.controller.motion,
-                    lessMovement: widget.controller.lessMovement,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width * widget.maxTile, maxHeight: height * widget.maxTile),
+          child: AspectRatio(
+            aspectRatio: width / height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Semantics(
+                  container: true,
+                  label: widget.describe(context, scene),
+                  image: true,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: WorkshopPainter(
+                        scene,
+                        widget.art,
+                        animation: _animation,
+                        motion: widget.controller.motion,
+                        lessMovement: widget.controller.lessMovement,
+                        picked: widget.controller.picked,
+                        isPickWrong: widget.controller.isPickWrong,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (widget.onTile case final onTile?) _tileButtons(context, scene.map, onTile),
+              ],
             ),
           ),
         ),
       );
     },
   );
+
+  Widget _tileButtons(BuildContext context, RoomMap map, ValueChanged<Tile> onTile) => Column(
+    children: [
+      for (var y = 0; y < map.height; y++)
+        Expanded(
+          child: Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              for (var x = 0; x < map.width; x++) Expanded(child: _tileButton(context, map, (x: x, y: y), onTile)),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Widget _tileButton(BuildContext context, RoomMap map, Tile tile, ValueChanged<Tile> onTile) => map.isWall(tile)
+      ? const SizedBox.expand()
+      : Semantics(
+          key: ValueKey('floor ${tile.x},${tile.y}'),
+          container: true,
+          button: true,
+          selected: tile == widget.controller.picked,
+          label: widget.describeTile!(context, tile),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTile(tile),
+            child: const SizedBox.expand(),
+          ),
+        );
 }

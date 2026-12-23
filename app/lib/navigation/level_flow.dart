@@ -11,6 +11,7 @@ import '../progress/progress_store.dart';
 import '../screens/complete/level_complete.dart';
 import '../screens/complete/world_complete.dart';
 import '../screens/level/level_screen.dart';
+import '../screens/predict/predict_screen.dart';
 import '../wiring/game_content.dart';
 
 /// Opens levels and decides what comes after each.
@@ -61,15 +62,36 @@ final class LevelFlow {
     int? tidyBlocks;
     var after = AfterLevel.nothing;
 
-    void save(Program program) {
-      final blocks = mvpLibrary.specs.countStatements(program);
-      final isTidy = blocks <= (level.tidyBlocks ?? 0);
+    /// A level where nothing is built has no [program].
+    void save([Program? program]) {
+      final blocks = program == null ? 0 : mvpLibrary.specs.countStatements(program);
+      final isTidy = program != null && blocks <= (level.tidyBlocks ?? 0);
       final wasWorldDone = progress.isWorldDone;
       progress.solve(level.id, isTidy: isTidy);
       tidyBlocks = isTidy ? blocks : null;
       after = _after(number, hasJustDoneWorld: progress.isWorldDone && !wasWorldDone);
     }
 
+    void finish(BuildContext context) {
+      final route = ModalRoute.of(context)!;
+      if (!route.isCurrent) return;
+      _show(Navigator.of(context), route, _completeRoute(number, tidyBlocks: tidyBlocks, after: after));
+    }
+
+    if (level.task == TaskType.predict) {
+      return _FlowRoute(
+        (context) => PredictScreen(
+          content: content,
+          level: level,
+          number: number,
+          speed: progress.settings.speed,
+          showsStory: !isReplay,
+          onBack: () => _goBack(context),
+          onSolved: save,
+          onFinished: () => finish(context),
+        ),
+      );
+    }
     return _FlowRoute(
       (context) => LevelScreen(
         content: content,
@@ -81,11 +103,7 @@ final class LevelFlow {
         onBack: () => _goBack(context),
         onProgram: (program) => progress.setDraft(level.id, program == level.starter ? null : program),
         onSolved: save,
-        onFinished: () {
-          final route = ModalRoute.of(context)!;
-          if (!route.isCurrent) return;
-          _show(Navigator.of(context), route, _completeRoute(number, tidyBlocks: tidyBlocks, after: after));
-        },
+        onFinished: () => finish(context),
       ),
     );
   }

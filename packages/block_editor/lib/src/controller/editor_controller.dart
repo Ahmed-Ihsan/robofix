@@ -16,9 +16,22 @@ class EditorController extends ChangeNotifier {
     int? maxBlocks,
     this.canDelete = true,
     this.canDuplicate = true,
+    this.isReadOnly = false,
   }) : palette = List.unmodifiable(palette.where((type) => specs[type]?.kind == BlockKind.statement)),
        _edits = ProgramEdits(specs, limits: EditLimits(maxBlocks: maxBlocks)),
        _history = EditHistory(program ?? starter);
+
+  /// A [program] that can be run and read, but never changed.
+  EditorController.readOnly({required SpecRegistry specs, required Program program})
+    : this(
+        specs: specs,
+        starter: program,
+        allowed: AllowedBlocks({for (final node in program.allNodes) node.type}),
+        palette: const [],
+        canDelete: false,
+        canDuplicate: false,
+        isReadOnly: true,
+      );
 
   final SpecRegistry specs;
   final Program starter;
@@ -29,6 +42,7 @@ class EditorController extends ChangeNotifier {
   final List<String> palette;
   final bool canDelete;
   final bool canDuplicate;
+  final bool isReadOnly;
 
   final ProgramEdits _edits;
   final EditHistory _history;
@@ -55,22 +69,23 @@ class EditorController extends ChangeNotifier {
   int get activeSerial => _activeSerial;
   int get problemSerial => _problemSerial;
 
-  /// True while the program runs. Nothing can be edited then.
-  bool get isLocked => _isLocked;
+  /// True while the program runs, and always when it is [isReadOnly].
+  /// Nothing can be edited then.
+  bool get isLocked => _isLocked || isReadOnly;
 
   /// Why the last edit was refused. Whatever happens next clears it: an edit,
   /// a selection, a run or a new problem.
   EditRefusal? get refusal => _refusal;
 
-  bool get canUndo => !_isLocked && _history.canUndo;
-  bool get canRedo => !_isLocked && _history.canRedo;
+  bool get canUndo => !isLocked && _history.canUndo;
+  bool get canRedo => !isLocked && _history.canRedo;
   bool get canMoveUp => _step(stepUp) != null;
   bool get canMoveDown => _step(stepDown) != null;
 
   // ---- what is shown ----
 
   void select(String? id) {
-    if (_isLocked) return;
+    if (isLocked) return;
     _selectedId = _existing(id);
     _refusal = null;
     notifyListeners();
@@ -181,7 +196,7 @@ class EditorController extends ChangeNotifier {
 
   /// Brings back the level's own program. Undo can reverse it.
   void startOver() {
-    if (!_isLocked) _show(() => _history.push(starter));
+    if (!isLocked) _show(() => _history.push(starter));
   }
 
   // ---- what the level offers ----
@@ -253,7 +268,7 @@ class EditorController extends ChangeNotifier {
 
   /// The only way to change the program. Selects [select] if it worked.
   void _change(EditResult Function(Program program) edit, {String? select}) {
-    if (_isLocked) return;
+    if (isLocked) return;
     switch (edit(program)) {
       case Edited(program: final changed):
         _show(() {

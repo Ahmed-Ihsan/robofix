@@ -14,8 +14,9 @@ class LevelHeader extends StatelessWidget {
     required this.number,
     required this.title,
     required this.onBack,
-    required this.onStartOver,
     required this.onPython,
+    this.onStartOver,
+    this.hasStartOver = true,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class LevelHeader extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
   final VoidCallback? onStartOver;
+
+  /// False where the program cannot change.
+  final bool hasStartOver;
   final VoidCallback? onPython;
 
   @override
@@ -59,7 +63,7 @@ class LevelHeader extends StatelessWidget {
               ),
             ),
           ),
-          _button('restart', text.startOver, onStartOver),
+          if (hasStartOver) _button('restart', text.startOver, onStartOver),
           _button('code', text.showPython, onPython),
         ],
       ),

@@ -15,6 +15,12 @@ const _wallEdge = Color(0xFF17307F);
 const _wallLine = Color(0xFF2A4DBA);
 const _problemFloor = Color(0xFFFFD2CA);
 const _problemBorder = Color(0xFFEF5A43);
+const _pickedFloor = Color(0xFFFFE3A6);
+const _pickedBorder = Color(0xFFFFB31F);
+
+typedef _Mark = ({Color floor, Color border});
+const _Mark _problem = (floor: _problemFloor, border: _problemBorder);
+const _Mark _picked = (floor: _pickedFloor, border: _pickedBorder);
 
 /// The size of a tile in the approved drawing. All other numbers here are in
 /// the same units.
@@ -107,14 +113,25 @@ final class WorkshopFrame {
 }
 
 class WorkshopPainter extends CustomPainter {
-  const WorkshopPainter(this.scene, this.art, {required this.animation, this.motion, this.lessMovement = false})
-    : super(repaint: animation);
+  const WorkshopPainter(
+    this.scene,
+    this.art, {
+    required this.animation,
+    this.motion,
+    this.lessMovement = false,
+    this.picked,
+    this.isPickWrong = false,
+  }) : super(repaint: animation);
 
   final WorkshopScene scene;
   final VectorArt art;
   final Animation<double> animation;
   final WorkshopMotion? motion;
   final bool lessMovement;
+
+  /// The tile the player has chosen.
+  final Tile? picked;
+  final bool isPickWrong;
 
   WorkshopFrame get frame =>
       WorkshopFrame.of(scene, motion: motion, progress: animation.value, lessMovement: lessMovement);
@@ -134,7 +151,9 @@ class WorkshopPainter extends CustomPainter {
     for (var y = 0; y < map.height; y++) {
       for (var x = 0; x < map.width; x++) {
         final tile = (x: x, y: y);
-        _paintTile(canvas, tile, isWall: map.isWall(tile), isProblem: tile == problem);
+        final isWrong = tile == problem || (tile == picked && isPickWrong);
+        final mark = isWrong ? _problem : (tile == picked ? _picked : null);
+        _paintTile(canvas, tile, isWall: map.isWall(tile), mark: mark);
       }
     }
     if (map.dock case final dock?) _paintThing(canvas, dock, 'dock');
@@ -148,7 +167,7 @@ class WorkshopPainter extends CustomPainter {
     _paintBolt(canvas, frame);
   }
 
-  void _paintTile(Canvas canvas, Tile tile, {required bool isWall, required bool isProblem}) {
+  void _paintTile(Canvas canvas, Tile tile, {required bool isWall, required _Mark? mark}) {
     final corner = _cornerOf(tile) + const Offset(_gap, _gap);
     RRect square(double height) => RRect.fromRectAndRadius(corner & Size(_square, height), _corner);
     void fill(double height, Color color) => canvas.drawRRect(square(height), Paint()..color = color);
@@ -160,10 +179,10 @@ class WorkshopPainter extends CustomPainter {
       return;
     }
     fill(_square, _floorEdge);
-    fill(42, isProblem ? _problemFloor : _floor);
-    if (isProblem) {
+    fill(42, mark?.floor ?? _floor);
+    if (mark != null) {
       final border = RRect.fromRectAndRadius(corner & const Size.square(_square), _corner).deflate(1);
-      canvas.drawRRect(border, _line(_problemBorder));
+      canvas.drawRRect(border, _line(mark.border));
     }
   }
 
@@ -210,5 +229,7 @@ class WorkshopPainter extends CustomPainter {
       oldDelegate.scene != scene ||
       oldDelegate.art != art ||
       oldDelegate.motion != motion ||
-      oldDelegate.lessMovement != lessMovement;
+      oldDelegate.lessMovement != lessMovement ||
+      oldDelegate.picked != picked ||
+      oldDelegate.isPickWrong != isPickWrong;
 }

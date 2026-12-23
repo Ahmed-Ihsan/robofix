@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:robofix/l10n/app_text.dart';
+import 'package:robofix/screens/level/level_header.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level_picker/level_picker.dart';
 import 'package:robofix/wiring/game_content.dart';
@@ -17,7 +18,13 @@ void main() {
       final text = AppText.of(tester.element(find.byType(LevelPicker)));
       await openLevelNumber(tester, 1);
       for (final number in GameContent.levels) {
-        expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).number, number);
+        expect(tester.widget<LevelHeader>(find.byType(LevelHeader)).number, number);
+        if (number == 6) {
+          await predictAll(tester, loadLevel(6));
+          await tapAndLoad(tester, find.text(text.nextLevel));
+          await closeTheStory(tester);
+          continue;
+        }
         if (number == 7) {
           await reorder(tester, solutionOf(loadLevel(7)));
         } else {
