@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:block_editor/block_editor.dart';
 import 'package:block_packs/block_packs.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:level_kit/level_kit.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:program_model/program_model.dart';
 import 'package:robofix/theme/app_editor_theme.dart';
 
@@ -13,11 +15,13 @@ import 'support/art.dart';
 /// Compare new pictures with the approved screens before accepting them.
 void main() {
   late EditorTheme theme;
+  late Level level;
   late Program solution;
   setUpAll(() async {
     theme = appEditorTheme(await loadArt());
     final file = await rootBundle.loadString('assets/levels/world_1/w1_l10.json');
-    solution = levelFromJson(jsonDecode(file) as Map<String, Object?>, mvpLibrary.specs).solution!;
+    level = levelFromJson(jsonDecode(file) as Map<String, Object?>, mvpLibrary.specs);
+    solution = level.solution!;
   });
 
   EditorController controllerOf(Program program) => EditorController(
@@ -43,6 +47,40 @@ void main() {
         );
       });
     }
+  }
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('tools, palette and pickers in $language', (tester) async {
+      final controller = EditorController(
+        specs: mvpLibrary.specs,
+        starter: solution,
+        allowed: level.allowed,
+        palette: [for (final entry in level.palette) entry.type],
+      );
+      final turn = solution.body.single.bodies['body']!.first.bodies['else']!.single;
+      controller.select(turn.id);
+      await pumpPhone(
+        tester,
+        Column(
+          children: [
+            Expanded(
+              child: ProgramView(controller: controller, theme: theme),
+            ),
+            BlockPalette(controller: controller, theme: theme),
+          ],
+        ),
+        language: language,
+      );
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/tools_$language.png'));
+      await tester.tap(find.text('8'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/number_picker_$language.png'));
+      await tester.tapAt(const Offset(180, 20));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(language == 'en' ? 'path ahead is clear' : 'الطريق أمامه سالك'));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/condition_picker_$language.png'));
+    });
   }
 
   testWidgets('outlines', (tester) async {

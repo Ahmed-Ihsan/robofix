@@ -28,6 +28,17 @@ BlockAppearance _look(String name, String Function(Node node) label, {String Fun
       bodyLabel: (_, body) => body == 'else' ? 'Else' : null,
     );
 
+BlockAppearance fakeLook(String name) => _look(name, (_) => name);
+
+/// The same theme for other blocks.
+EditorTheme withAppearances(Map<String, BlockAppearance> appearances) => EditorTheme(
+  appearances: appearances,
+  colors: fakeTheme.colors,
+  styles: fakeTheme.styles,
+  texts: fakeTheme.texts,
+  icon: fakeTheme.icon,
+);
+
 String _direction(Node? node) => '${node?.fields['direction'] ?? 'right'}';
 
 /// Plain words and squares, without the app's texts and art.

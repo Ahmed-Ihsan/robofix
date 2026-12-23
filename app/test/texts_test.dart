@@ -26,7 +26,7 @@ void main() {
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Navigator));
       expect(AppText.of(context).run, run);
-      expect(Directionality.of(tester.element(find.byType(Text).first)), direction);
+      expect(Directionality.of(context), direction);
     });
   }
 

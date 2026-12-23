@@ -5,6 +5,7 @@ import '../theme/block_appearance.dart';
 import '../theme/editor_theme.dart';
 import 'block_body.dart';
 import 'block_label.dart';
+import 'block_toolbar.dart';
 import 'editor_scope.dart';
 import 'shake.dart';
 
@@ -27,7 +28,9 @@ class BlockView extends StatelessWidget {
     final scope = EditorScope.of(context);
     final look = scope.theme.appearanceOf(node.type);
     final outline = _outline(scope);
-    return Shake(
+    final showsTools = scope.showsToolsFor(node);
+    final isContainer = scope.controller.specs[node.type]?.isContainer ?? false;
+    final block = Shake(
       isShaking: scope.controller.problemId == node.id,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 4),
@@ -47,12 +50,17 @@ class BlockView extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.only(bottom: _edge),
-              decoration: BoxDecoration(color: look.edgeColor, borderRadius: const BorderRadius.all(_corner)),
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: look.color, borderRadius: const BorderRadius.all(_corner)),
-                child: _content(context, scope, look),
+            // Blocks inside this one take their own taps first.
+            GestureDetector(
+              excludeFromSemantics: true,
+              onTap: () => scope.toggle(node),
+              child: Container(
+                padding: const EdgeInsets.only(bottom: _edge),
+                decoration: BoxDecoration(color: look.edgeColor, borderRadius: const BorderRadius.all(_corner)),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: look.color, borderRadius: const BorderRadius.all(_corner)),
+                  child: _content(context, scope, look, showsTools: showsTools && isContainer),
+                ),
               ),
             ),
             ?outline,
@@ -60,14 +68,21 @@ class BlockView extends StatelessWidget {
         ),
       ),
     );
+    // Always a column, so the block keeps its state when its tools appear.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [block, if (showsTools && !isContainer) BlockToolbar(node)],
+    );
   }
 
-  Widget _content(BuildContext context, EditorScope scope, BlockAppearance look) {
+  /// The tools are always directly below the top row, where the player tapped.
+  Widget _content(BuildContext context, EditorScope scope, BlockAppearance look, {required bool showsTools}) {
     final bodies = scope.controller.specs[node.type]?.bodies ?? const <BodySpec>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(this),
+        if (showsTools) BlockToolbar(node),
         for (final body in bodies) ...[
           if (look.bodyLabel?.call(context, body.name) case final label?) _BodyLabel(label),
           _Well(blocks: node.bodies[body.name] ?? const [], depth: depth + 1),
@@ -123,6 +138,7 @@ class _Header extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       selected: scope.controller.selectedId == node.id,
+      onTap: scope.controller.isLocked ? null : () => scope.toggle(node),
       label: theme.texts.blockPosition(
         context,
         label: plainLabel(context, node, theme),
@@ -136,14 +152,11 @@ class _Header extends StatelessWidget {
           key: ValueKey('header ${node.id}'),
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+            padding: const EdgeInsetsDirectional.only(end: 4),
             child: Row(
               children: [
-                ExcludeSemantics(child: theme.appearanceOf(node.type).icon(node, color, 24)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: BlockLabel(node)),
-                ),
+                _LeadingIcon(node),
+                Expanded(child: BlockLabel(node)),
                 ExcludeSemantics(
                   child: SizedBox.square(
                     dimension: 48,
@@ -154,6 +167,36 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The block's icon. If the block has a choice, a tap changes it.
+class _LeadingIcon extends StatelessWidget {
+  const _LeadingIcon(this.node);
+
+  final Node node;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = EditorScope.of(context);
+    final EditorScope(:controller, :theme) = scope;
+    final icon = SizedBox.square(
+      dimension: 48,
+      child: Center(child: theme.appearanceOf(node.type).icon(node, theme.colors.onBlock, 24)),
+    );
+    final choice = scope.choiceOf(node);
+    if (choice == null) return ExcludeSemantics(child: icon);
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !controller.isLocked,
+      label: theme.texts.changeDirection(context),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: controller.isLocked ? null : () => controller.cycleChoice(node.id, choice),
+        child: icon,
       ),
     );
   }
