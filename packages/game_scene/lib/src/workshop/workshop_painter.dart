@@ -5,6 +5,7 @@ import 'package:robot_world/robot_world.dart';
 
 import '../art/vector_art.dart';
 import '../art/vector_painter.dart';
+import 'workshop_motion.dart';
 import 'workshop_scene.dart';
 
 const _floor = Color(0xFFDCE6FB);
@@ -23,43 +24,139 @@ const _square = 45.0;
 const _corner = Radius.circular(9);
 const _boltScale = 0.9;
 
+/// The middle of a tile's surface. The thick lower edge moves it up a little.
+const _middle = Offset(_tile / 2, 22.5);
+
+/// One moment of the workshop: what is where, also in the middle of a move.
+@immutable
+final class WorkshopFrame {
+  /// The moment [progress], from 0 to 1, of [motion]. Without a motion,
+  /// [scene] is at rest.
+  factory WorkshopFrame.of(
+    WorkshopScene scene, {
+    WorkshopMotion? motion,
+    double progress = 1,
+    bool lessMovement = false,
+  }) {
+    final rest = WorkshopFrame._(scene, bolt: _offsetOf(scene.bolt), quarterTurns: _turnsOf(scene.facing));
+    switch (motion) {
+      case MoveMotion(:final before) when lessMovement:
+        return progress == 1 ? rest : rest._with(fadesFrom: before, progress: progress);
+      case MoveMotion(:final before):
+        final eased = Curves.easeInOut.transform(progress);
+        final start = _turnsOf(before.facing);
+        return WorkshopFrame._(
+          scene,
+          bolt: Offset.lerp(_offsetOf(before.bolt), rest.bolt, eased)!,
+          quarterTurns: start + _shortWay(rest.quarterTurns - start) * eased,
+          repairing: before.broken.intersection(scene.fixed),
+          progress: progress,
+        );
+      case BumpMotion() when !lessMovement:
+        final ahead = _offsetOf(scene.facing.from(scene.bolt)) - rest.bolt;
+        return rest._with(bolt: rest.bolt + ahead * _bumpDepth * math.sin(progress * math.pi));
+      case BumpMotion() || WaitMotion() || null:
+        return rest;
+    }
+  }
+
+  const WorkshopFrame._(
+    this.scene, {
+    required this.bolt,
+    required this.quarterTurns,
+    this.repairing = const {},
+    this.fadesFrom,
+    this.progress = 1,
+  });
+
+  static const _bumpDepth = 0.25;
+
+  final WorkshopScene scene;
+
+  /// In tiles, from the top left tile.
+  final Offset bolt;
+
+  /// Clockwise. Zero looks to the right.
+  final double quarterTurns;
+
+  /// Machines that are changing from broken to fixed.
+  final Set<Tile> repairing;
+
+  /// The scene that disappears while this one appears.
+  final WorkshopScene? fadesFrom;
+
+  /// How far [repairing] and [fadesFrom] are.
+  final double progress;
+
+  WorkshopFrame _with({Offset? bolt, WorkshopScene? fadesFrom, double? progress}) => WorkshopFrame._(
+    scene,
+    bolt: bolt ?? this.bolt,
+    quarterTurns: quarterTurns,
+    fadesFrom: fadesFrom,
+    progress: progress ?? this.progress,
+  );
+
+  static Offset _offsetOf(Tile tile) => Offset(tile.x.toDouble(), tile.y.toDouble());
+
+  static double _turnsOf(Facing facing) => (facing.index - Facing.east.index).toDouble();
+
+  /// Three quarters to one side are one quarter to the other.
+  static double _shortWay(double turns) => turns > 2 ? turns - 4 : (turns < -2 ? turns + 4 : turns);
+}
+
 class WorkshopPainter extends CustomPainter {
-  const WorkshopPainter(this.scene, this.art);
+  const WorkshopPainter(this.scene, this.art, {required this.animation, this.motion, this.lessMovement = false})
+    : super(repaint: animation);
 
   final WorkshopScene scene;
   final VectorArt art;
+  final Animation<double> animation;
+  final WorkshopMotion? motion;
+  final bool lessMovement;
+
+  WorkshopFrame get frame =>
+      WorkshopFrame.of(scene, motion: motion, progress: animation.value, lessMovement: lessMovement);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final RoomMap(:width, :height, :dock) = scene.map;
-    canvas.scale(size.width / (width * _tile));
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
-        _paintTile(canvas, (x: x, y: y));
-      }
-    }
-    if (dock != null) _paintThing(canvas, dock, 'dock');
-    for (final tile in scene.broken) {
-      _paintThing(canvas, tile, 'broken');
-    }
-    for (final tile in scene.fixed) {
-      _paintThing(canvas, tile, 'fixed');
-    }
-    _paintBolt(canvas);
+    canvas.scale(size.width / (scene.map.width * _tile));
+    final now = frame;
+    final before = now.fadesFrom;
+    if (before == null) return _paintFrame(canvas, now);
+    _paintFrame(canvas, WorkshopFrame.of(before));
+    _faded(canvas, now.progress, () => _paintFrame(canvas, now));
   }
 
-  void _paintTile(Canvas canvas, Tile tile) {
+  void _paintFrame(Canvas canvas, WorkshopFrame frame) {
+    final WorkshopScene(:map, :broken, :fixed, :problem) = frame.scene;
+    for (var y = 0; y < map.height; y++) {
+      for (var x = 0; x < map.width; x++) {
+        final tile = (x: x, y: y);
+        _paintTile(canvas, tile, isWall: map.isWall(tile), isProblem: tile == problem);
+      }
+    }
+    if (map.dock case final dock?) _paintThing(canvas, dock, 'dock');
+    for (final tile in broken.union(frame.repairing)) {
+      _paintThing(canvas, tile, 'broken');
+    }
+    for (final tile in fixed) {
+      final isRepairing = frame.repairing.contains(tile);
+      _faded(canvas, isRepairing ? frame.progress : 1, () => _paintThing(canvas, tile, 'fixed'));
+    }
+    _paintBolt(canvas, frame);
+  }
+
+  void _paintTile(Canvas canvas, Tile tile, {required bool isWall, required bool isProblem}) {
     final corner = _cornerOf(tile) + const Offset(_gap, _gap);
     RRect square(double height) => RRect.fromRectAndRadius(corner & Size(_square, height), _corner);
     void fill(double height, Color color) => canvas.drawRRect(square(height), Paint()..color = color);
 
-    if (scene.map.isWall(tile)) {
+    if (isWall) {
       fill(_square, _wallEdge);
       fill(38, _wall);
       canvas.drawLine(corner + const Offset(13, 19), corner + const Offset(32, 19), _line(_wallLine));
       return;
     }
-    final isProblem = scene.problem == tile;
     fill(_square, _floorEdge);
     fill(42, isProblem ? _problemFloor : _floor);
     if (isProblem) {
@@ -74,14 +171,14 @@ class WorkshopPainter extends CustomPainter {
     ..strokeWidth = 4
     ..color = color;
 
-  void _paintThing(Canvas canvas, Tile tile, String name) => _at(canvas, _middleOf(tile), () {
+  void _paintThing(Canvas canvas, Tile tile, String name) => _at(canvas, _cornerOf(tile) + _middle, () {
     drawShapes(canvas, art.picture(name).shapes);
   });
 
-  void _paintBolt(Canvas canvas) => _at(canvas, _middleOf(scene.bolt), () {
+  void _paintBolt(Canvas canvas, WorkshopFrame frame) => _at(canvas, frame.bolt * _tile + _middle, () {
     // The picture looks to the right, which is east.
     canvas
-      ..rotate((scene.facing.index - Facing.east.index) * math.pi / 2)
+      ..rotate(frame.quarterTurns * math.pi / 2)
       ..translate(-1, 0)
       ..scale(_boltScale);
     drawShapes(canvas, art.picture('bolt_top').shapes);
@@ -97,9 +194,19 @@ class WorkshopPainter extends CustomPainter {
 
   Offset _cornerOf(Tile tile) => Offset(tile.x * _tile, tile.y * _tile);
 
-  /// A little above the middle, because the lower edge of a tile is thick.
-  Offset _middleOf(Tile tile) => _cornerOf(tile) + const Offset(_tile / 2, 22.5);
+  /// Draws with [opacity] as one picture, so that overlapping parts don't
+  /// show through each other.
+  void _faded(Canvas canvas, double opacity, VoidCallback paint) {
+    if (opacity == 1) return paint();
+    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+    paint();
+    canvas.restore();
+  }
 
   @override
-  bool shouldRepaint(WorkshopPainter oldDelegate) => oldDelegate.scene != scene || oldDelegate.art != art;
+  bool shouldRepaint(WorkshopPainter oldDelegate) =>
+      oldDelegate.scene != scene ||
+      oldDelegate.art != art ||
+      oldDelegate.motion != motion ||
+      oldDelegate.lessMovement != lessMovement;
 }

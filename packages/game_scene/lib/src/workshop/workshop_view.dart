@@ -3,6 +3,7 @@ import 'package:robot_world/robot_world.dart';
 
 import '../art/vector_art.dart';
 import 'workshop_controller.dart';
+import 'workshop_motion.dart';
 import 'workshop_painter.dart';
 import 'workshop_scene.dart';
 
@@ -30,7 +31,56 @@ class WorkshopView extends StatefulWidget {
   State<WorkshopView> createState() => _WorkshopViewState();
 }
 
-class _WorkshopViewState extends State<WorkshopView> {
+class _WorkshopViewState extends State<WorkshopView> with SingleTickerProviderStateMixin {
+  // A phone that removes animations would make every step twenty times
+  // shorter, and nobody could follow the program. [lessMovement] is for that.
+  late final _animation = AnimationController(vsync: this, animationBehavior: AnimationBehavior.preserve);
+  WorkshopMotion? _motion;
+
+  @override
+  void initState() {
+    super.initState();
+    _connect(widget.controller);
+  }
+
+  @override
+  void didUpdateWidget(WorkshopView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    _disconnect(oldWidget.controller);
+    _connect(widget.controller);
+  }
+
+  @override
+  void dispose() {
+    _disconnect(widget.controller);
+    _animation.dispose();
+    super.dispose();
+  }
+
+  void _connect(WorkshopController controller) {
+    controller
+      ..attach()
+      ..addListener(_followMotion);
+    _followMotion();
+  }
+
+  void _disconnect(WorkshopController controller) => controller
+    ..removeListener(_followMotion)
+    ..detach();
+
+  void _followMotion() {
+    final motion = widget.controller.motion;
+    if (motion == _motion) return;
+    _motion = motion;
+    if (motion == null) {
+      _animation.stop();
+      return;
+    }
+    _animation.duration = motion.time;
+    _animation.forward(from: 0).then((_) => motion.finish());
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
@@ -48,7 +98,17 @@ class _WorkshopViewState extends State<WorkshopView> {
             constraints: BoxConstraints(maxWidth: width * widget.maxTile, maxHeight: height * widget.maxTile),
             child: AspectRatio(
               aspectRatio: width / height,
-              child: RepaintBoundary(child: CustomPaint(painter: WorkshopPainter(scene, widget.art))),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: WorkshopPainter(
+                    scene,
+                    widget.art,
+                    animation: _animation,
+                    motion: widget.controller.motion,
+                    lessMovement: widget.controller.lessMovement,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

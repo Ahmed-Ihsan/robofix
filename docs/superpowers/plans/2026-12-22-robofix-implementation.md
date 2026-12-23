@@ -118,7 +118,7 @@ Root `pubspec.yaml`: name `robofix_workspace`, `publish_to: none`, SDK `^3.14.0`
 | `block_packs` | `program_model`, `execution_engine`, `robot_world` | – |
 | `level_kit` | `program_model`, `execution_engine`, `robot_world` | `block_packs` |
 | `block_editor` | `flutter`, `program_model` | `block_packs` |
-| `game_scene` | `flutter`, `robot_world` | – |
+| `game_scene` | `flutter`, `robot_world` | `execution_engine` |
 | `app` | all of the above and the outside packages | `integration_test` |
 
 - [x] **Step 5: Add the shared checks**
@@ -1333,7 +1333,7 @@ Future<void> wait(Duration time);                           // only highlighting
 - Every future completes exactly once and never with an error: when the time is over, when `show` replaces the scene, when another animation starts, and when the view goes away. The last scene asked for is then shown.
 - Without a view on the screen, every future completes at once. So `RunController` can be tested without drawing.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1348,10 +1348,10 @@ Future<void> wait(Duration time);                           // only highlighting
 | `lessMovement` | Bolt is never drawn between two tiles |
 | At rest | `tester.binding.hasScheduledFrame` is false |
 
-- [ ] **Step 2:** Run the test. Expected: fails to compile.
-- [ ] **Step 3:** Implement with one `AnimationController` in the view's state.
-- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 5:** Commit `feat(game_scene): animate the workshop`.
+- [x] **Step 2:** Run the test. Expected: fails to compile.
+- [x] **Step 3:** Implement with one `AnimationController` in the view's state.
+- [x] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 5:** Commit `feat(game_scene): animate the workshop`.
 
 ### Task 21: Run controller
 
