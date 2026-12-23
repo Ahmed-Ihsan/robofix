@@ -833,6 +833,24 @@ abstract class AppText {
   /// **'Bolt is in column [n], row [row], facing [direction]'**
   String get a11yBolt;
 
+  /// No description provided for @a11yBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken machine in column [n], row [row]'**
+  String get a11yBroken;
+
+  /// No description provided for @a11yFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Working machine in column [n], row [row]'**
+  String get a11yFixed;
+
+  /// No description provided for @a11yDock.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging dock in column [n], row [row]'**
+  String get a11yDock;
+
   /// No description provided for @a11yTile.
   ///
   /// In en, this message translates to:

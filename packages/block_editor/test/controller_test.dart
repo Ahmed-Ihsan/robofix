@@ -315,4 +315,24 @@ void main() {
     expectOne(c.startOver);
     expectOne(c.lock);
   });
+
+  test('a run and a new problem take the place of an old refusal', () {
+    final c = controllerFor(loadLevel(5));
+    void refuse() {
+      c.addFromPalette('robot.move');
+      expect(c.refusal, EditRefusal.tooManyBlocks);
+    }
+
+    for (var i = 0; i < 3; i++) {
+      c.addFromPalette('robot.move');
+    }
+    refuse();
+    c
+      ..lock()
+      ..unlock();
+    expect(c.refusal, isNull);
+    refuse();
+    c.showProblem(null);
+    expect(c.refusal, isNull);
+  });
 }

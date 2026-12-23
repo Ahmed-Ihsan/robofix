@@ -407,6 +407,15 @@ class AppTextEn extends AppText {
   String get a11yBolt => 'Bolt is in column [n], row [row], facing [direction]';
 
   @override
+  String get a11yBroken => 'Broken machine in column [n], row [row]';
+
+  @override
+  String get a11yFixed => 'Working machine in column [n], row [row]';
+
+  @override
+  String get a11yDock => 'Charging dock in column [n], row [row]';
+
+  @override
   String get a11yTile => 'Column [n], row [row]';
 
   @override

@@ -58,7 +58,8 @@ class EditorController extends ChangeNotifier {
   /// True while the program runs. Nothing can be edited then.
   bool get isLocked => _isLocked;
 
-  /// Why the last edit was refused. The next edit or selection clears it.
+  /// Why the last edit was refused. Whatever happens next clears it: an edit,
+  /// a selection, a run or a new problem.
   EditRefusal? get refusal => _refusal;
 
   bool get canUndo => !_isLocked && _history.canUndo;
@@ -82,6 +83,7 @@ class EditorController extends ChangeNotifier {
   void lock() {
     _isLocked = true;
     _problemId = null;
+    _refusal = null;
     notifyListeners();
   }
 
@@ -100,6 +102,7 @@ class EditorController extends ChangeNotifier {
   void showProblem(String? id) {
     _problemId = _existing(id);
     _problemSerial++;
+    _refusal = null;
     notifyListeners();
   }
 

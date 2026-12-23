@@ -408,6 +408,15 @@ class AppTextAr extends AppText {
   String get a11yBolt => 'بولت في العمود [n]، الصف [row]، وينظر إلى [direction]';
 
   @override
+  String get a11yBroken => 'آلة معطّلة في العمود [n]، الصف [row]';
+
+  @override
+  String get a11yFixed => 'آلة تعمل في العمود [n]، الصف [row]';
+
+  @override
+  String get a11yDock => 'محطة الشحن في العمود [n]، الصف [row]';
+
+  @override
   String get a11yTile => 'العمود [n]، الصف [row]';
 
   @override

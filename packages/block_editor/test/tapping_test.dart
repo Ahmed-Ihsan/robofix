@@ -308,4 +308,24 @@ void main() {
     expect(controller.selectedId, turn);
     semantics.dispose();
   });
+
+  testWidgets('the palette is switched off during a run', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final controller = controllerFor(loadLevel(5));
+    await pumpPhone(tester, editorOf(controller));
+    final tile = tester.getSemantics(findTile('robot.move'));
+    expect(
+      tile,
+      matchesSemantics(label: 'Move', isButton: true, hasEnabledState: true, isEnabled: true, hasTapAction: true),
+    );
+    controller.lock();
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(findTile('robot.move')),
+      matchesSemantics(label: 'Move', isButton: true, hasEnabledState: true),
+    );
+    await tester.tap(findTile('robot.move'));
+    expect(controller.program.body, isEmpty);
+    semantics.dispose();
+  });
 }

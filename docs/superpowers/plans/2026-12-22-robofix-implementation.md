@@ -1456,15 +1456,15 @@ class LevelScreen extends StatefulWidget {
       required VoidCallback onBack, VoidCallback? onNext});
 }
 
-String? levelMessage(AppText text, NumberStyle style, {required RunController run,
-    required EditorController editor, required Level level});
+LevelMessage? levelMessage(AppText text, NumberStyle style, {required RunController run,
+    required EditorController editor});               // text, isGood
 ```
 
 **Layout on a phone, from top to bottom**
 
 | Part | Rule |
 |---|---|
-| Header, on cobalt | Back, title `levelWithTitle`, Start over, Show Python. The hint button comes in Task 27 |
+| Header, on cobalt | Back, `levelNumber`, Start over, Show Python. As in the approved picture, only the number is shown: a title does not fit beside the buttons. A screen reader gets the title too, with `levelWithTitle`. The hint button comes in Task 27 |
 | Room tabs | only in levels with several rooms. Tapping one previews it while editing. A check marks a passed room |
 | Workshop | together with header and tabs at most 40% of the height |
 | Program | takes the room that is left |
@@ -1473,6 +1473,7 @@ String? levelMessage(AppText text, NumberStyle style, {required RunController ru
 | Run bar | Undo, Redo, Step, and the main button |
 
 - **Main button:** Run while editing or paused, Reset otherwise. While paused, a Reset button takes the place of Undo and Redo, because both are locked then. Undo and Redo are dimmed while running. Step is disabled in `failed` and `solved`.
+- **Double tap:** for 400 ms after a tap, the main button ignores another one, because it has changed its meaning. Without this, a double tap on Run would start and stop the run.
 - **Python panel:** takes the place of the workshop, tools, palette and run bar while the program stays, because a tall map leaves room for only two or three lines of code. The approved picture still shows the map; this is a change. It can be opened only while editing. The screen limits it to 60% of the room it shares with the program.
 - **Wider than high** (a turned phone, split screen): two columns. Header, tabs, workshop and run bar at the start side; program, message, tools and palette at the end side. In one column, a turned phone would have no room for the program. Task 34 refines this for tablets.
 - **Back** closes, in this order: an open picker, the Python panel, the level.
@@ -1487,9 +1488,9 @@ String? levelMessage(AppText text, NumberStyle style, {required RunController ru
 | `a11yFixed` | Working machine in column [n], row [row] | آلة تعمل في العمود [n]، الصف [row] |
 | `a11yDock` | Charging dock in column [n], row [row] | محطة الشحن في العمود [n]، الصف [row] |
 
-- [ ] **Step 1: Write the failing message tests.** Every row of spec section 5.4, both limits and all three issues, in both languages and with both digit styles. No text contains `[`. Two broken machines use the plural.
+- [x] **Step 1: Write the failing message tests.** Every row of spec section 5.4, both limits and all three issues, in both languages and with both digit styles. No text contains `[`. Two broken machines use the plural.
 
-- [ ] **Step 2: Write the failing screen tests**
+- [x] **Step 2: Write the failing screen tests**
 
 | Test | Expected |
 |---|---|
@@ -1511,14 +1512,14 @@ String? levelMessage(AppText text, NumberStyle style, {required RunController ru
 | The map's label in level 4 | Bolt, one broken machine and the dock, in the right columns and rows |
 | A damaged level file | `levelBroken`, no crash |
 
-- [ ] **Step 3: Write the failing full-app test.** `play.dart` opens a level from the picker, builds its solution by tapping, taps Run and waits for `fixed`. Play levels 1–5 in both languages as widget tests. `integration_test/play_levels_test.dart` plays levels 1 and 5 in both languages on the emulator with the same helper. The helper is the app's own: it finds blocks by their keys and buttons by the texts of the current language. The tap builder of `block_editor` stays there, because it uses fake English texts.
-- [ ] **Step 4:** Run `flutter test` in `app`. Expected: fails to compile.
-- [ ] **Step 5:** Implement `levelMessage`, then the parts, then `LevelScreen`, then the picker. Move the preview's language and panel tests to the level screen and delete the preview.
-- [ ] **Step 6:** Run the tests again. Expected: all pass, except the new pictures.
-- [ ] **Step 7:** Make pictures of level 4 editing, level 8 running, level 8 failed in room 2 and level 1 solved, each in English and Arabic. Compare them with "Running" and "Something went wrong" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens.
-- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 9:** On the emulator, run the integration test, then play level 4 with real taps in Arabic. Save a picture of a run and of a failure.
-- [ ] **Step 10:** Commit `feat(app): play levels`.
+- [x] **Step 3: Write the failing full-app test.** `play.dart` opens a level from the picker, builds its solution by tapping, taps Run and waits for `fixed`. Play levels 1–5 in both languages as widget tests. `integration_test/play_levels_test.dart` plays levels 1 and 5 in both languages on the emulator with the same helper. The helper is the app's own: it finds blocks by their keys and buttons by the texts of the current language. The tap builder of `block_editor` stays there, because it uses fake English texts.
+- [x] **Step 4:** Run `flutter test` in `app`. Expected: fails to compile.
+- [x] **Step 5:** Implement `levelMessage`, then the parts, then `LevelScreen`, then the picker. Move the preview's language and panel tests to the level screen and delete the preview.
+- [x] **Step 6:** Run the tests again. Expected: all pass, except the new pictures.
+- [x] **Step 7:** Make pictures of level 4 editing, level 8 running, level 8 failed in room 2 and level 1 solved, each in English and Arabic. Compare them with "Running" and "Something went wrong" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens.
+- [x] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 9:** On the emulator, run the integration test, then play level 4 with real taps in Arabic. Save a picture of a run and of a failure.
+- [x] **Step 10:** Commit `feat(app): play levels`.
 - [ ] **Step 11:** One independent review of Tasks 18 to 22, as after Task 16. Fix what matters with tests that fail first.
 - [ ] **Step 12: [You]** Play levels 1–5 in both languages. Look at the speed of Bolt, the size of the map and the place of the messages.
 
