@@ -2,4 +2,7 @@
 library;
 
 export 'src/controller/editor_controller.dart';
+export 'src/program_view/program_view.dart';
+export 'src/theme/block_appearance.dart';
+export 'src/theme/editor_theme.dart';
 export 'src/theme/label_parts.dart';
