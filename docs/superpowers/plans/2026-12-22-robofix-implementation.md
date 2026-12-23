@@ -1535,37 +1535,498 @@ LevelMessage? levelMessage(AppText text, NumberStyle style, {required RunControl
 
 **Finish line:** a new player can go from Start to level 10 offline in either language, and an Arabic speaker has checked the wording.
 
+**Not approved yet.** M4 does not need the drag test: everything can be done by tapping. Sound comes in Task 32, tablets in Task 34.
+
+**Checked on 2026-12-23, before writing these steps**
+
+| Question | Answer | How |
+|---|---|---|
+| Can level 6 use the `RunController` of Task 21? | Yes. All three rounds end on the tile the level file names | test in a throwaway copy |
+| Is the level 7 hint one Undo? | Yes, and using it twice changes nothing more | test in a throwaway copy |
+| Can a hint show part of a program with the editor's own blocks? | Yes, also a Repeat without a number (`?`) | test in a throwaway copy |
+| Does a link need a permission? | `url_launcher` 6.3.3 and `shared_preferences` 2.5.6 ask for none in their Android files | read in their code |
+| What happens when no app can open a link? | `launchUrl` throws a `PlatformException`; it does not return false | read in its code |
+
+**Decisions for all of M4**
+
+| Topic | Decision | Why |
+|---|---|---|
+| Sound and music switches | Not shown until Task 32 adds sound | A switch that does nothing looks broken |
+| A solved level's program | Not kept. Opening the level again starts it fresh | Section 4.5 saves only unfinished programs, and Replay needs a fresh start |
+| Level story | Shown when a level opens without unfinished work. Not after Replay | A returning player wants to go on, not read again |
+| World complete | Shown when all ten levels are fixed, not when some were skipped | "Station restored" would not be true |
+| Skip on level 10 | Not offered | There is no next level to open |
+| Hint button during a run | It works and pauses the run. In level 6 it is off for the few seconds Bolt moves | Section 7 says the button is always available. In level 6 the answer is already given by then |
+
+**Situations to cover in M4, most likely first**
+
+1. The app is killed while a program runs, or right after an edit. The work is there afterwards. (Task 24)
+2. Quick taps on Next, on a level in the map, or on a tile in level 6. Only one thing happens. (Tasks 25, 26 and 28)
+3. The language changes while a hint, story or question is open. It changes too, and nothing is lost. (Tasks 25, 27 and 29)
+4. Saved data is damaged, or from a newer version after going back to an old app. The game starts and says so. (Task 23)
+5. Large text or a turned phone on every new screen. Nothing is cut and every button works. (Tasks 25 to 30)
+
+**New files, in `app/lib/`**
+
+| Folder | Owns |
+|---|---|
+| `progress/` | What is saved, how, and which levels are open. Knows no widgets |
+| `navigation/` | Which screen comes next |
+| `screens/{start,station_map,predict,complete,settings,parents}/` | One screen each |
+| `screens/level/` | Also the story and the hint panel |
+
 ### Task 23: Saved progress
-- **Files:** `app/lib/progress/`
-- **Produces:** `abstract interface class ProgressRepository { Future<LoadResult> load(); Future<void> save(Progress p); Future<void> clear(); }`; immutable `Progress`, `LevelProgress`, `Settings`; `ProgressStore extends ChangeNotifier` with `isUnlocked(levelId)`.
-- **Main tests:** damaged data is copied to `robofix.save.damaged` and the player sees `saveReset`; `unknownBlock`, `badField`, `wrongKind` or `notAllowed` discards only that draft, while `emptyCondition` and `emptyProgram` are normal unfinished work and are kept; a sample file for every save version is kept and still loads; erase clears progress but keeps language and settings; no name, age or identifier is saved.
+
+**Files:**
+- Create: `app/lib/progress/{progress,progress_json,progress_repository,progress_store}.dart`, `app/lib/wiring/phone_storage.dart`
+- Test: `app/test/progress/{progress_json,progress_repository,progress_store}_test.dart`, `app/test/progress/samples/v1.json`
+
+**Interfaces:**
+
+```dart
+@immutable final class LevelProgress {
+  final bool isDone, isTidy, isSkipped;
+  final int hintsShown;                      // 0 to 3
+  final Map<String, Object?>? draft;         // unfinished program, not read yet
+}
+
+@immutable final class Settings {
+  final BoltSpeed speed;                     // normal
+  final bool lessMovement;                   // false
+  final String? language;                    // null follows the phone
+  final NumberStyle numberStyle;             // western
+}
+
+@immutable final class Progress { final Map<String, LevelProgress> levels; final Settings settings; }
+
+abstract interface class ProgressRepository {
+  Future<LoadResult> load();                 // never throws
+  Future<void> save(Progress progress);
+  Future<void> forgetDamaged();              // removes the copy of damaged data
+}
+final class LoadResult { final Progress progress; final bool wasReset; }
+
+/// Two texts on the phone. The only place that uses shared_preferences.
+abstract interface class TextStorage {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+  Future<void> remove(String key);
+}
+
+class ProgressStore extends ChangeNotifier {
+  ProgressStore({required ProgressRepository repository, required Progress progress,
+      required List<String> levelIds});      // in order
+  Progress get progress;
+  LevelProgress level(String id);
+  bool isUnlocked(String id);
+  bool get isNewPlayer;                      // nothing done and nothing skipped
+  bool get isWorldDone;
+  void solve(String id, {required bool isTidy});
+  void skip(String id);
+  void setHints(String id, int shown);
+  void setDraft(String id, Program? program);
+  void changeSettings(Settings settings);
+  void erase();                              // keeps the settings
+  Future<void> flush();                      // saves now and waits
+}
+```
+
+**Decisions:**
+- One text under the key `robofix.save`: `{"version": 1, "settings": {…}, "levels": {"w1_l01": {"done": true, …}}}`. A missing value means its default, so a later version can add values without a new number.
+- `load` cannot read the text, or finds a newer version: it copies the text to `robofix.save.damaged`, returns empty progress and sets `wasReset`. Nothing saved at all is a new player, not a reset.
+- If reading fails, `load` tries once more. If that fails too, the game starts with empty progress and `wasReset`. The saved text may still be good, so nothing is written over it before a copy is under `robofix.save.damaged`. While no copy can be made, nothing is saved.
+- One damaged level entry or setting falls back to its default. The rest stays.
+- A level is open if it is the first, or if the one before it is done or skipped. This is worked out, not saved, so it cannot disagree with the rest.
+- Done, tidy and the number of hints never go back, except by erasing.
+- `levelIds` comes from `GameContent.levels`, so level 7 follows level 5 until Task 26 adds level 6.
+- `solve` and `skip` also remove the level's draft. `erase` also removes the copy of damaged data.
+- `ProgressStore` saves 500 ms after the last change. `solve`, `skip`, `erase` and `flush` save at once. Two saves never overlap, and the newest one wins. A failed save is tried again with the next change.
+- `PhoneStorage` uses `SharedPreferencesAsync`, which finishes a write before its future completes.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Everything filled in, written and read again | equal |
+| `samples/v1.json` | loads; this file is never changed, and each later version adds one |
+| Broken JSON, a list, `version: 99` | empty progress, `wasReset`, the text is under `robofix.save.damaged` |
+| Nothing saved | empty progress, not a reset |
+| One level is `5`; `hints` is `-1` or `99`; an unknown language | only that value is the default |
+| Reading throws once; always | loads normally; empty progress with `wasReset`, no exception |
+| Reading throws at the start and works later, then a level is solved | the old text is under `robofix.save.damaged` before the new one is written |
+| Solved or skipped with a draft | the draft is gone |
+| Fresh, after 1 is done, after 2 is skipped | open: 1; 1–2; 1–3. Level 2 is not done |
+| Solved tidy, then solved untidy | still tidy |
+| Ten changes in 100 ms | one save, with the last value |
+| A change during a slow save | a second save after it, with the newest value |
+| A save fails | no exception; the next change saves everything |
+| `erase` | no levels, same settings, no drafts, no copy of damaged data |
+| The saved text | contains only the keys listed above |
+
+- [ ] **Step 2:** Run `flutter test test/progress` in `app`. Expected: fails to compile.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 5:** Commit `feat(app): save progress on the phone`.
 
 ### Task 24: Saving work in progress
-- **Main tests:** the draft is saved within one second of an edit and whenever Android hides the app; **after a kill during a run, the program is back in editing state;** switching language keeps the draft.
+
+**Files:**
+- Create: `app/lib/progress/draft_reader.dart`
+- Modify: `app/lib/main.dart`, `app/lib/screens/level/level_screen.dart`, `app/lib/screens/level_picker/level_picker.dart`
+- Test: `app/test/progress/draft_reader_test.dart`, `app/test/draft_test.dart`, `app/integration_test/progress_test.dart`
+
+**Interfaces:**
+
+```dart
+/// The unfinished program, or null if there is none or it cannot be used.
+Program? readDraft(Level level, Map<String, Object?>? draft);
+```
+
+`LevelScreen` gets `ValueChanged<Program> onProgram`, called after each edit, undo and redo.
+
+**Decisions:**
+- A draft is dropped if it cannot be read, has an `unknownBlock`, `badField`, `wrongKind` or `notAllowed` issue, has more blocks than the level allows, or, in a reorder level, does not have exactly the starter's blocks. An empty program or an If without a condition is normal unfinished work.
+- A program that equals the starter is saved as no draft.
+- The app saves at once when Android hides it and when the player leaves the level. A run does not change the program, so nothing more is needed for a kill during a run.
+- The draft is given to `EditorController` as `program`, and the level's own program stays its `starter`. So Start over works as before.
+- Undo steps are not saved.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Each reason above | null; all others return the same program |
+| An edit, then 600 ms | saved |
+| An edit, then the app is hidden at once | saved |
+| An edit, then Back at once, then the level again | the edit is there |
+| A run is on, the whole app is built again from the same storage | editing state, same program |
+| The language changes | same draft |
+| Opened from a draft, then Start over | the level's starter, and no draft is saved |
+| Opened from a draft, a block added, saved and opened again | everything is there, and no two blocks have the same id |
+| A damaged draft in level 3 | level 3 opens with its starter; level 2's draft is kept |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement, and connect `ProgressStore` and the settings' speed and movement to the level screen.
+- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 5:** On the emulator: write and read with the real storage in `progress_test.dart`. Then build part of level 5 by hand, tap Run, kill the app with `adb shell am force-stop`, and open it again. Expected: the program is there, and nothing runs. Repeat with the kill about one second after an edit.
+- [ ] **Step 6:** Commit `feat(app): keep unfinished programs`.
 
 ### Task 25: Story, completion and world complete
-- **Main tests:** tidy badge only at or below the tidy number; finishing unlocks the next level; level 10 leads to World complete; **tapping Next twice opens one level.**
+
+**Files:**
+- Create: `app/lib/screens/level/story_sheet.dart`, `app/lib/screens/complete/{level_complete,world_complete}.dart`, `app/lib/screens/shared/blue_page.dart`, `app/lib/navigation/level_flow.dart`
+- Modify: `level_screen.dart`, `level_messages.dart`, `level_picker.dart`
+- Test: `app/test/{level_flow,complete_pictures}_test.dart`
+
+**Interfaces:**
+
+```dart
+/// Loads levels and decides what comes after each. The only code that opens
+/// levels, so quick taps and a late load are handled in one place.
+final class LevelFlow {
+  LevelFlow({required GameContent content, required ProgressStore progress});
+  Future<bool> open(BuildContext context, int number, {bool isReplay = false});  // false: damaged
+}
+```
+
+`LevelScreen`: `onNext` becomes `ValueChanged<Program> onSolved`, called once, as soon as the level is solved. `LevelFlow` saves, waits, and opens the page if the level is still on screen.
+
+**Decisions:**
+- **Story:** a sheet with Bolt, the level's title, its story and Start. Start, Back and a tap outside all close it. The level behind it is ready.
+- **Solved:** Bolt stands on the dock with the mint message for 0.8 seconds. Then the full blue page opens: Bolt, "Fixed!", what was learned, the tidy badge, Next, Replay and Station map. The solution is saved before the wait, so nothing is lost if the app closes.
+- **Tidy badge:** shown when the program has at most `tidyBlocks` blocks. If not, nothing is said: it is a bonus, not a mistake.
+- **Next** opens the next level. When all ten are fixed, it opens World complete after level 10, and after the solve that fixed the last missing one. If level 10 is solved but others were skipped, the main button is Station map.
+- The pages scroll when they do not fit. Buttons stay at the bottom. On a turned phone, the picture is at the start and the words at the end.
+- For Station map, the temporary level list is used until Task 28.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Level 1 without and with a draft, and Replay | story; no story; no story and the starter |
+| Level 5 with 2 and with 3 blocks | badge with 2; no badge |
+| Level 7 | never a badge |
+| A draft that is already right, run without an edit | solved, with the right number of blocks |
+| Solved, then the app is built again during the 0.8 seconds | the level is done, the next is open |
+| Back during the 0.8 seconds | the list; the page does not open later |
+| Two quick taps on Next, Replay, Start, and two different buttons | one thing happens |
+| Level 10 with all others fixed; with level 8 skipped; level 8 fixed last | World complete; Station map; World complete |
+| The next level's file is damaged | the list, with `levelBroken` |
+| The language changes on the story and on the page | new texts, same page |
+| 320 × 640 with 200% text, and 740 × 360, in both languages | no overflow, every button can be tapped |
+| Every level's texts in both languages | fit their page |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement. Move loading from the level list into `LevelFlow`, with its tests for Back during loading.
+- [ ] **Step 4:** Make pictures of the story, the completed level with and without a badge, and World complete, each in both languages. Compare them with "Level story", "Level complete" and "Station restored" in the approved screens.
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Commit `feat(app): add stories and completed levels`.
 
 ### Task 26: Debug, reorder and predict levels
-- **Main tests:** level 7 can be solved without losing a block; level 6 accepts taps on tiles, shows Bolt's real path, and brings back wrong rounds; tiles are announced with `a11yTile`.
 
-**From the Part A review:** ignore taps on tiles while Bolt's path is playing and after the last round. A second fast tap would answer the next round, and `PredictSession.answer` throws when all rounds are done. Add a double-tap test.
+Levels 4 and 7 already work in the level screen. This task proves it with taps, and builds level 6.
+
+**Files:**
+- Create: `app/lib/screens/predict/{predict_controller,predict_screen}.dart`
+- Modify: `packages/game_scene/lib/src/workshop/{workshop_scene,workshop_view,workshop_painter}.dart`, `level_flow.dart`, `game_content.dart` (level 6 joins the list)
+- Test: `packages/game_scene/test/workshop_tiles_test.dart`, `app/test/{predict_controller,predict_screen}_test.dart`, `play_levels_test.dart`
+
+**Interfaces:**
+
+```dart
+WorkshopScene.of(RobotWorld world, {Tile? problem, Tile? picked});   // picked: marigold
+
+WorkshopView({…, ValueChanged<Tile>? onTile, String Function(BuildContext, Tile)? describeTile});
+
+enum PredictState { choosing, playing, right, wrong, complete }
+
+class PredictController extends ChangeNotifier {
+  PredictController({required Level level, required WorkshopController workshop, required BoltSpeed speed});
+  PredictState get state;
+  int get round;                             // from 1
+  int get total;
+  EditorController get editor;               // this round's program, always locked
+  Tile? get picked;
+  void pick(Tile tile);                      // only while choosing
+  void check();                              // only with a picked tile
+  void goOn();                               // after right or wrong
+  void interrupt();                          // back to choosing; the round is not answered
+  void showHint();                           // Task 27: Bolt at this round's hint place
+}
+```
+
+**Decisions:**
+- Each round has its own `EditorController` and its own `RunController`. The program is locked from the start. `RunController.reset` unlocks it, so `PredictController` locks it again after each reset and interruption. `PredictSession.answer` is called once, after Bolt has stopped. So leaving or hiding the app during the path loses nothing.
+- **Right:** the picked tile stays marigold with the text `predictRight`. **Wrong:** the picked tile is coral, Bolt stands on the real tile, and the text is `predictWrong`. As the text says to watch again, Bolt then runs the path once more. The button says Continue and works at any time. A wrong round comes back after the others.
+- **Layout:** header (Back, Hint later, Python), `roundOf`, map, question, program, and one main button. The map may use half of the height here, because there is no palette. Its 48 dp tiles are then real touch areas.
+- With `onTile`, each floor tile is a button for a screen reader, with `a11yTile`, and says when it is picked.
+- Wrong answers count as failed runs for the hint button (Task 27). No tidy badge. The rounds start again when the level is opened again.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| All three rounds right | `complete`, level 6 is done, level 7 opens |
+| First round wrong, then two right | round A comes back, `round` never passes `total`, then `complete` |
+| The path of each round | the same moves as the engine alone |
+| Another tile before Check | only the last one is marked |
+| Check without a tile | the button is off |
+| After a wrong answer | the path runs once more; Continue during it opens the next round |
+| Level 6 completed | no tidy badge |
+| Two quick taps on Check, Continue or a tile; a tap on a tile while Bolt moves; a tap after the last round | one answer per round, no exception |
+| The app is hidden while Bolt moves | choosing again, same round, not counted |
+| A tap on a block or its number: at the start, after an answer, after Continue and after an interruption | the program does not change |
+| Tiles at 360 × 640 in both languages | at least 48 dp, `(0, 0)` at the top left |
+| A screen reader | 20 tiles with column and row, the picked one is selected, right and wrong are spoken |
+| 320 × 640 with 200% text, and 740 × 360 | no overflow |
+| Level 7 solved with taps in both languages | solved; the same blocks at the end; no copy or delete buttons |
+| Level 4 solved with one changed direction | solved, tidy |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement the tiles in `game_scene`, then the controller, then the screen.
+- [ ] **Step 4:** Make pictures of a picked tile, a right and a wrong answer in both languages. Compare them with "Predict level".
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Commit `feat(app): add the predict level`.
 
 ### Task 27: Hint panel
-- **Main tests:** all four visual kinds work; one Undo reverses level 7's hint; a deleted block falls back to text; "Skip for now" follows `HintTracker` and does not mark the level fixed.
+
+**Files:**
+- Create: `app/lib/screens/level/hint_panel.dart`, `packages/block_editor/lib/src/program_view/program_picture.dart`
+- Modify: `level_header.dart`, `level_screen.dart`, `predict_screen.dart`, `predict_controller.dart`, `level_flow.dart`
+- Test: `app/test/{hint_panel,hint_pictures}_test.dart`, `packages/block_editor/test/program_picture_test.dart`
+
+**Interfaces:**
+
+```dart
+/// A program to look at. As tall as its blocks, and nothing in it can be tapped.
+class ProgramPicture extends StatelessWidget {
+  const ProgramPicture({required Program program, required SpecRegistry specs, required EditorTheme theme});
+}
+
+Future<void> showHints(BuildContext context, {required Level level, required LevelText Function(BuildContext) text,
+    required HintTracker hints, required GameContent content,
+    required ValueChanged<int> onShown,      // saved at once
+    required VoidCallback onTry, VoidCallback? onSkip});
+```
+
+**Decisions:**
+- The hint button is in the header. During a run it pauses Bolt first; closing the panel leaves the run paused. In level 6 it is off while Bolt moves. It turns marigold when `HintTracker.glows`. A screen reader hears the same: `a11yHintReady`.
+- Opening the panel shows the last hint that was opened, or the first. "Bigger hint" opens the next one. The number of opened hints is saved.
+- **Example:** drawn in the panel. **Highlight:** "Try it" goes back to editing and marks the block, as a problem is marked. If it was deleted, only the text is shown. **Place:** "Try it" goes back to editing and moves the blocks, as one Undo step. **Robot:** "Try it" shows Bolt at `hintAt` in the present round, until a tile is picked.
+- Closing the panel in another way only closes it. So looking at a hint again never changes the program.
+- "Skip for now" follows `HintTracker.canSkip`. It saves the level as skipped, not as fixed, and opens the next level.
+- A tall example scrolls inside the panel. The buttons stay in view.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Two failed runs | the button glows; opening a hint ends it; two more, it glows again; after hint 3 never |
+| An issue such as an empty program | does not count as a failed run |
+| Hint 3 of levels 1, 2, 3, 5, 8, 9 and 10 | the example, also a Repeat with `?`; taps do nothing |
+| Hint 3 of level 4, with and without the block | marked and in view; text only |
+| Hint 3 of level 7 after some moves | first two blocks in place; one Undo brings back the player's order; closing with Back changes nothing |
+| Hint 3 of level 6 in each round | Bolt at that round's place |
+| Hint opened after a failed run | closing leaves the message; "Try it" with a change goes back to editing |
+| Hint opened during a run | paused; closing keeps it paused; "Try it" with a change goes back to editing |
+| Three hints and one more failed run | Skip is there, not before; the next level opens; the map shows this one as open, not fixed; not on level 10 |
+| The app is built again after two hints, with the panel still open | the panel opens with hint 2 |
+| The language changes with the panel open | new texts, same hint |
+| 320 × 640 with 200% text, and 740 × 360, level 10 | no overflow; all buttons can be tapped |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Make pictures of the first and last hint and the glowing button in both languages. Compare them with "First hint" and "Last hint".
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Commit `feat(app): add hints`.
 
 ### Task 28: Start, station map and navigation
-- **Main tests:** a new player goes straight to level 1; Arabic shows level 1 on the right with Bolt facing the next level; locked levels do nothing; an invalid level shows `levelBroken` and returns to the map.
+
+**Files:**
+- Create: `app/lib/screens/start/start_screen.dart`, `app/lib/screens/station_map/{station_map,map_layout,map_painter}.dart`
+- Delete: `app/lib/screens/level_picker/`
+- Modify: `app/lib/main.dart`, `level_flow.dart`
+- Test: `app/test/{start,station_map,map_pictures}_test.dart`; the tests of the level list move to the map
+
+**Decisions:**
+- **Start:** Bolt, the name, the tagline and Play. A new player goes to level 1, with the map below it, so Back leads to the map. Everybody else goes to the map. The Settings button comes with Task 29.
+- If the saved data was reset, Start shows `saveReset` once.
+- **Map:** the approved path of ten places, 360 dp wide, centred, and up to 1.3 times larger on wide screens. In Arabic the path is mirrored: level 1 is on the right. It scrolls to the present level when it opens.
+
+| Place | Looks | Tap |
+|---|---|---|
+| Fixed | white with its number, and a star if tidy | opens the level |
+| Present: the first level that is neither fixed nor skipped. If there is none, the first skipped one | marigold with Bolt, who looks along the path to the next place | opens the level |
+| Open but not fixed, after a skip | pale blue with its number | opens the level |
+| Locked | dark with a lock | nothing |
+
+- The main button plays the present level. When all are fixed there is no present level: Bolt stands at level 10, and the button is not shown.
+- Titles are below the places. With large text they wrap, and the rows move apart.
+- A screen reader hears the levels in order, with `levelDone`, `levelLocked` or `levelWithTitle`, and `a11yTidy` for a star.
+- A damaged level shows `levelBroken` on the map and stays there.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| A new player taps Play, then Back twice | level 1 with its story; the map; Start |
+| A returning player | the map, with the present level in view |
+| Every state in the table above | looks, taps and spoken words as listed |
+| Level 2 is skipped | level 3 is present; level 2 is pale blue and opens |
+| Only level 8 is left, and it was skipped | level 8 is present |
+| Bolt's direction at each of the ten places, in both languages | along the path; mirrored in Arabic |
+| Level 1 in English and Arabic | left; right |
+| Level 3 is solved and Station map tapped | level 4 is present, and the path is lit up to it |
+| Two quick taps on a level, and on two levels | one level opens |
+| Damaged level, damaged save | `levelBroken` on the map; `saveReset` once |
+| 320 × 640 with 200% text, 740 × 360, and 800 × 1280 | no overflow, places at least 48 dp, titles do not touch |
+| The whole game, levels 1–10 with taps, in both languages, from an empty storage | World complete, then the map with ten fixed levels |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement `map_layout.dart` first: it gives the place, direction and mirrored position of each level, without widgets.
+- [ ] **Step 4:** Make pictures of Start, a new map, the map at level 8, and the finished map, in both languages. Compare them with "Start" and "Station map".
+- [ ] **Step 5:** Run `tool/check.sh`. The whole-game test is long. If it takes more than about a minute, split it by language into two files that run side by side.
+- [ ] **Step 6:** Commit `feat(app): add the start screen and the station map`.
 
 ### Task 29: Settings
-- **Main tests:** language changes at once and mirrors the layout; "Same as phone" follows the phone; number style appears only in Arabic; Erase asks first.
+
+**Files:**
+- Create: `app/lib/screens/settings/{settings_screen,choice_sheet}.dart`, `app/lib/screens/shared/{white_page,setting_row}.dart`
+- Modify: `app/lib/main.dart`, `start_screen.dart`, `station_map.dart`
+- Test: `app/test/{settings,settings_pictures}_test.dart`
+
+**Decisions:**
+- White page, opened from Start and from the map. Rows: Bolt's speed, Less movement, Language, Number style (only while the app is in Arabic), For parents (Task 30), Erase progress.
+- Speed, language and number style open a sheet. The present choice has a check mark, not only a colour. A choice works at once.
+- **Language:** Same as phone, English, العربية. Each language is written in its own letters.
+- Less movement is used if it is on here, or if the phone asks for it.
+- **Number style** changes the app's own numbers. Python always keeps 0–9.
+- **Erase** asks first. Cancel is the quiet, safe choice. After erasing, the player is on Start as a new player, and the settings are kept.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Language on the settings page | texts and direction change at once, still on the same page |
+| A phone in French | English |
+| Same as phone, then the phone changes; English, then the phone changes | follows; stays |
+| Number style | only in Arabic; ٣ in the map, header, blocks and messages; 0–9 in Python and in English |
+| Speed Fast, then a level | a move takes 180 ms |
+| Less movement here, on the phone, neither | on; on; off |
+| Every setting, then the app is built again | kept |
+| Erase, Cancel, Back and a tap outside | erased only by Erase; settings stay; level 1 is the only open one |
+| Erase just after an edit in a level | the old draft does not come back, and no copy of damaged data is left |
+| A screen reader | each row with its value; the switch says on or off |
+| 320 × 640 with 200% text, and 740 × 360 | no overflow, rows at least 48 dp |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Make pictures of the page, a sheet and the question in both languages. Compare them with "Settings".
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Commit `feat(app): add settings`.
 
 ### Task 30: Parents' page and grown-up check
-- **Main tests:** links open only after a correct answer; a wrong answer gives a new question; if no browser opens, the address is shown.
-- **[You]** Provide the privacy policy address and contact address.
 
-### Task 31: [You] Arabic review
-- An Arabic-speaking teacher or parent reads every text inside the running app. Corrections go into the `.arb` and level text files.
+**Files:**
+- Create: `app/lib/screens/parents/{parents_page,grown_up_check,number_question}.dart`, `app/lib/wiring/outside_links.dart`
+- Test: `app/test/{parents,number_question}_test.dart`
+
+**Interfaces:**
+
+```dart
+final class NumberQuestion {
+  NumberQuestion.random(Random random, {NumberQuestion? previous});   // 12–19 × 6–9, not the previous one
+  bool accepts(String answer);               // reads 0–9 and ٠–٩
+}
+
+/// Null until you give the addresses. The row is then not shown.
+abstract final class OutsideLinks { static const Uri? privacyPolicy; static const Uri? contact; }
+
+typedef OpenLink = Future<bool> Function(Uri link);   // false when nothing can open it
+```
+
+**Decisions:**
+- White page with the three texts, then Privacy policy, Contact us and Licences. Licences is Flutter's own list, which already has the five typefaces. It needs no question, because it stays in the app.
+- The question is a sheet with a number field and the phone's number keys. A wrong answer empties the field and gives a new question. Each link asks again.
+- The sum is always written from left to right.
+- A link opens in the phone's own browser or mail app, with `LaunchMode.externalApplication`. Without it, web pages open inside RoboFix. If none opens, the page shows `linkFailed` with the address, which can be selected and copied.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| 1,000 questions | both numbers in range, never the same question twice in a row |
+| The right answer in both digit styles, with spaces; empty; wrong; very long | accepted; the others are not, without an exception |
+| Right, wrong, Cancel, Back | the link opens once; new question and `gateWrong`; nothing; nothing |
+| Two quick taps on Continue | one link |
+| The way a link opens | `externalApplication` |
+| Nothing can open the link | `linkFailed` with the address |
+| Without addresses | the rows are not shown |
+| Licences | all five typefaces |
+| The number keys are open at 360 × 640 with 200% text | the question, field and buttons can be reached |
+
+- [ ] **Step 2:** Run the tests. Expected: fail to compile.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Make pictures of the page and the question in both languages. Compare them with "For parents" and "Grown-up check".
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Build the release app without signing it for the store, and check with `aapt2 dump permissions` that `android.permission.INTERNET` is not listed.
+- [ ] **Step 7:** On the emulator in airplane mode: play from Start to the map after level 2 in Arabic, change the settings, erase, and open the parents' page. Save pictures.
+- [ ] **Step 8:** Commit `feat(app): add the parents' page`.
+- [ ] **Step 9:** One independent review of Tasks 23 to 30. Fix what matters with tests that fail first.
+- [ ] **Step 10: [You]** Give the address of the privacy policy and a contact address. They can also come later: nothing else waits for them, only the store release does.
+
+### Task 31: Arabic review
+
+- [ ] **Step 1:** Write `tool/arabic_review.dart`. It makes `docs/content/arabic-review.md`: every text in English and Arabic side by side, grouped by screen, with an empty column for corrections. Test: every key of the `.arb` and level text files is in it once.
+- [ ] **Step 2: [You]** Ask an Arabic-speaking teacher or parent to play the game in Arabic and fill in the column. Texts written since the last check are marked: all `a11y…` texts, which only screen readers say.
+- [ ] **Step 3:** Put the corrections into the `.arb` and level text files. Run `tool/check.sh`, compare the Arabic pictures again, and commit `fix(app): correct the Arabic wording`.
+
+**New texts in M4,** for screen readers:
+
+| Key | English | Arabic |
+|---|---|---|
+| `a11yTidy` | tidy code | برنامج مرتّب |
+| `a11yHintReady` | Hint. A new hint can help | تلميح. يوجد تلميح قد يساعد |
 
 # M5. Quality
 
