@@ -1535,7 +1535,7 @@ LevelMessage? levelMessage(AppText text, NumberStyle style, {required RunControl
 
 **Finish line:** a new player can go from Start to level 10 offline in either language, and an Arabic speaker has checked the wording.
 
-**Not approved yet.** M4 does not need the drag test: everything can be done by tapping. Sound comes in Task 32, tablets in Task 34.
+**Approved on 2026-12-23.** M4 does not need the drag test: everything can be done by tapping. Sound comes in Task 32, tablets in Task 34.
 
 **Checked on 2026-12-23, before writing these steps**
 

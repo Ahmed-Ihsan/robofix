@@ -14,7 +14,7 @@ Send this message:
 
 > Read notes.md. Levels 1–5 of RoboFix can be played by tapping. Help me with the next step.
 
-**Next step:** you play levels 1–5 on the emulator in both languages (plan Task 22, Step 12), and test dragging on a real phone. The detailed steps for M4 (Tasks 23–31, the complete game) are written and wait for your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
+**Next step:** you play levels 1–5 on the emulator in both languages (plan Task 22, Step 12), and test dragging on a real phone. The detailed steps for M4 (Tasks 23–31, the complete game) are approved, and Claude is building them. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
@@ -28,7 +28,7 @@ Send this message:
 - [x] M2, Tasks 13–16: texts, fonts, art, block drawing and tapping are built and reviewed (2026-12-23)
 - [x] M2, Task 18: the Python panel is built (2026-12-23)
 - [x] M3, Tasks 19–22: levels 1–5 can be played from start to finish in both languages (2026-12-23), and levels 7–10 open too. Built without the Flame game engine
-- [ ] M4, Tasks 23–31: steps written on 2026-12-23, not approved yet
+- [ ] M4, Tasks 23–31: approved and started on 2026-12-23
 - [ ] Dragging (Task 17), after the drag test passes on a real phone
 - [ ] M5 onwards: needs detailed steps and your approval first
 

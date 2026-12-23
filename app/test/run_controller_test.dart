@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_scene/game_scene.dart';
 import 'package:level_kit/level_kit.dart';
 import 'package:program_model/program_model.dart';
-import 'package:robofix/screens/level/bolt_speed.dart';
+import 'package:robofix/progress/bolt_speed.dart';
 import 'package:robofix/screens/level/run_controller.dart';
 
 import 'support/art.dart';

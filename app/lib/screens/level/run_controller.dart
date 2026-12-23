@@ -9,7 +9,7 @@ import 'package:level_kit/level_kit.dart';
 import 'package:program_model/program_model.dart';
 import 'package:robot_world/robot_world.dart';
 
-import 'bolt_speed.dart';
+import '../../progress/bolt_speed.dart';
 
 enum RunState { editing, running, paused, solved, failed }
 

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "settings": {"speed": "fast", "lessMovement": true, "language": "ar", "numberStyle": "arabic"},
+  "levels": {
+    "w1_l01": {"done": true, "tidy": true, "hints": 1},
+    "w1_l02": {"skipped": true, "hints": 3},
+    "w1_l03": {
+      "draft": {"schemaVersion": 1, "body": [{"id": "n1", "type": "robot.move"}], "definitions": []}
+    }
+  }
+}
