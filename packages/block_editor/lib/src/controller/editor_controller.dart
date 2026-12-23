@@ -36,6 +36,8 @@ class EditorController extends ChangeNotifier {
   String? _selectedId;
   String? _activeId;
   String? _problemId;
+  int _activeSerial = 0;
+  int _problemSerial = 0;
   bool _isLocked = false;
   EditRefusal? _refusal;
 
@@ -47,6 +49,11 @@ class EditorController extends ChangeNotifier {
 
   /// The block that needs the player's attention.
   String? get problemId => _problemId;
+
+  /// Grow with each [showActive] and [showProblem], because the same block
+  /// can run or be a problem several times in a row.
+  int get activeSerial => _activeSerial;
+  int get problemSerial => _problemSerial;
 
   /// True while the program runs. Nothing can be edited then.
   bool get isLocked => _isLocked;
@@ -68,8 +75,10 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts a run. The problem of the last run is over.
   void lock() {
     _isLocked = true;
+    _problemId = null;
     notifyListeners();
   }
 
@@ -81,11 +90,13 @@ class EditorController extends ChangeNotifier {
 
   void showActive(String? id) {
     _activeId = _existing(id);
+    _activeSerial++;
     notifyListeners();
   }
 
   void showProblem(String? id) {
     _problemId = _existing(id);
+    _problemSerial++;
     notifyListeners();
   }
 

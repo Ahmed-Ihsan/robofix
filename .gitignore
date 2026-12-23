@@ -8,3 +8,4 @@ key.properties
 *.keystore
 __pycache__/
 .flutter-plugins-dependencies
+**/test/failures/

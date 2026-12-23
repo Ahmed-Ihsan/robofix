@@ -2,6 +2,7 @@ import 'package:block_editor/block_editor.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextButton;
 import 'package:program_model/program_model.dart';
 
 import 'support/fake_theme.dart';
@@ -48,6 +49,50 @@ void main() {
     expect(controller.program.body, hasLength(2));
     expect(controller.program.body.first.id, turn);
     expect(find.byTooltip('Delete'), findsNothing);
+  });
+
+  testWidgets('a block and its tools stay on the screen while it moves', (tester) async {
+    final controller = controllerFor(loadLevel(10));
+    for (var i = 0; i < 9; i++) {
+      controller.addFromPalette('robot.move');
+    }
+    controller.select(controller.program.body.first.id);
+    await pumpPhone(tester, editorOf(controller), size: const Size(360, 380));
+    final view = tester.getRect(find.byType(ProgramView));
+    final id = controller.selectedId!;
+
+    // Never scrolls by itself, unlike touch().
+    Future<void> tapInView(String tool, int index) async {
+      for (final part in [findHeader(id), findIcon(tool)]) {
+        final rect = tester.getRect(part);
+        expect(view.expandToInclude(rect), view, reason: '$tool, place $index');
+      }
+      await tester.tap(findIcon(tool));
+      await tester.pumpAndSettle();
+    }
+
+    for (var i = 0; i < 8; i++) {
+      await tapInView('down', i);
+    }
+    expect(controller.program.body.last.id, id);
+    for (var i = 8; i > 0; i--) {
+      await tapInView('up', i);
+    }
+    expect(controller.program.body.first.id, id);
+    controller.undo();
+    await tester.pumpAndSettle();
+    expect(view.expandToInclude(tester.getRect(findHeader(id))), view);
+  });
+
+  testWidgets('pickers stay above the navigation bar of the phone', (tester) async {
+    await pumpTwoBlocks(tester);
+    tester.view
+      ..padding = const FakeViewPadding(bottom: 48)
+      ..viewPadding = const FakeViewPadding(bottom: 48);
+    await tester.pumpAndSettle();
+    await touch(tester, find.text('choose one'));
+    final cancel = tester.getRect(find.widgetWithText(TextButton, 'Cancel'));
+    expect(cancel.bottom, lessThanOrEqualTo(740 - 48));
   });
 
   group('number picker', () {

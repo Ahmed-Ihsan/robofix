@@ -24,11 +24,12 @@ class _ProgramViewState extends State<ProgramView> {
   static const _scrollMargin = 8.0;
 
   final _headerKeys = HeaderKeys();
-  late _Attention _attention = _Attention.of(widget.controller);
+  late _Attention _attention;
 
   @override
   void initState() {
     super.initState();
+    _attention = _Attention.of(widget.controller);
     widget.controller.addListener(_followAttention);
   }
 
@@ -47,7 +48,8 @@ class _ProgramViewState extends State<ProgramView> {
     super.dispose();
   }
 
-  /// Scrolls to a block that has just become a problem, active or selected.
+  /// Scrolls to a block that has just become a problem, active or selected,
+  /// or that is selected and has moved.
   void _followAttention() {
     final before = _attention;
     final now = _attention = _Attention.of(widget.controller);
@@ -97,13 +99,21 @@ class _ProgramViewState extends State<ProgramView> {
 /// The blocks that the player should see, most important first.
 final class _Attention {
   _Attention.of(EditorController controller)
-    : _ids = [controller.problemId, controller.activeId, controller.selectedId];
+    : _blocks = [
+        (controller.problemId, controller.problemSerial),
+        (controller.activeId, controller.activeSerial),
+        (controller.selectedId, _placeOf(controller, controller.selectedId)),
+      ];
 
-  final List<String?> _ids;
+  /// Each block's id, with a value that changes when it needs a new look.
+  final List<(String? id, Object? change)> _blocks;
+
+  static Object? _placeOf(EditorController controller, String? id) =>
+      id == null ? null : controller.program.locate(id)?.target;
 
   String? newBlockSince(_Attention before) {
-    for (final (i, id) in _ids.indexed) {
-      if (id != null && id != before._ids[i]) return id;
+    for (final (i, block) in _blocks.indexed) {
+      if (block.$1 != null && block != before._blocks[i]) return block.$1;
     }
     return null;
   }

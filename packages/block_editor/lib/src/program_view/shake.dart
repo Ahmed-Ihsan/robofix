@@ -2,11 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
-/// Shakes its child once when [isShaking] becomes true.
+/// Shakes its child once each time [serial] becomes a new number.
 class Shake extends StatefulWidget {
-  const Shake({required this.isShaking, required this.child, super.key});
+  const Shake({required this.serial, required this.child, super.key});
 
-  final bool isShaking;
+  /// Null for a child that has nothing to show.
+  final int? serial;
   final Widget child;
 
   @override
@@ -22,7 +23,7 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(Shake oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.isShaking || oldWidget.isShaking || MediaQuery.disableAnimationsOf(context)) return;
+    if (widget.serial == null || widget.serial == oldWidget.serial || MediaQuery.disableAnimationsOf(context)) return;
     _animation.forward(from: 0);
   }
 

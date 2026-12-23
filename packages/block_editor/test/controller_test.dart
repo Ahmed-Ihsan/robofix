@@ -275,6 +275,19 @@ void main() {
     expect(c.activeId, isNull);
   });
 
+  test('a new run clears the problem of the last run', () {
+    final c = controllerFor(loadLevel(4));
+    c
+      ..showProblem(c.program.body.first.id)
+      ..lock();
+    expect(c.problemId, isNull);
+    // Unlocking keeps what this run found.
+    c
+      ..showProblem(c.program.body.first.id)
+      ..unlock();
+    expect(c.problemId, c.program.body.first.id);
+  });
+
   test('an edit clears the problem', () {
     final c = controllerFor(loadLevel(4));
     c

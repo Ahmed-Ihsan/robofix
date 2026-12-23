@@ -5,6 +5,7 @@ import 'package:block_packs/block_packs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_scene/game_scene.dart';
 import 'package:level_kit/level_kit.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:program_model/program_model.dart';
@@ -80,6 +81,36 @@ void main() {
       await tester.tap(find.text(language == 'en' ? 'path ahead is clear' : 'الطريق أمامه سالك'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/condition_picker_$language.png'));
+    });
+  }
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('the palette in $language at 2x text', (tester) async {
+      final controller = EditorController(
+        specs: mvpLibrary.specs,
+        starter: solution,
+        allowed: level.allowed,
+        palette: [for (final entry in level.palette) entry.type],
+      );
+      await pumpPhone(
+        tester,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: BlockPalette(controller: controller, theme: theme),
+        ),
+        language: language,
+        textScale: 2,
+      );
+      Finder inTile(String type, Type part) =>
+          find.descendant(of: find.byKey(ValueKey('tile $type')), matching: find.byType(part));
+      final words = [for (final type in controller.palette) tester.getRect(inTile(type, Text))]
+        ..sort((a, b) => a.left.compareTo(b.left));
+      for (var i = 1; i < words.length; i++) {
+        expect(words[i].left - words[i - 1].right, greaterThanOrEqualTo(4), reason: 'words $i');
+      }
+      final tops = {for (final type in controller.palette) tester.getRect(inTile(type, VectorIcon)).top};
+      expect(tops, hasLength(1), reason: 'the tiles stand in one line');
+      await expectLater(find.byType(BlockPalette), matchesGoldenFile('goldens/palette_${language}_2x.png'));
     });
   }
 

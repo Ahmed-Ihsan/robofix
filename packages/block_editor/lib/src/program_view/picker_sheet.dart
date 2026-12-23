@@ -16,26 +16,31 @@ Future<T?> showPickerSheet<T>(
   useSafeArea: true,
   backgroundColor: theme.colors.surface,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-  builder: (context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(header: true, child: Text(title, style: theme.styles.title)),
-        const SizedBox(height: 16),
-        ...children(context),
-        const SizedBox(height: 6),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 52),
-            backgroundColor: theme.colors.bench,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  // useSafeArea leaves the bottom to us: the sheet's colour goes behind the
+  // navigation bar, but its buttons do not.
+  builder: (context) => SafeArea(
+    top: false,
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(header: true, child: Text(title, style: theme.styles.title)),
+          const SizedBox(height: 16),
+          ...children(context),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 52),
+              backgroundColor: theme.colors.bench,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            child: Text(theme.texts.cancel(context), style: theme.styles.button),
           ),
-          child: Text(theme.texts.cancel(context), style: theme.styles.button),
-        ),
-      ],
+        ],
+      ),
     ),
   ),
 );

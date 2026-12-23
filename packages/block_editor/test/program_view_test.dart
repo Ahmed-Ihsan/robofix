@@ -115,6 +115,32 @@ void main() {
     expect(tester.getRect(findHeader(controller.selectedId!)).bottom, lessThanOrEqualTo(200));
   });
 
+  testWidgets('a problem below the edge is scrolled into view, and again when it is shown again', (tester) async {
+    final controller = _controller(Program(body: [for (var i = 0; i < 12; i++) _move('m$i')]));
+    await pumpPhone(tester, viewOf(controller), size: const Size(360, 200));
+    for (var run = 0; run < 2; run++) {
+      controller.showProblem('m10');
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(findHeader('m10'));
+      expect((rect.top >= 0, rect.bottom <= 200), (true, true), reason: 'run $run');
+      await tester.drag(find.byType(ProgramView), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(findHeader('m10')).top, greaterThan(200));
+    }
+  });
+
+  testWidgets('a block that runs again is scrolled into view again', (tester) async {
+    final controller = _controller(Program(body: [for (var i = 0; i < 12; i++) _move('m$i')]))..lock();
+    await pumpPhone(tester, viewOf(controller), size: const Size(360, 200));
+    controller.showActive('m10');
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ProgramView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    controller.showActive('m10');
+    await tester.pumpAndSettle();
+    expect(tester.getRect(findHeader('m10')).bottom, lessThanOrEqualTo(200));
+  });
+
   Color? outline(WidgetTester tester, String id) {
     final finder = find.byKey(ValueKey('outline $id'));
     if (finder.evaluate().isEmpty) return null;
@@ -149,6 +175,26 @@ void main() {
     expect(tester.getTopLeft(findHeader('a')), isNot(rest));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(findHeader('a')), rest);
+  });
+
+  testWidgets('the same problem shakes again, also right after it was cleared', (tester) async {
+    final controller = _controller(Program(body: [_move('a')]));
+    await pumpPhone(tester, viewOf(controller));
+    final rest = tester.getTopLeft(findHeader('a'));
+    for (final show in [
+      () => controller.showProblem('a'),
+      () => controller.showProblem('a'),
+      () => controller
+        ..showProblem(null)
+        ..showProblem('a'),
+    ]) {
+      show();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(tester.getTopLeft(findHeader('a')), isNot(rest));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(findHeader('a')), rest);
+    }
   });
 
   testWidgets('an empty slot asks for a condition', (tester) async {

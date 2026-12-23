@@ -33,6 +33,7 @@ class BlockPalette extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(_sidePadding, 10, _sidePadding, 4),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final type in types)
                   _Tile(
@@ -87,9 +88,12 @@ class _Tile extends StatelessWidget {
                 ),
               ),
               // Large text shrinks to one line, so a word is never cut.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(label, style: theme.styles.palette, maxLines: 1, softWrap: false),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, style: theme.styles.palette, maxLines: 1, softWrap: false),
+                ),
               ),
             ],
           ),

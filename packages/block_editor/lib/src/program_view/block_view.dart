@@ -31,7 +31,7 @@ class BlockView extends StatelessWidget {
     final showsTools = scope.showsToolsFor(node);
     final isContainer = scope.controller.specs[node.type]?.isContainer ?? false;
     final block = Shake(
-      isShaking: scope.controller.problemId == node.id,
+      serial: scope.controller.problemId == node.id ? scope.controller.problemSerial : null,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Stack(
