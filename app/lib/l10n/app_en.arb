@@ -158,6 +158,8 @@
   "a11yRoomDone": "Room [n], done",
   "a11yRunning": "Running now",
   "a11yProblem": "Look at this block",
+  "a11yTidy": "tidy code",
+  "a11yHintReady": "Hint. A new hint can help",
   "a11yTile": "Column [n], row [row]",
   "dirNorth": "up",
   "dirEast": "right",

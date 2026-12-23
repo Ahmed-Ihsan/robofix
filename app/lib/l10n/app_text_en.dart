@@ -425,6 +425,12 @@ class AppTextEn extends AppText {
   String get a11yProblem => 'Look at this block';
 
   @override
+  String get a11yTidy => 'tidy code';
+
+  @override
+  String get a11yHintReady => 'Hint. A new hint can help';
+
+  @override
   String get a11yTile => 'Column [n], row [row]';
 
   @override

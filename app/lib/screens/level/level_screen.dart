@@ -15,6 +15,7 @@ import '../../progress/bolt_speed.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/number_style.dart';
 import '../../wiring/game_content.dart';
+import 'hint_panel.dart';
 import 'level_header.dart';
 import 'level_messages.dart';
 import 'message_card.dart';
@@ -37,6 +38,9 @@ class LevelScreen extends StatefulWidget {
     this.program,
     this.speed = BoltSpeed.normal,
     this.showsStory = false,
+    this.hintsShown = 0,
+    this.onHintShown,
+    this.onSkip,
     super.key,
   });
 
@@ -60,6 +64,15 @@ class LevelScreen extends StatefulWidget {
 
   /// Tells the story before the player starts.
   final bool showsStory;
+
+  /// How many hints the player opened before.
+  final int hintsShown;
+
+  /// Hears how many hints are open now.
+  final ValueChanged<int>? onHintShown;
+
+  /// Goes on without solving this level. Null after the last one.
+  final VoidCallback? onSkip;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -96,6 +109,7 @@ class _LevelScreenState extends State<LevelScreen> {
   final _runBarKey = GlobalKey();
 
   final _workshop = WorkshopController();
+  late final _hints = HintTracker(shown: widget.hintsShown);
   late final EditorController _editor;
   late final RunController _run;
   late final AppLifecycleListener _lifecycle;
@@ -130,7 +144,7 @@ class _LevelScreenState extends State<LevelScreen> {
     _lastProgram = _editor.program;
     _run = RunController(level: level, editor: _editor, workshop: _workshop, speed: widget.speed)
       ..addListener(_repeatIssue)
-      ..addListener(_reportSolved);
+      ..addListener(_followState);
     _lifecycle = AppLifecycleListener(onHide: _run.interrupt);
     if (widget.showsStory) WidgetsBinding.instance.addPostFrameCallback((_) => _tellStory());
   }
@@ -158,11 +172,12 @@ class _LevelScreenState extends State<LevelScreen> {
     widget.onProgram?.call(program);
   }
 
-  void _reportSolved() {
+  void _followState() {
     final state = _run.state;
     if (state == _lastState) return;
     _lastState = state;
     _finish?.cancel();
+    if (state == RunState.failed) _hints.recordFailure();
     if (state != RunState.solved) return;
     widget.onSolved?.call(_editor.program);
     _finish = Timer(_solvedTime, () => widget.onFinished?.call());
@@ -221,6 +236,44 @@ class _LevelScreenState extends State<LevelScreen> {
   void _setPython({required bool isShown}) => setState(() => _showsPython = isShown);
 
   void _goBack() => _showsPython ? _setPython(isShown: false) : widget.onBack();
+
+  Future<void> _openHints() async {
+    if (!ModalRoute.of(context)!.isCurrent) return;
+    // Pauses it, so the player can look at both.
+    if (_run.state == RunState.running) _run.step();
+    final choice = await showHints(
+      context,
+      content: widget.content,
+      level: widget.level,
+      number: widget.number,
+      hints: _hints,
+      canSkip: widget.onSkip != null,
+      onShown: (shown) => widget.onHintShown?.call(shown),
+    );
+    if (!mounted) return;
+    setState(() {}); // The button may not be marked any more.
+    switch (choice) {
+      case TryHint(:final visual):
+        _tryHint(visual);
+      case SkipLevel():
+        widget.onSkip?.call();
+      case null:
+        break;
+    }
+  }
+
+  void _tryHint(HintVisual? visual) {
+    switch (visual) {
+      case HighlightHint(:final nodeId) when _editor.program.find(nodeId) != null:
+        _run.reset();
+        _editor.showProblem(nodeId);
+      case PlaceHint(:final moves):
+        _run.reset();
+        _editor.applyMoves(moves);
+      case HighlightHint() || ExampleHint() || RobotAtHint() || null:
+        break;
+    }
+  }
 
   // ---- layout ----
 
@@ -332,6 +385,8 @@ class _LevelScreenState extends State<LevelScreen> {
     onBack: _goBack,
     onStartOver: _isEditing ? _editor.startOver : null,
     onPython: _isEditing && !_showsPython ? () => _setPython(isShown: true) : null,
+    onHint: _run.state == RunState.solved ? null : _openHints,
+    isHintReady: _hints.glows,
   );
 
   Widget _map() => WorkshopView(

@@ -18,7 +18,7 @@ Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) => showM
 /// A white sheet. Its [body] scrolls when there is little room, and its
 /// [buttons] always stay in view.
 class AppSheet extends StatelessWidget {
-  const AppSheet({required this.title, required this.body, required this.buttons, this.picture, super.key});
+  const AppSheet({required this.title, required this.body, required this.buttons, this.picture, this.top, super.key});
 
   /// Below this height the picture would leave too little room for the words.
   static const _heightForPicture = 480.0;
@@ -30,6 +30,9 @@ class AppSheet extends StatelessWidget {
 
   /// Stands on the edge of the sheet.
   final Widget? picture;
+
+  /// Above the title. It does not scroll.
+  final Widget? top;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,7 @@ class AppSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (top case final top?) ...[top, const SizedBox(height: 14)],
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(

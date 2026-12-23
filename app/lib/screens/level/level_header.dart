@@ -15,6 +15,8 @@ class LevelHeader extends StatelessWidget {
     required this.title,
     required this.onBack,
     required this.onPython,
+    required this.onHint,
+    this.isHintReady = false,
     this.onStartOver,
     this.hasStartOver = true,
     super.key,
@@ -31,6 +33,10 @@ class LevelHeader extends StatelessWidget {
   /// False where the program cannot change.
   final bool hasStartOver;
   final VoidCallback? onPython;
+  final VoidCallback? onHint;
+
+  /// Marks the hint button, because the player may need one.
+  final bool isHintReady;
 
   @override
   Widget build(BuildContext context) {
@@ -65,15 +71,21 @@ class LevelHeader extends StatelessWidget {
           ),
           if (hasStartOver) _button('restart', text.startOver, onStartOver),
           _button('code', text.showPython, onPython),
+          _button('bulb', isHintReady ? text.a11yHintReady : text.hint, onHint, isMarked: isHintReady),
         ],
       ),
     );
   }
 
-  Widget _button(String icon, String label, VoidCallback? onPressed) => IconButton(
+  Widget _button(String icon, String label, VoidCallback? onPressed, {bool isMarked = false}) => IconButton(
     tooltip: label,
     onPressed: onPressed,
     constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-    icon: VectorIcon(art, icon, color: AppColors.white.withValues(alpha: onPressed == null ? 0.4 : 1)),
+    style: isMarked && onPressed != null ? IconButton.styleFrom(backgroundColor: AppColors.marigold) : null,
+    icon: VectorIcon(
+      art,
+      icon,
+      color: onPressed == null ? AppColors.white.withValues(alpha: 0.4) : (isMarked ? AppColors.ink : AppColors.white),
+    ),
   );
 }

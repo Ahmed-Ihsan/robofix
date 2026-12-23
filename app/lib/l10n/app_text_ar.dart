@@ -426,6 +426,12 @@ class AppTextAr extends AppText {
   String get a11yProblem => 'راجع هذا الأمر';
 
   @override
+  String get a11yTidy => 'برنامج مرتّب';
+
+  @override
+  String get a11yHintReady => 'تلميح. يوجد تلميح قد يساعد';
+
+  @override
   String get a11yTile => 'العمود [n]، الصف [row]';
 
   @override

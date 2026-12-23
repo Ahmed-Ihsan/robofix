@@ -869,6 +869,18 @@ abstract class AppText {
   /// **'Look at this block'**
   String get a11yProblem;
 
+  /// No description provided for @a11yTidy.
+  ///
+  /// In en, this message translates to:
+  /// **'tidy code'**
+  String get a11yTidy;
+
+  /// No description provided for @a11yHintReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint. A new hint can help'**
+  String get a11yHintReady;
+
   /// No description provided for @a11yTile.
   ///
   /// In en, this message translates to:

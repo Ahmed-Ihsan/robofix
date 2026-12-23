@@ -15,6 +15,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/main_button.dart';
 import '../../theme/number_style.dart';
 import '../../wiring/game_content.dart';
+import '../level/hint_panel.dart';
 import '../level/level_header.dart';
 import '../level/level_messages.dart';
 import '../level/message_card.dart';
@@ -34,6 +35,9 @@ class PredictScreen extends StatefulWidget {
     this.onFinished,
     this.speed = BoltSpeed.normal,
     this.showsStory = false,
+    this.hintsShown = 0,
+    this.onHintShown,
+    this.onSkip,
     super.key,
   });
 
@@ -42,6 +46,15 @@ class PredictScreen extends StatefulWidget {
   final int number;
   final BoltSpeed speed;
   final bool showsStory;
+
+  /// How many hints the player opened before.
+  final int hintsShown;
+
+  /// Hears how many hints are open now.
+  final ValueChanged<int>? onHintShown;
+
+  /// Goes on without solving this level. Null after the last one.
+  final VoidCallback? onSkip;
   final VoidCallback onBack;
 
   /// Called as soon as every round is right.
@@ -71,6 +84,8 @@ class _PredictScreenState extends State<PredictScreen> {
   final _mapKey = GlobalKey();
   final _programKey = GlobalKey();
   final _workshop = WorkshopController();
+  late final _hints = HintTracker(shown: widget.hintsShown);
+  PredictState _lastState = PredictState.choosing;
   late final PredictController _game;
   late final AppLifecycleListener _lifecycle;
   bool _showsPython = false;
@@ -103,11 +118,31 @@ class _PredictScreenState extends State<PredictScreen> {
   }
 
   void _followGame() {
+    final state = _game.state;
+    if (state == PredictState.wrong && _lastState != PredictState.wrong) _hints.recordFailure();
+    _lastState = state;
     if (_game.isSolved && !_isSaved) {
       _isSaved = true;
       widget.onSolved?.call();
     }
     if (_game.state == PredictState.complete) widget.onFinished?.call();
+  }
+
+  Future<void> _openHints() async {
+    if (!ModalRoute.of(context)!.isCurrent) return;
+    final choice = await showHints(
+      context,
+      content: widget.content,
+      level: widget.level,
+      number: widget.number,
+      hints: _hints,
+      canSkip: widget.onSkip != null,
+      onShown: (shown) => widget.onHintShown?.call(shown),
+    );
+    if (!mounted) return;
+    setState(() {}); // The button may not be marked any more.
+    if (choice case TryHint(visual: RobotAtHint())) _game.showHint();
+    if (choice is SkipLevel) widget.onSkip?.call();
   }
 
   void _setPython({required bool isShown}) => setState(() => _showsPython = isShown);
@@ -203,6 +238,8 @@ class _PredictScreenState extends State<PredictScreen> {
     onBack: () => _showsPython ? _setPython(isShown: false) : widget.onBack(),
     hasStartOver: false,
     onPython: _game.state == PredictState.choosing && !_showsPython ? () => _setPython(isShown: true) : null,
+    onHint: _game.state == PredictState.playing ? null : _openHints,
+    isHintReady: _hints.glows,
   );
 
   Widget _map(double tile) => WorkshopView(

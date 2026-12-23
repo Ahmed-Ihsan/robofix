@@ -86,6 +86,9 @@ final class LevelFlow {
           number: number,
           speed: progress.settings.speed,
           showsStory: !isReplay,
+          hintsShown: progress.level(level.id).hintsShown,
+          onHintShown: (shown) => progress.setHints(level.id, shown),
+          onSkip: _isLast(number) ? null : () => _skip(context, level, number),
           onBack: () => _goBack(context),
           onSolved: save,
           onFinished: () => finish(context),
@@ -100,6 +103,9 @@ final class LevelFlow {
         program: draft,
         speed: progress.settings.speed,
         showsStory: draft == null && !isReplay,
+        hintsShown: progress.level(level.id).hintsShown,
+        onHintShown: (shown) => progress.setHints(level.id, shown),
+        onSkip: _isLast(number) ? null : () => _skip(context, level, number),
         onBack: () => _goBack(context),
         onProgram: (program) => progress.setDraft(level.id, program == level.starter ? null : program),
         onSolved: save,
@@ -109,7 +115,7 @@ final class LevelFlow {
   }
 
   AfterLevel _after(int number, {required bool hasJustDoneWorld}) {
-    final isLast = number == GameContent.levels.last;
+    final isLast = _isLast(number);
     if (hasJustDoneWorld || (isLast && progress.isWorldDone)) return AfterLevel.worldComplete;
     return isLast ? AfterLevel.nothing : AfterLevel.nextLevel;
   }
@@ -129,6 +135,14 @@ final class LevelFlow {
       onMap: () => _goBack(context),
     ),
   );
+
+  void _skip(BuildContext context, Level level, int number) {
+    // A level that is fixed already is only left.
+    if (!progress.level(level.id).isDone) progress.skip(level.id);
+    unawaited(open(context, _next(number)));
+  }
+
+  bool _isLast(int number) => number == GameContent.levels.last;
 
   int _next(int number) => GameContent.levels[GameContent.levels.indexOf(number) + 1];
 
