@@ -40,7 +40,7 @@ This checks formatting, analyses all code and runs every test. The level 10 sear
 | `packages/block_packs` | The eight blocks: contents, behaviour and Python | the three above |
 | `packages/level_kit` | Level files, goals, hints, playing through all rooms | model, engine, world |
 | `packages/block_editor` | The block editor (M2) | Flutter, `program_model` |
-| `packages/game_scene` | The drawn robot and room (M3) | Flutter, Flame, world, engine |
+| `packages/game_scene` | The drawn robot and room (M3) | Flutter, world |
 | `app` | Screens, texts, saving, sound | all of the above |
 
 The first five are plain Dart and never import Flutter. The analyser reports an error when a package uses another one that is not in its `pubspec.yaml`.

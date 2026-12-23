@@ -46,6 +46,24 @@ class VectorPicture extends StatelessWidget {
   );
 }
 
+/// Draws [shapes] in the units of their own box.
+void drawShapes(Canvas canvas, List<ArtShape> shapes) {
+  for (final shape in shapes) {
+    if (shape.fill case final fill?) canvas.drawPath(shape.path, Paint()..color = fill);
+    if (shape.stroke case final stroke?) {
+      canvas.drawPath(
+        shape.path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = stroke
+          ..strokeWidth = shape.width
+          ..strokeCap = shape.cap
+          ..strokeJoin = shape.join,
+      );
+    }
+  }
+}
+
 class _ArtPainter extends CustomPainter {
   const _ArtPainter(this.box, this.shapes, {this.isMirrored = false});
 
@@ -63,20 +81,7 @@ class _ArtPainter extends CustomPainter {
     canvas
       ..scale(size.width / box.width, size.height / box.height)
       ..translate(-box.left, -box.top);
-    for (final shape in shapes) {
-      if (shape.fill case final fill?) canvas.drawPath(shape.path, Paint()..color = fill);
-      if (shape.stroke case final stroke?) {
-        canvas.drawPath(
-          shape.path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..color = stroke
-            ..strokeWidth = shape.width
-            ..strokeCap = shape.cap
-            ..strokeJoin = shape.join,
-        );
-      }
-    }
+    drawShapes(canvas, shapes);
   }
 
   @override

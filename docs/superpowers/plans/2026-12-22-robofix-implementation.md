@@ -6,7 +6,7 @@
 
 **Architecture:** The player's program is an immutable tree of generic nodes. Five pure Dart packages hold the program, engine, blocks, robot rules and levels; two Flutter packages draw the editor and the workshop; one app connects them. The engine returns events and never waits for animations.
 
-**Tech Stack:** Flutter 3.50.4 (Dart 3.14.4), Flame, shared_preferences, audioplayers, url_launcher, Android.
+**Tech Stack:** Flutter 3.50.4 (Dart 3.14.4), shared_preferences, audioplayers, url_launcher, Android.
 
 **Spec:** [2026-12-22-robofix-design.md](../specs/2026-12-22-robofix-design.md). Screens: [English](../specs/2026-12-22-robofix-screens.html), [Arabic](../specs/2026-12-22-robofix-screens-ar.html).
 
@@ -20,7 +20,7 @@
 ## Global Constraints
 
 - Dart SDK `^3.14.0`. Flutter `3.50.4` stable. Android only.
-- Outside packages in the app: `flame ^1.38.2`, `shared_preferences ^2.5.6`, `audioplayers ^6.8.1`, `url_launcher ^6.3.3`. Nothing else without asking.
+- Outside packages in the app: `shared_preferences ^2.5.6`, `audioplayers ^6.8.1`, `url_launcher ^6.3.3`. Nothing else without asking.
 - Material widgets come from Flutter's own package: `import 'package:material_ui/material_ui.dart'` (`material_ui ^1.1.0`). The old `package:flutter/material.dart` is deprecated in Flutter 3.50. Task 13 adds `material_ui` to `block_editor`.
 - `flutter_test` and `flutter_localizations` choose their own versions of `test` packages and `intl`. The workspace has one shared version list, so write `test: any` and `intl: any`, and commit `pubspec.lock`.
 - `program_model`, `execution_engine`, `block_packs`, `robot_world`, `level_kit`: no Flutter import.
@@ -118,7 +118,7 @@ Root `pubspec.yaml`: name `robofix_workspace`, `publish_to: none`, SDK `^3.14.0`
 | `block_packs` | `program_model`, `execution_engine`, `robot_world` | – |
 | `level_kit` | `program_model`, `execution_engine`, `robot_world` | `block_packs` |
 | `block_editor` | `flutter`, `program_model` | `block_packs` |
-| `game_scene` | `flutter`, `flame`, `robot_world`, `execution_engine` | – |
+| `game_scene` | `flutter`, `robot_world` | – |
 | `app` | all of the above and the outside packages | `integration_test` |
 
 - [x] **Step 5: Add the shared checks**
@@ -1217,9 +1217,9 @@ Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyw
 
 **Finish line:** levels 1–5 can be played from start to finish in Arabic and English.
 
-**Not approved yet.** M3 does not need the drag test: everything can be done by tapping. Task 17 adds dragging to the same screen later.
+**Approved on 2026-12-23, without Flame.** M3 does not need the drag test: everything can be done by tapping. Task 17 adds dragging to the same screen later.
 
-**One change to the design needs your approval: draw the workshop without Flame.** The specification names Flame, a game engine. The workshop has one robot that moves one tile at a time, and Flutter's own drawing and animation can do that.
+**One change to the design: the workshop is drawn without Flame.** The specification named Flame, a game engine. The workshop has one robot that moves one tile at a time, and Flutter's own drawing and animation can do that.
 
 | Checked in a throwaway copy on 2026-12-23 | Flame | Flutter's own drawing |
 |---|---|---|
@@ -1228,7 +1228,7 @@ Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyw
 | Effect on tests | "wait until everything is still" never ends, so every full-screen test needs a workaround | works |
 | A stopped animation | – | ends cleanly, and its future completes once |
 
-Without Flame the app also has one outside package less. If you prefer Flame, only Tasks 19 and 20 change inside `game_scene`; the names below stay.
+Without Flame the app also has one outside package less.
 
 **Who owns what in M3**
 
@@ -1250,7 +1250,7 @@ Without Flame the app also has one outside package less. If you prefer Flame, on
 
 **Files:**
 - Create: `packages/game_scene/lib/src/workshop/{workshop_scene,workshop_controller,workshop_view,workshop_painter}.dart`
-- Modify: `packages/game_scene/lib/game_scene.dart`, `packages/game_scene/pubspec.yaml` and `app/pubspec.yaml` (remove `flame`), spec sections 3.1, 3.2, 8 and 12
+- Modify: `packages/game_scene/lib/game_scene.dart`, `packages/game_scene/pubspec.yaml` and `app/pubspec.yaml` (remove `flame`; `game_scene` no longer needs `execution_engine` either), spec sections 3.1, 3.2, 8 and 12
 - Test: `packages/game_scene/test/workshop_view_test.dart`, with pictures in `test/goldens/`
 
 **Interfaces:**
@@ -1291,7 +1291,7 @@ class WorkshopView extends StatefulWidget {
 - The map never mirrors: `(0, 0)` is at the top left in every language.
 - The whole room is one item for a screen reader, with the text from `describe`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1303,12 +1303,12 @@ class WorkshopView extends StatefulWidget {
 | `describe` | its text is the room's label |
 | No scene yet | an empty box, no error |
 
-- [ ] **Step 2:** Run `flutter test` in `packages/game_scene`. Expected: fails to compile.
-- [ ] **Step 3:** Implement with one `CustomPainter`. It repaints only when the scene or size changes.
-- [ ] **Step 4:** Run `flutter test --update-goldens` and compare with "Running" and "Pieces on the map" in the approved [screens](../specs/2026-12-22-robofix-screens.html).
-- [ ] **Step 5:** Remove `flame` from both `pubspec.yaml` files and update the specification.
-- [ ] **Step 6:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 7:** Commit `feat(game_scene): draw the workshop`.
+- [x] **Step 2:** Run `flutter test` in `packages/game_scene`. Expected: fails to compile.
+- [x] **Step 3:** Implement with one `CustomPainter`. It repaints only when the scene or size changes.
+- [x] **Step 4:** Run `flutter test --update-goldens` and compare with "Running" and "Pieces on the map" in the approved [screens](../specs/2026-12-22-robofix-screens.html).
+- [x] **Step 5:** Remove `flame` from both `pubspec.yaml` files and update the specification.
+- [x] **Step 6:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 7:** Commit `feat(game_scene): draw the workshop`.
 
 ### Task 20: Workshop animation
 

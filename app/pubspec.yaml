@@ -13,7 +13,6 @@ dependencies:
   block_editor: any
   block_packs: any
   execution_engine: any
-  flame: ^1.38.2
   flutter:
     sdk: flutter
   flutter_localizations:

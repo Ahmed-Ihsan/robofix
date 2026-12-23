@@ -51,7 +51,7 @@ The player's program is plain data. Everything else reads that data or changes i
 flowchart TD
     APP[app: screens, navigation, wiring]
     ED[block_editor: Flutter widgets]
-    SC[game_scene: Flame drawing]
+    SC[game_scene: workshop drawing]
     LK[level_kit: levels, goals, hints]
     BP[block_packs: block behaviour]
     RW[robot_world: grid rules]
@@ -60,7 +60,7 @@ flowchart TD
 
     APP --> ED & SC & LK & BP
     ED --> PM
-    SC --> RW & EE
+    SC --> RW
     LK --> RW & EE & PM
     BP --> RW & EE & PM
     RW --> EE
@@ -74,12 +74,12 @@ Arrows mean "depends on". Each box is a separate Dart package that declares what
 | Package | Responsible for | Must not know about |
 |---|---|---|
 | `program_model` | Program tree, block specifications, edit operations, validation, saving as JSON, text view of code | Flutter, running, robots, levels |
-| `execution_engine` | Running a program step by step, reporting events, step limit | Flutter, blocks on screen, Flame, robot rules |
-| `block_packs` | The meaning of each block: specification, execution, Python text | Flutter, Flame, levels |
-| `robot_world` | Grid, walls, robot position, repairs, and the robot's commands and questions. Pure rules, no drawing | Flutter, Flame, the program tree |
-| `level_kit` | Level files, goals, hints, checking results, and `LevelRunner`, which plays a program through every room | Flutter, Flame |
+| `execution_engine` | Running a program step by step, reporting events, step limit | Flutter, blocks on screen, robot rules |
+| `block_packs` | The meaning of each block: specification, execution, Python text | Flutter, levels |
+| `robot_world` | Grid, walls, robot position, repairs, and the robot's commands and questions. Pure rules, no drawing | Flutter, the program tree |
+| `level_kit` | Level files, goals, hints, checking results, and `LevelRunner`, which plays a program through every room | Flutter |
 | `block_editor` | Showing and editing a program by touch; read-only code view | Running programs, robots, levels |
-| `game_scene` | Drawing and animating the world with Flame | The program tree, the editor |
+| `game_scene` | Drawing and animating the world with Flutter's own canvas | The program tree, the editor |
 | `app` | Screens, navigation, sound, saved progress, connecting everything | Nothing: this is the only place that sees all parts |
 
 ### 3.3 What happens when the player taps Run
@@ -885,10 +885,10 @@ ProgramingGames/
     │   └── lib/src/{format,goals,tasks,hints}/
     ├── block_editor/            # Flutter
     │   └── lib/src/{controller,program_view,palette,drag,code_panel}/
-    └── game_scene/              # Flutter and Flame
+    └── game_scene/              # Flutter
 ```
 
-**Outside packages in the MVP:** `flame`, `shared_preferences`, an audio package, `url_launcher`, and `material_ui`, Flutter's own package for Material widgets. State uses Flutter's built-in `ChangeNotifier`, so no package forces a state-management library on the others. Each new dependency must be checked against Google Play's Families policy.
+**Outside packages in the MVP:** `shared_preferences`, an audio package, `url_launcher`, and `material_ui`, Flutter's own package for Material widgets. State uses Flutter's built-in `ChangeNotifier`, so no package forces a state-management library on the others. Each new dependency must be checked against Google Play's Families policy.
 
 ## 9. Error handling
 
@@ -946,7 +946,7 @@ Each milestone ends with something you can check before the next one starts.
 | M0 | **Setup and drag test.** Install tools, create the workspace, build a throwaway drag prototype | The level 10 program, our deepest one, can be built comfortably on a real low-cost phone. Otherwise we change the interaction design |
 | M1 | **Brain.** Model, engine, blocks, robot rules and level format, without a UI | All 10 levels pass automatic tests |
 | M2 | **Editor.** Palette, drag, tap, reorder, undo and code panel | Every level's solution can be built by touch, in both reading directions |
-| M3 | **Playable level.** Flame scene, Run, Step, Reset and highlighting | Levels 1–5 can be played from start to finish in Arabic and English |
+| M3 | **Playable level.** Workshop, Run, Step, Reset and highlighting | Levels 1–5 can be played from start to finish in Arabic and English |
 | M4 | **Complete game.** All levels, task types, hints, map, progress, settings, parents page, and all text in both languages | A new player can go from Start to level 10 offline in either language, and an Arabic speaker has checked the wording |
 | M5 | **Quality.** Final art, sound, accessibility, tablets, and the extension test | `while` is added by changing only `block_packs`, block appearance and text |
 | M6 | **Children's playtest.** 5–8 children, some playing in Arabic and some in English, with parents' permission | The biggest problems are fixed and tested again |

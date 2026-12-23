@@ -7,8 +7,6 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  execution_engine: any
-  flame: ^1.38.2
   robot_world: any
   flutter:
     sdk: flutter
