@@ -95,6 +95,7 @@ void main() {
     expect(frame(tester).progress, moreOrLessEquals(0.5, epsilon: 0.01));
     await tester.pumpAndSettle();
     expect(controller.scene!.fixed, {(x: 1, y: 0)});
+    expect(frame(tester).repairing, isEmpty, reason: 'the broken machine is gone');
     expect(completed, 1);
   });
 

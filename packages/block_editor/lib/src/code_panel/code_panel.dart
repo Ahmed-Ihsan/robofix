@@ -112,7 +112,13 @@ class _CodePanelState extends State<CodePanel> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Semantics(header: true, child: Text(texts.codeTitle(context), style: styles.title)),
+                Semantics(
+                  header: true,
+                  child: _OneLine(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(texts.codeTitle(context), style: styles.title),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Flexible(
                   child: ClipRRect(
@@ -284,6 +290,17 @@ class _LineRow extends StatelessWidget {
   };
 }
 
+/// Large text shrinks to one line, so that the code keeps its room.
+class _OneLine extends StatelessWidget {
+  const _OneLine({required this.child, this.alignment = Alignment.center});
+
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: child);
+}
+
 class _CloseButton extends StatelessWidget {
   const _CloseButton({required this.theme, required this.onPressed});
 
@@ -301,7 +318,7 @@ class _CloseButton extends StatelessWidget {
         backgroundColor: theme.colors.running,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      child: Text(theme.texts.closeCode(context), style: theme.styles.title.copyWith(fontSize: 18)),
+      child: _OneLine(child: Text(theme.texts.closeCode(context), style: theme.styles.title.copyWith(fontSize: 18))),
     ),
   );
 }

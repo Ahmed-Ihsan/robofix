@@ -49,6 +49,7 @@ class RunController extends ChangeNotifier {
   /// Grows whenever a run starts or stops. Work that waited for an animation
   /// goes on only if this is still the same.
   int _run = 0;
+  int _issueSerial = 0;
   bool _isStepping = false;
 
   RunState get state => _state;
@@ -61,6 +62,9 @@ class RunController extends ChangeNotifier {
 
   /// Why the program did not start. The next edit clears it.
   ProgramIssue? get issue => _issue;
+
+  /// Grows with each refused start, because the same issue can come again.
+  int get issueSerial => _issueSerial;
   LevelFailure? get failure => _failure;
 
   // ---- buttons ----
@@ -82,6 +86,8 @@ class RunController extends ChangeNotifier {
         unawaited(_goOn());
       case RunState.running:
         _state = RunState.paused;
+        // Showing the same scene ends the wait after a finished room.
+        if (_passedRoom != null) workshop.show(workshop.scene!);
         notifyListeners();
       case RunState.solved || RunState.failed:
         return;
@@ -128,6 +134,7 @@ class RunController extends ChangeNotifier {
     final issue = validateProgram(editor.program, editor.specs, allowed: editor.allowed).firstOrNull;
     if (issue != null) {
       _issue = issue;
+      _issueSerial++;
       _checkedProgram = editor.program;
       editor.showProblem(issue.nodeId);
       notifyListeners();
@@ -176,7 +183,8 @@ class RunController extends ChangeNotifier {
         editor.showActive(null);
         _passedRoom = room;
         notifyListeners();
-        await workshop.wait(_roomMessageTime);
+        // When stepping, the message stays until the next step.
+        if (_state == RunState.running) await workshop.wait(_roomMessageTime);
       case RoomOpened(:final room):
         _passedRoom = null;
         _showStart(room);

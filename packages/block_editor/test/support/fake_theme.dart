@@ -95,6 +95,8 @@ final fakeTheme = EditorTheme(
     number: (_, number) => '$number',
     blockPosition: (_, {required label, required index, required total, required depth}) =>
         '$label. Block $index of $total, level $depth',
+    running: (_) => 'Running now',
+    problem: (_) => 'Look at this block',
   ),
   icon: (icon, _, size) => FakeIcon(icon.name, size),
 );

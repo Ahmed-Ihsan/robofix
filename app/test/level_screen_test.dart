@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:block_editor/block_editor.dart';
@@ -29,6 +30,21 @@ class _DamagedBundle extends CachingAssetBundle {
       : rootBundle.load(key);
 }
 
+/// Holds back the second level until the test lets it go.
+class _SlowBundle extends CachingAssetBundle {
+  _SlowBundle({required this.isDamaged});
+
+  final bool isDamaged;
+  final gate = Completer<void>();
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (!key.endsWith('w1_l02.json')) return rootBundle.load(key);
+    await gate.future;
+    return isDamaged ? ByteData.sublistView(utf8.encode('{')) : rootBundle.load(key);
+  }
+}
+
 void main() {
   late GameContent content;
   setUpAll(() async => content = await GameContent.load(rootBundle));
@@ -46,6 +62,7 @@ void main() {
     double textScale = 1,
     VoidCallback? onNext,
   }) async {
+    tester.view.padding = FakeViewPadding(top: 24, bottom: size.width > size.height ? 24 : 48);
     await pumpPhone(
       tester,
       LevelScreen(
@@ -118,7 +135,7 @@ void main() {
         expect(find.byType(MessageCard), findsOneWidget);
         expect(find.text(player.text.run).hitTestable(), findsOneWidget);
         expect(find.text(player.text.step).hitTestable(), findsOneWidget);
-        expect(tester.getSize(find.byType(ProgramView)).height, greaterThanOrEqualTo(60));
+        expect(tester.getSize(find.byType(ProgramView)).height, greaterThanOrEqualTo(96));
         await tester.tap(find.text(player.text.run));
         await tester.pumpAndSettle();
         expect(player.run.state, RunState.failed);
@@ -142,6 +159,56 @@ void main() {
       expect(find.byType(WorkshopView), findsOneWidget);
       expect(find.byType(RunBar), findsOneWidget);
     });
+  });
+
+  group('short windows', () {
+    for (final size in const [Size(360, 480), Size(360, 400), Size(540, 360), Size(360, 320), Size(480, 320)]) {
+      testWidgets('${size.width} by ${size.height} scrolls', (tester) async {
+        final player = await open(tester, 10, size: size, program: loadLevel(10).solution);
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(WorkshopView)).height, greaterThanOrEqualTo(80));
+        expect(tester.getSize(find.byType(ProgramView)).height, greaterThanOrEqualTo(120));
+        expect(find.text('Run').hitTestable(), findsOneWidget);
+        await player.add('robot.repair');
+        expect(player.editor.program.allNodes.length, loadLevel(10).solution!.allNodes.length + 1);
+        await tester.tap(find.byTooltip('Undo'));
+        await tester.tap(find.text('Run'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Reset'));
+        expect(player.run.state, RunState.solved);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('Next is never hidden inside the message', (tester) async {
+      final player = await open(tester, 1, size: const Size(360, 400), program: loadLevel(1).solution, onNext: () {});
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+      expect(player.run.state, RunState.solved);
+      expectInside(tester, find.text('Next level'), find.byType(MessageCard));
+    });
+
+    for (final size in const [Size(640, 360), Size(568, 320), Size(740, 300)]) {
+      for (final language in ['en', 'ar']) {
+        testWidgets('Python with large text in $language at ${size.width} by ${size.height}', (tester) async {
+          final player = await open(
+            tester,
+            10,
+            size: size,
+            textScale: 2,
+            language: language,
+            program: loadLevel(10).solution,
+          );
+          await tester.tap(find.byTooltip(player.text.showPython));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(tester.getSize(find.byType(ProgramView)).height, greaterThanOrEqualTo(48));
+          await tester.tap(find.text(player.text.backToBlocks));
+          await tester.pumpAndSettle();
+          expect(find.byType(CodePanel), findsNothing);
+        });
+      }
+    }
   });
 
   group('messages', () {
@@ -274,6 +341,31 @@ void main() {
       await tester.tap(find.text('Run'));
       await tester.pumpAndSettle();
       expect(player.run.state, RunState.solved);
+    });
+
+    testWidgets('a double tap on Reset while paused does not undo or redo', (tester) async {
+      for (final side in [-20.0, 20.0]) {
+        final player = await open(tester, 5);
+        for (var i = 0; i < 3; i++) {
+          await player.add('robot.move');
+        }
+        await tester.tap(find.byTooltip('Undo'));
+        await tester.pump();
+        await tester.tap(find.text('Step'));
+        await tester.pumpAndSettle();
+        final place = tester.getCenter(find.text('Reset')) + Offset(side, 0);
+        await tester.tapAt(place);
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.tapAt(place);
+        await tester.pumpAndSettle();
+        expect(player.run.state, RunState.editing);
+        expect(player.editor.program.body, hasLength(2));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.tapAt(place);
+        await tester.pumpAndSettle();
+        expect(player.editor.program.body, isNot(hasLength(2)), reason: 'later, it is Undo or Redo again');
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('hiding the app ends the run and keeps the program', (tester) async {
@@ -411,6 +503,56 @@ void main() {
     });
   });
 
+  group('what a screen reader hears about blocks', () {
+    testWidgets('the running block when stepping, but not in a full run', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final player = await open(tester, 5, program: loadLevel(5).solution);
+      tester.takeAnnouncements();
+      await tester.tap(find.text('Step'));
+      await tester.pumpAndSettle();
+      final id = player.editor.activeId!;
+      expect(tester.takeAnnouncements().map((heard) => heard.message), ['Repeat 6 times. Block 1 of 1, level 1']);
+      expect(tester.getSemantics(player.header(id)).label, endsWith('Running now'));
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements(), isEmpty);
+      semantics.dispose();
+    });
+
+    testWidgets('the block that failed', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final player = await open(tester, 8, program: onlyRoomOneOfLevel8);
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+      expect(player.editor.problemId, 'r1');
+      expect(tester.getSemantics(player.header('r1')).label, 'Repair. Block 2 of 5, level 1. Look at this block');
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('It works in room 1. Now make it work in room 2 too. Repair. Block 2 of 5, level 1'),
+        ),
+        isSemantics(isLiveRegion: true),
+      );
+      expect(find.bySemanticsLabel('Room 1, done'), findsOneWidget);
+      expect(find.bySemanticsLabel('Room 2'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('an old issue is not repeated by looking at another room', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester, 8);
+      await tester.tap(find.text('Run'));
+      await tester.pump(const Duration(milliseconds: 500));
+      tester.takeAnnouncements();
+      await tester.tap(find.text('Room 2'));
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements(), isEmpty);
+      await tester.tap(find.text('Run'));
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements().map((heard) => heard.message), ['Add a block first.']);
+      semantics.dispose();
+    });
+  });
+
   testWidgets('Back in the header closes Python first', (tester) async {
     await open(tester, 8);
     await tester.tap(find.byTooltip('Show Python'));
@@ -446,4 +588,30 @@ void main() {
     expect(find.text("This level can't open."), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final isDamaged in [false, true]) {
+    testWidgets('Back while a ${isDamaged ? 'damaged' : 'good'} next level loads stays on the list', (tester) async {
+      final bundle = _SlowBundle(isDamaged: isDamaged);
+      final slow = (await tester.runAsync(() => GameContent.load(bundle)))!;
+      await pumpPhone(tester, LevelPicker(content: slow, onLanguage: () {}));
+      Future<void> letLoad() async {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byKey(const ValueKey('level 1')));
+      await letLoad();
+      final player = Player(tester);
+      await player.solve(loadLevel(1));
+      await tester.tap(find.text('Next level'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      bundle.gate.complete();
+      await letLoad();
+      expect(find.byType(LevelScreen), findsNothing);
+      expect(find.byType(LevelPicker), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

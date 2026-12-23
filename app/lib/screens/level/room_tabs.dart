@@ -48,12 +48,16 @@ class RoomTabs extends StatelessWidget {
     final isPassed =
         run.state != RunState.editing && (room < run.room || run.passedRoom == room) || run.state == RunState.solved;
     final onTap = run.state == RunState.editing ? () => run.previewRoom(room) : null;
+    final text = AppText.of(context);
+    String label(String words) => fill(words, {'n': room + 1}, NumberStyleScope.of(context));
     final color = isShown ? AppColors.ink : const Color(0xFFCDD9FB);
     return Semantics(
       container: true,
       button: true,
       selected: isShown,
       enabled: onTap != null,
+      label: label(isPassed ? text.a11yRoomDone : text.room),
+      excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -71,10 +75,7 @@ class RoomTabs extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (isPassed) ...[VectorIcon(art, 'check', color: color, size: 16), const SizedBox(width: 5)],
-                Text(
-                  fill(AppText.of(context).room, {'n': room + 1}, NumberStyleScope.of(context)),
-                  style: _textStyle.copyWith(color: color, height: 1.2),
-                ),
+                Text(label(text.room), style: _textStyle.copyWith(color: color, height: 1.2)),
               ],
             ),
           ),

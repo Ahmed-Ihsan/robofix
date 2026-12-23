@@ -64,6 +64,8 @@ EditorTheme appEditorTheme(VectorArt art) => EditorTheme(
       {'label': label, 'n': index, 'total': total, 'depth': depth},
       NumberStyleScope.of(context),
     ),
+    running: (context) => AppText.of(context).a11yRunning,
+    problem: (context) => AppText.of(context).a11yProblem,
   ),
   icon: (icon, color, size) => VectorIcon(
     art,

@@ -1520,8 +1520,16 @@ LevelMessage? levelMessage(AppText text, NumberStyle style, {required RunControl
 - [x] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
 - [x] **Step 9:** On the emulator, run the integration test, then play level 4 with real taps in Arabic. Save a picture of a run and of a failure.
 - [x] **Step 10:** Commit `feat(app): play levels`.
-- [ ] **Step 11:** One independent review of Tasks 18 to 22, as after Task 16. Fix what matters with tests that fail first.
+- [x] **Step 11:** One independent review of Tasks 18 to 22, as after Task 16. Fix what matters with tests that fail first.
 - [ ] **Step 12: [You]** Play levels 1–5 in both languages. Look at the speed of Bolt, the size of the map and the place of the messages.
+
+**Changed after the review (2026-12-23):**
+- After Run or Reset, Undo and Redo also ignore taps for 400 ms.
+- The next level opens only if the player is still on the level that asked for it.
+- A screen reader hears which block has a problem, which block runs when stepping, and which rooms are done. New texts: `a11yProblem`, `a11yRunning`, `a11yRoomDone`.
+- An upright window with less than 568 dp of free height scrolls above the run bar. Large text needs more.
+- Python takes 75% of its column in the two-column layout, and its title and button stay on one line.
+- When stepping, the message about a finished room does not make the player wait.
 
 # M4. Complete game
 

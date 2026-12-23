@@ -363,6 +363,24 @@ void main() {
       expect(table.run.state, RunState.solved);
     });
 
+    for (final isRunning in [false, true]) {
+      testWidgets('Step does not wait for the message ${isRunning ? 'in a run' : 'when stepping'}', (tester) async {
+        final table = await open(tester, loadLevel(8), loadLevel(8).solution!);
+        if (isRunning) table.run.run();
+        while (table.run.passedRoom == null) {
+          if (!isRunning) table.run.step();
+          await tester.pump(const Duration(milliseconds: 50));
+          await tester.pump(const Duration(milliseconds: 450));
+        }
+        if (isRunning) table.run.step();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect((table.run.state, table.run.room), (RunState.paused, 0));
+        table.run.step();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect((table.run.state, table.run.room, table.run.passedRoom), (RunState.paused, 1, null));
+      });
+    }
+
     testWidgets('leaving in the middle of a move', (tester) async {
       final table = await open(tester, loadLevel(5), moves(6));
       table.run.run();

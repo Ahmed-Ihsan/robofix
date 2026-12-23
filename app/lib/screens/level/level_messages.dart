@@ -8,10 +8,13 @@ import 'run_controller.dart';
 
 /// What the player should read now.
 final class LevelMessage {
-  const LevelMessage(this.text, {this.isGood = false});
+  const LevelMessage(this.text, {this.isGood = false, this.nodeId});
 
   final String text;
   final bool isGood;
+
+  /// The block the message is about.
+  final String? nodeId;
 }
 
 /// The most important message, or null if there is nothing to say.
@@ -23,7 +26,7 @@ LevelMessage? levelMessage(
 }) {
   switch (run.state) {
     case RunState.failed:
-      return LevelMessage(failureText(text, style, run.failure!));
+      return LevelMessage(failureText(text, style, run.failure!), nodeId: run.failure!.nodeId);
     case RunState.solved:
       return LevelMessage(text.fixed, isGood: true);
     case RunState.running || RunState.paused:
@@ -35,7 +38,7 @@ LevelMessage? levelMessage(
       final refused = refusal == null ? null : refusalText(text, style, refusal, maxBlocks: run.level.maxBlocks ?? 0);
       if (refused != null) return LevelMessage(refused);
       final issue = run.issue;
-      return issue == null ? null : LevelMessage(issueText(text, issue.kind));
+      return issue == null ? null : LevelMessage(issueText(text, issue.kind), nodeId: issue.nodeId);
   }
 }
 

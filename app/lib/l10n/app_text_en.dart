@@ -416,6 +416,15 @@ class AppTextEn extends AppText {
   String get a11yDock => 'Charging dock in column [n], row [row]';
 
   @override
+  String get a11yRoomDone => 'Room [n], done';
+
+  @override
+  String get a11yRunning => 'Running now';
+
+  @override
+  String get a11yProblem => 'Look at this block';
+
+  @override
   String get a11yTile => 'Column [n], row [row]';
 
   @override

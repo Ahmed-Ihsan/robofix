@@ -12,9 +12,9 @@ An offline Android puzzle game that teaches programming to ages 8–15. Players 
 
 Send this message:
 
-> Read notes.md. RoboFix's block editor works by tapping. Help me with the next step.
+> Read notes.md. Levels 1–5 of RoboFix can be played by tapping. Help me with the next step.
 
-**Next step:** you try the editor and the Python panel on the emulator, and test dragging on a real phone. The detailed steps of M3 (Tasks 19–22, levels 1–5 playable) are written and wait for your approval. They include one question: draw the workshop with Flutter itself instead of the Flame game engine. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
+**Next step:** you play levels 1–5 on the emulator in both languages (plan Task 22, Step 12), and test dragging on a real phone. After that, M4 (Tasks 23–31, the complete game) needs detailed steps and your approval first. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
@@ -27,7 +27,8 @@ Send this message:
 - [ ] **You:** run the drag test on a real phone with 3–4 GB of memory. The emulator run is not a substitute
 - [x] M2, Tasks 13–16: texts, fonts, art, block drawing and tapping are built and reviewed (2026-12-23)
 - [x] M2, Task 18: the Python panel is built (2026-12-23)
-- [ ] The rest of M2 (dragging) and later: each part needs detailed steps and your approval first
+- [x] M3, Tasks 19–22: levels 1–5 can be played from start to finish in both languages (2026-12-23), and levels 7–10 open too. Built without the Flame game engine
+- [ ] Dragging (Task 17) and M4 onwards: each part needs detailed steps and your approval first
 
 ## What is built
 
@@ -38,10 +39,13 @@ Send this message:
 | `packages/robot_world` | Bolt, the rooms and the rules |
 | `packages/block_packs` | The eight blocks |
 | `packages/level_kit` | Reads levels, plays all rooms, chooses messages, hints and predict rounds |
+| `packages/block_editor` | Shows and edits the program by tapping, and shows it as Python |
+| `packages/game_scene` | Draws and moves Bolt and the room |
+| `app` | The level screen: Run, Step, Reset, messages. A temporary list opens the levels |
 | `app/assets/levels` | The ten levels and their texts in both languages |
 | `prototypes/drag_test` | A small throwaway app for the drag test |
 
-`app` opens level 10's editor as a temporary preview. There is no playable game yet: the workshop, running and levels come in M3.
+Not there yet: the station map, level stories, the winning screen, hints, level 6 (predict), settings, sound, and saving. Closing the app loses unfinished work.
 
 [README.md](README.md) explains how to set up, check everything, and add blocks or levels.
 
@@ -178,7 +182,13 @@ These are in the specification. You can still change any of them.
 - The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded. Keep it there until the drag test and the first Android build pass.
 - `.superpowers/sdd/2026-12-22-robofix-implementation/progress.md` is Claude's work log for this plan. A new chat continues from it. It is not in Git, so do not delete it.
 - For the real editor (M2): when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the dragged block from the drag details, and test moving placed blocks, not only new ones.
-- The app opens on a temporary screen, `EditorPreview`: level 10's editor without the workshop, with buttons for undo, redo, start over and language. The level screen (Task 22) replaces it.
+- You approved drawing the workshop without Flame on 2026-12-23. Flame kept drawing even when nothing moved, which uses battery. Flutter's own drawing stops.
+- Two screens are temporary: the list of levels (the station map in Task 28 replaces it) and the "Fixed!" message with "Next level" (Task 25 replaces it).
+- The message about a finished room stays for 1.5 seconds at every speed, so it can be read. Someone who steps does not wait for it.
+- After Reset, a block with a problem stays marked until the next edit or run.
+- For 400 ms after Run or Reset, the run bar ignores Run, Reset, Undo and Redo, so a double tap cannot stop a run or change the program.
+- The level's header shows only its number, as in the pictures. A screen reader also hears the title.
+- A turned phone has two columns. In a very short window, everything above the run bar scrolls.
 - In the editor, a tap anywhere on a block selects it, not only on its top row. A second tap, or a tap on the empty bench, deselects it.
 - The block tools (move, copy, delete, turn) are in a fixed row above the palette. You chose this on 2026-12-23. Below the block, as first designed, the tools moved away under the finger. The screen pictures in the specification still show the old place.
 - The Python panel takes the place of the tools and the palette, so it never covers the program. Its lines are 48 dp high, more than in the pictures, because children tap them.
@@ -195,8 +205,7 @@ These are in the specification. You can still change any of them.
 - Ignore fast second taps in predict levels (written in plan Task 26).
 - From the editor review (Tasks 13–16), all small:
   - An open picker keeps its old title if the phone's language changes.
-  - On wide screens the palette does not fill the width. Do this with the tablet work.
-  - Palette tiles do not look disabled while a program runs.
+  - On wide screens the palette tiles do not fill the width. Do this with the tablet work.
   - The pickers show the current value by colour only, or not at all. Fix before the accessibility check in M5.
   - A screen reader says only "3, button" for the number of a loop. Fix before the accessibility check in M5.
   - Choosing the condition that is already there adds an empty undo step.
@@ -210,10 +219,13 @@ These are in the specification. You can still change any of them.
 - The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
 - Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
 - The first debug APK of the game (`app/`), before M2: built with `flutter build apk --debug`, installed and launched on the same emulator.
-- Block editor and Python panel (Tasks 13–16 and 18, 2026-12-23): 104 editor tests, 36 app tests and 6 art tests pass. With taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
+- Block editor and Python panel (Tasks 13–16 and 18, 2026-12-23): with taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
 - An independent review of the editor found no critical problems. Its three important findings, one small finding that Claude rated higher (palette words ran together in large text), and one bug found while fixing are all fixed, with tests that failed first. The fixes were not reviewed again.
-- Python panel: on the emulator, every line of level 10 except the first was tapped and marked the right block, in English and in Arabic (in Arabic the first `if` was not recorded). It has not had an independent review.
-- Not done yet: trying the editor and the Python panel by hand (plan Task 16, Step 10, and Task 18, Step 13).
+- Python panel: on the emulator, every line of level 10 except the first was tapped and marked the right block, in English and in Arabic (in Arabic the first `if` was not recorded).
+- Playable levels (Tasks 19–22, 2026-12-23): tests play levels 1–5 one after the other in both languages, and levels 8–10 in English, through the whole app with taps. On the emulator, an automatic test plays levels 1 and 5 in both languages. Level 4 was also failed, fixed and solved there in Arabic with taps sent to the emulator, and leaving the app during a run and turning the phone were checked.
+- An independent review of Tasks 18–22 found no critical problems, 5 important and 6 small ones. All are fixed, each code fix with a test that failed first. The fixes were not reviewed again.
+- Not done yet: trying the editor, the Python panel and the levels by hand (plan Task 16, Step 10; Task 18, Step 13; Task 22, Step 12), and listening with a real screen reader (TalkBack).
+- To run the emulator test: `cd app && flutter test integration_test -d emulator-5554`.
 - Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before Task 17.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.

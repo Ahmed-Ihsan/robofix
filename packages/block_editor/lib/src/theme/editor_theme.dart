@@ -94,6 +94,8 @@ final class EditorTexts {
     required this.closeCode,
     required this.number,
     required this.blockPosition,
+    required this.running,
+    required this.problem,
   });
 
   final EditorText howMany;
@@ -123,6 +125,10 @@ final class EditorTexts {
     required int depth,
   })
   blockPosition;
+
+  /// Added for a screen reader to the block that runs or needs attention.
+  final EditorText running;
+  final EditorText problem;
 }
 
 /// Everything the app decides about how the editor looks and reads.

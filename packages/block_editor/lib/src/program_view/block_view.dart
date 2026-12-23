@@ -129,13 +129,19 @@ class _Header extends StatelessWidget {
       explicitChildNodes: true,
       selected: scope.controller.selectedId == node.id,
       onTap: scope.controller.isLocked ? null : () => scope.controller.toggle(node.id),
-      label: theme.texts.blockPosition(
-        context,
-        label: plainLabel(context, node, theme),
-        index: block.index + 1,
-        total: block.total,
-        depth: block.depth,
-      ),
+      label: [
+        theme.texts.blockPosition(
+          context,
+          label: plainLabel(context, node, theme),
+          index: block.index + 1,
+          total: block.total,
+          depth: block.depth,
+        ),
+        if (scope.controller.problemId == node.id)
+          theme.texts.problem(context)
+        else if (scope.controller.activeId == node.id)
+          theme.texts.running(context),
+      ].join('. '),
       child: KeyedSubtree(
         key: scope.headerKeys.of(node.id),
         child: ConstrainedBox(

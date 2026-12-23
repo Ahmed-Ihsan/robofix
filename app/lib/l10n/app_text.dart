@@ -851,6 +851,24 @@ abstract class AppText {
   /// **'Charging dock in column [n], row [row]'**
   String get a11yDock;
 
+  /// No description provided for @a11yRoomDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Room [n], done'**
+  String get a11yRoomDone;
+
+  /// No description provided for @a11yRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running now'**
+  String get a11yRunning;
+
+  /// No description provided for @a11yProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at this block'**
+  String get a11yProblem;
+
   /// No description provided for @a11yTile.
   ///
   /// In en, this message translates to:

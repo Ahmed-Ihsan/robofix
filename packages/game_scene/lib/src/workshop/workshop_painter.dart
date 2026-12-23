@@ -40,8 +40,10 @@ final class WorkshopFrame {
   }) {
     final rest = WorkshopFrame._(scene, bolt: _offsetOf(scene.bolt), quarterTurns: _turnsOf(scene.facing));
     switch (motion) {
+      case MoveMotion() when progress == 1:
+        return rest;
       case MoveMotion(:final before) when lessMovement:
-        return progress == 1 ? rest : rest._with(fadesFrom: before, progress: progress);
+        return rest._with(fadesFrom: before, progress: progress);
       case MoveMotion(:final before):
         final eased = Curves.easeInOut.transform(progress);
         final start = _turnsOf(before.facing);

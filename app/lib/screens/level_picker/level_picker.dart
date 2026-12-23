@@ -25,25 +25,29 @@ class _LevelPickerState extends State<LevelPicker> {
   final _damaged = <int>{};
   bool _isOpening = false;
 
-  /// Opens a level, in place of the one that is open now.
-  Future<void> _open(int number, {bool replaces = false}) async {
+  /// Opens a level, in place of the level [from] if there is one. Does nothing
+  /// if the player has gone somewhere else before the file is read.
+  Future<void> _open(int number, {Route<void>? from}) async {
     if (_isOpening) return;
     _isOpening = true;
     final navigator = Navigator.of(context);
+    final asking = from ?? ModalRoute.of(context);
+    bool isStillWanted() => mounted && (asking?.isCurrent ?? true);
     try {
       final level = await widget.content.level(number);
-      if (!mounted) return;
+      if (!isStillWanted()) return;
       final next = GameContent.levels.where((other) => other > number).firstOrNull;
-      final route = MaterialPageRoute<void>(
+      late final Route<void> route;
+      route = MaterialPageRoute<void>(
         builder: (_) => LevelScreen(
           content: widget.content,
           level: level,
           number: number,
           onBack: navigator.pop,
-          onNext: next == null ? null : () => _open(next, replaces: true),
+          onNext: next == null ? null : () => _open(next, from: route),
         ),
       );
-      if (replaces) {
+      if (from != null) {
         navigator.pushReplacement<void, void>(route);
       } else {
         navigator.push<void>(route);
@@ -51,7 +55,7 @@ class _LevelPickerState extends State<LevelPicker> {
     } on FormatException {
       if (!mounted) return;
       setState(() => _damaged.add(number));
-      if (replaces) navigator.pop();
+      if (from != null && from.isCurrent) navigator.pop();
     } finally {
       _isOpening = false;
     }

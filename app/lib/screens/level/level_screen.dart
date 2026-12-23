@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:block_editor/block_editor.dart';
 import 'package:block_packs/block_packs.dart';
 import 'package:flutter/semantics.dart';
@@ -51,10 +53,22 @@ class _LevelScreenState extends State<LevelScreen> {
   /// The header, the rooms and the map together, on an upright phone.
   static const _workshopShare = 0.4;
   static const _pythonShare = 0.6;
+
+  /// A turned phone has little height, and the panel's title and button need
+  /// most of it.
+  static const _pythonShareWide = 0.75;
   static const _messageShare = 0.5;
 
   /// From this width on, a wide window has two columns.
   static const _twoColumns = 560.0;
+
+  /// With less height than this, everything above the run bar scrolls. Text of
+  /// twice the size needs the second amount more.
+  static const _smallestHeight = 568.0;
+  static const _roomForLargeText = 160.0;
+
+  /// Python needs less, without the map, tools and run bar.
+  static const _smallestHeightWithPython = 360.0;
 
   // The same widgets move between the two layouts, with their scroll position
   // and running animation.
@@ -71,21 +85,26 @@ class _LevelScreenState extends State<LevelScreen> {
   bool _hasAskedForNext = false;
   EditRefusal? _lastRefusal;
   ProgramIssue? _lastIssue;
+  int _lastIssueSerial = 0;
+  int _lastActiveSerial = 0;
 
   @override
   void initState() {
     super.initState();
     final level = widget.level;
-    _editor = EditorController(
-      specs: mvpLibrary.specs,
-      starter: level.starter,
-      program: widget.program,
-      allowed: level.allowed,
-      palette: [for (final entry in level.palette) entry.type],
-      maxBlocks: level.maxBlocks,
-      canDelete: level.canDelete,
-      canDuplicate: level.canDuplicate,
-    )..addListener(_repeatRefusal);
+    _editor =
+        EditorController(
+            specs: mvpLibrary.specs,
+            starter: level.starter,
+            program: widget.program,
+            allowed: level.allowed,
+            palette: [for (final entry in level.palette) entry.type],
+            maxBlocks: level.maxBlocks,
+            canDelete: level.canDelete,
+            canDuplicate: level.canDuplicate,
+          )
+          ..addListener(_repeatRefusal)
+          ..addListener(_sayActiveBlock);
     _run = RunController(level: level, editor: _editor, workshop: _workshop)..addListener(_repeatIssue);
     _lifecycle = AppLifecycleListener(onHide: _run.interrupt);
   }
@@ -117,16 +136,34 @@ class _LevelScreenState extends State<LevelScreen> {
   }
 
   void _repeatIssue() {
-    final issue = _run.issue;
-    if (issue != null && issue == _lastIssue) _sayAgain();
+    final (issue, serial) = (_run.issue, _run.issueSerial);
+    if (issue != null && issue == _lastIssue && serial != _lastIssueSerial) _sayAgain();
     _lastIssue = issue;
+    _lastIssueSerial = serial;
   }
 
   void _sayAgain() {
     final message = _message(context);
-    if (message == null) return;
-    SemanticsService.sendAnnouncement(View.of(context), message.text, Directionality.of(context));
+    if (message != null) _say(_spoken(context, message));
   }
+
+  /// Someone who steps wants to know which block it was. A full run is too
+  /// fast to say each one.
+  void _sayActiveBlock() {
+    final serial = _editor.activeSerial;
+    if (serial == _lastActiveSerial) return;
+    _lastActiveSerial = serial;
+    final id = _editor.activeId;
+    if (id == null || _run.state != RunState.paused) return;
+    final block = describeBlock(context, _editor.program, id, _theme);
+    if (block != null) _say(block);
+  }
+
+  void _say(String words) => SemanticsService.sendAnnouncement(View.of(context), words, Directionality.of(context));
+
+  /// The message, and the block it is about.
+  String _spoken(BuildContext context, LevelMessage message) =>
+      [message.text, if (message.nodeId case final id?) ?describeBlock(context, _editor.program, id, _theme)].join(' ');
 
   LevelMessage? _message(BuildContext context) =>
       levelMessage(AppText.of(context), NumberStyleScope.of(context), run: _run, editor: _editor);
@@ -164,7 +201,35 @@ class _LevelScreenState extends State<LevelScreen> {
     ),
   );
 
-  Widget _upright(BuildContext context, double height) => Column(
+  Widget _upright(BuildContext context, double height) {
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final forLargeText = _roomForLargeText * (textScale - 1).clamp(0, 1);
+    final parts = _showsPython ? _smallestHeightWithPython : _smallestHeight;
+    final smallest = parts + forLargeText + MediaQuery.paddingOf(context).vertical;
+    return Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: SizedBox(
+                height: box.maxHeight + max(0, smallest - height),
+                child: _aboveRunBar(context, max(height, smallest)),
+              ),
+            ),
+          ),
+        ),
+        if (!_showsPython)
+          ColoredBox(
+            color: AppColors.white,
+            child: SafeArea(top: false, child: _runBar()),
+          ),
+      ],
+    );
+  }
+
+  /// For a screen of [height], with the run bar.
+  Widget _aboveRunBar(BuildContext context, double height) => Column(
     children: [
       ConstrainedBox(
         constraints: BoxConstraints(maxHeight: height * _workshopShare),
@@ -184,12 +249,7 @@ class _LevelScreenState extends State<LevelScreen> {
           ),
         ),
       ),
-      Expanded(child: _work(context)),
-      if (!_showsPython)
-        ColoredBox(
-          color: AppColors.white,
-          child: SafeArea(top: false, child: _runBar()),
-        ),
+      Expanded(child: _work(context, pythonShare: _pythonShare)),
     ],
   );
 
@@ -212,7 +272,7 @@ class _LevelScreenState extends State<LevelScreen> {
             ],
           ),
         ),
-        Expanded(flex: 11, child: _work(context)),
+        Expanded(flex: 11, child: _work(context, pythonShare: _pythonShareWide)),
       ],
     ),
   );
@@ -242,7 +302,7 @@ class _LevelScreenState extends State<LevelScreen> {
   Widget _runBar() => RunBar(key: _runBarKey, run: _run, editor: _editor, art: _art);
 
   /// The program, and below it Python, a message, or the tools and palette.
-  Widget _work(BuildContext context) {
+  Widget _work(BuildContext context, {required double pythonShare}) {
     final message = _message(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -261,7 +321,7 @@ class _LevelScreenState extends State<LevelScreen> {
                   ),
                   if (_showsPython)
                     ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: box.maxHeight * _pythonShare),
+                      constraints: BoxConstraints(maxHeight: box.maxHeight * pythonShare),
                       child: _python(context),
                     )
                   else if (message != null)
@@ -269,7 +329,12 @@ class _LevelScreenState extends State<LevelScreen> {
                       constraints: BoxConstraints(maxHeight: box.maxHeight * _messageShare),
                       child: ColoredBox(
                         color: AppColors.bench,
-                        child: MessageCard(message: message, art: _art, action: _nextButton(context)),
+                        child: MessageCard(
+                          message: message,
+                          spoken: _spoken(context, message),
+                          art: _art,
+                          action: _nextButton(context),
+                        ),
                       ),
                     ),
                 ],

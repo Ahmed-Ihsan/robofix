@@ -417,6 +417,15 @@ class AppTextAr extends AppText {
   String get a11yDock => 'محطة الشحن في العمود [n]، الصف [row]';
 
   @override
+  String get a11yRoomDone => 'الغرفة [n]، اكتملت';
+
+  @override
+  String get a11yRunning => 'يعمل الآن';
+
+  @override
+  String get a11yProblem => 'راجع هذا الأمر';
+
+  @override
   String get a11yTile => 'العمود [n]، الصف [row]';
 
   @override
