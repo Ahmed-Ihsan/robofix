@@ -14,7 +14,7 @@ Send this message:
 
 > Read notes.md. Part A of RoboFix is built. Help me with the next step.
 
-**Next step:** the drag test on a real phone (see below). The block editor (M2) must not start before the test passes.
+**Next step:** build M2, Tasks 13–16 (approved 2026-12-23), from the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md). They cover texts, fonts, block drawing and tapping, and do not need the drag test. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below).
 
 ## Where we are
 
@@ -25,7 +25,8 @@ Send this message:
 - [x] Android tools installed (Claude, 2026-12-23): JDK 17, Android SDK 36, and the Android emulator. `flutter doctor` passes for Android
 - [x] First Android build: `app-debug.apk` built and run on the emulator (debug only; release signing is still open)
 - [ ] **You:** run the drag test on a real phone with 3–4 GB of memory. The emulator run is not a substitute
-- [ ] M2 and later: each milestone needs detailed steps and your approval first
+- [ ] M2, Tasks 13–16: approved on 2026-12-23, being built
+- [ ] The rest of M2 and later: each part needs detailed steps and your approval first
 
 ## What is built
 
@@ -193,7 +194,7 @@ These are in the specification. You can still change any of them.
 - The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
 - Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
 - Debug APK of the game (`app/`): built with `flutter build apk --debug`, installed and launched on the same emulator. It shows the start screen with the name RoboFix only, as expected before M2.
-- Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before M2.
+- Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before Task 17.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.
 - Levels 8 and 9 cannot be solved without a condition.

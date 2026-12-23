@@ -13,15 +13,15 @@
 ## How this plan is organised
 
 - **Part A (M0 and M1)** is ready to build: every step is written out.
-- **Part B (M2 to M7)** lists every task with its main tests, the names other tasks rely on, and a finish line for each milestone. Before each milestone starts, its tasks are expanded into steps like Part A. The M0 drag test can change how the editor works, so writing those steps now would be guesswork.
+- **Part B (M2 to M7)** lists every task with its main tests, the names other tasks rely on, and a finish line for each milestone. Before each milestone starts, its tasks are expanded into steps like Part A. The M0 drag test can change how dragging works, so writing Task 17's steps now would be guesswork.
 - **[You]** marks work that needs a person: a phone, an account, a decision or a reviewer.
-- M1 has no screens, so it can be built while the M0 phone test is waiting. **M2 must not start until the M0 gate passes.**
+- M1 has no screens, so it can be built while the M0 phone test is waiting. Tasks 13–16 of M2 do not depend on that test and were approved on 2026-12-23 and may be built now. **Task 17 must not start until the M0 gate passes.**
 
 ## Global Constraints
 
 - Dart SDK `^3.14.0`. Flutter `3.50.4` stable. Android only.
 - Outside packages in the app: `flame ^1.38.2`, `shared_preferences ^2.5.6`, `audioplayers ^6.8.1`, `url_launcher ^6.3.3`. Nothing else without asking.
-- Material widgets come from Flutter's own package: `import 'package:material_ui/material_ui.dart'` (`material_ui ^1.1.0`). The old `package:flutter/material.dart` is deprecated in Flutter 3.50. Add `material_ui` to `block_editor` when M2 starts.
+- Material widgets come from Flutter's own package: `import 'package:material_ui/material_ui.dart'` (`material_ui ^1.1.0`). The old `package:flutter/material.dart` is deprecated in Flutter 3.50. Task 13 adds `material_ui` to `block_editor`.
 - `flutter_test` and `flutter_localizations` choose their own versions of `test` packages and `intl`. The workspace has one shared version list, so write `test: any` and `intl: any`, and commit `pubspec.lock`.
 - `program_model`, `execution_engine`, `block_packs`, `robot_world`, `level_kit`: no Flutter import.
 - Allowed imports between packages: only the arrows in spec section 3.1. `depend_on_referenced_packages` is an error.
@@ -677,33 +677,416 @@ Each task below is expanded into steps before its milestone starts. Names here a
 
 **Finish line:** every level's solution can be built by touch, in both reading directions.
 
+**Tasks 13–16 were approved on 2026-12-23.** They do not depend on the drag test, so they are built before the M0 gate passes. Task 17 must wait for the gate.
+
+**Checked in a throwaway copy on 2026-12-23:** the two `.arb` files generate without errors and pass `dart format`; `[token]` text survives generation; a French phone gets English and an `ar_EG` phone gets Arabic, right to left; `packages/game_scene/assets/art/icons.json` loads from both the package's tests and the app's tests; all five typefaces are installed on this computer.
+
+**Who owns what in M2**
+
+| Package | Owns |
+|---|---|
+| `game_scene` | Reading and painting our vector art. Knows no block and no text |
+| `block_editor` | Controller, block drawing, palette, pickers. Knows no block type names, no translations and no `game_scene` |
+| `app` | Translations, digit style, colours, fonts, and how each of the eight blocks looks. Joins the other two |
+
+**Situations to cover in M2, most likely first**
+
+1. The run starts while a picker is open: the picker's choice is ignored. (Task 16)
+2. Undo removes the selected block: nothing is selected and nothing crashes. (Task 14)
+3. The language changes in the middle of editing: the program, selection and undo stay. (Task 16)
+4. System text is at 200%: labels wrap and no control disappears. (Tasks 15 and 16)
+5. A level does not allow a setting's default value: a new block starts with the first allowed value. (Task 14)
+
 ### Task 13: Text, digits, fonts and icons
-- **Files:** `packages/game_scene/lib/src/vector_art.dart`, `app/lib/l10n/`, `app/l10n.yaml`, `app/lib/theme/{app_theme,app_colors,number_style}.dart`, `app/assets/fonts/`
-- **Produces:** `AppText` (generated); `enum NumberStyle { western, arabic }`; `String showDigits(String, NumberStyle)`; `String fill(String, Map<String, Object>, NumberStyle)`; `List<LabelPart> splitLabel(String)`; `VectorArt.load(bundle)`, `VectorPicture` (paints M, L, C and Z commands) and `VectorIcon`.
-- **Decisions:** `preferred-supported-locales: [en]`, because Flutter otherwise falls back to Arabic (alphabetical order). Latin fonts come first, with Droid Arabic Kufi or Noto Sans Arabic UI as `fontFamilyFallback`. Use the unmodified `.otf` and `.ttf` files and add their licence texts to the licences page.
-- **Main tests:** a French phone shows English; an `ar_EG` phone shows Arabic; both files have the same keys and tokens; `blockRepeat` is «كرّر [count]» with chip «مرتين» for 2 and «كرّر [count] مرات» for 3–9; `showDigits` turns «المستويين 8 و9» into «المستويين ٨ و٩»; no `[token]` is ever left on screen; every picture and icon matches the approved art; back, next, undo, redo and outside-link icons mirror in Arabic, and turn and Run icons do not.
+
+**Files:**
+- Create: `app/l10n.yaml`, `app/lib/l10n/app_{en,ar}.arb`, `app/lib/theme/{app_colors,app_theme,number_style,font_licences}.dart`, `app/assets/fonts/`, `app/assets/fonts/licences/`
+- Create: `packages/game_scene/assets/art/{icons,pictures}.json`, `packages/game_scene/lib/src/art/{vector_art,vector_painter}.dart`, `packages/block_editor/lib/src/theme/label_parts.dart`
+- Modify: `app/pubspec.yaml`, `app/lib/main.dart`, `packages/game_scene/pubspec.yaml`, `packages/block_editor/pubspec.yaml`, both package library files
+- Test: `app/test/{texts,number_style,theme}_test.dart`, `app/test/flutter_test_config.dart`, `packages/game_scene/test/vector_art_test.dart`, `packages/block_editor/test/label_parts_test.dart`
+
+**Interfaces:**
+- Consumes: `docs/content/`.
+- Produces:
+
+```dart
+// app: generated class AppText, used as AppText.of(context)
+enum NumberStyle { western, arabic }
+String showDigits(String text, NumberStyle style);                         // changes 0-9 only
+String fill(String text, Map<String, Object> values, NumberStyle style);   // throws ArgumentError if a [token] has no value
+class NumberStyleScope extends InheritedWidget { static NumberStyle of(BuildContext context); }   // western when there is no scope
+abstract final class AppColors { /* constants, table below */ }
+ThemeData appTheme(Locale locale);
+void registerFontLicences();
+
+// block_editor
+sealed class LabelPart {}
+final class TextPart extends LabelPart { final String text; }
+final class TokenPart extends LabelPart { final String name; }
+List<LabelPart> splitLabel(String label);
+
+// game_scene
+final class VectorArt { static Future<VectorArt> load(AssetBundle bundle); Set<String> get iconNames, pictureNames; }
+class VectorIcon extends StatelessWidget { const VectorIcon(this.art, this.name, {required this.color, this.size = 24}); }
+class VectorPicture extends StatelessWidget { const VectorPicture(this.art, this.name, {required this.size}); }
+```
+
+**Decisions:**
+- `splitLabel` lives in `block_editor`, because the editor turns tokens into controls and may not import the app.
+- `app/l10n.yaml`:
+
+```yaml
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_text.dart
+output-class: AppText
+preferred-supported-locales: [en]
+nullable-getter: false
+format: true
+```
+
+- Add `generate: true` under `flutter:` in `app/pubspec.yaml`. Commit the generated files, so analysis works on a fresh checkout.
+- An unknown art name throws `ArgumentError`. Icons in `{back, next, out, undo, redo, sound, calm}` mirror when the reading direction is right to left, as in the approved Arabic screens. All other icons and all pictures never mirror.
+- Colours, from the approved screens: ink `14204A`, soft `53608A`, cobalt `2348BD`, deep `1A368F`, floor `DCE6FB`, bench `EDF2FC`, line `D3DDF2`, marigold `FFB31F`, amber `D98A00`, coral `EF5A43`, mint `2FC7A0`, binBackground `FDE3DE`. Block colour and its darker edge: motion `2D5BE3`/`1D3FA8`, action `C93A22`/`942614`, loop `0B7A64`/`065444`, decision `7A3CC2`/`56268E`.
+- Font files. All of them are on this computer. Do not convert or rename them:
+
+| Family | Weights | From `/usr/share/fonts/` |
+|---|---|---|
+| Red Hat Display | 800, 900 | `redhat/RedHatDisplay-{ExtraBold,Black}.otf` |
+| Red Hat Text | 500, 600, 700 | `redhat/RedHatText-{Medium,SemiBold,Bold}.otf` |
+| Adwaita Mono | 400 | `adwaita-mono-fonts/AdwaitaMono-Regular.ttf` |
+| Droid Arabic Kufi | 700 | `google-droid-sans-fonts/DroidKufi-Bold.ttf` |
+| Noto Sans Arabic UI | 500, 600, 700 | `google-noto/NotoSansArabicUI-{Medium,SemiBold,Bold}.ttf` |
+
+- Licence texts come from `/usr/share/licenses/{redhat-display-fonts,redhat-text-fonts,adwaita-mono-fonts,google-droid-sans-fonts}/`. Noto's package installs no licence file, so use the OFL 1.1 text with the copyright line stored in the font file.
+- Text sizes: titles Red Hat Display 800, 20; body Red Hat Text 500, 16; labels and buttons 600 or 700, 16. Line height 1.35 in English and 1.5 in Arabic. Arabic has no letter-spacing.
+- `flutter_test_config.dart` loads the real fonts with `FontLoader`, so app pictures show real letters.
+
+- [ ] **Step 1: Copy the content.** Copy the `.arb`, art, font and licence files. Declare `assets/art/` in `game_scene`, and the fonts and `assets/fonts/licences/` in the app. Add `material_ui: ^1.1.0` to `block_editor`, plus `level_kit: any` under its `dev_dependencies` for tests. Run `flutter pub get`. Expected: `app/lib/l10n/app_text.dart` exists.
+
+- [ ] **Step 2: Write the failing tests**
+
+```dart
+// block_editor/test/label_parts_test.dart. Give TextPart and TokenPart value equality.
+test('a token in the middle', () => expect(splitLabel('Repeat [count] times'), const [TextPart('Repeat '), TokenPart('count'), TextPart(' times')]));
+test('a token at the end', () => expect(splitLabel('كرّر [count]'), const [TextPart('كرّر '), TokenPart('count')]));
+test('no token', () => expect(splitLabel('Repair'), const [TextPart('Repair')]));
+
+// app/test/number_style_test.dart
+test('Arabic digits', () => expect(showDigits('المستويين 8 و9', NumberStyle.arabic), 'المستويين ٨ و٩'));
+test('western digits stay', () => expect(showDigits('Level 10', NumberStyle.western), 'Level 10'));
+test('fill replaces every token', () => expect(fill('Hint [n] of [total]', {'n': 1, 'total': 3}, NumberStyle.western), 'Hint 1 of 3'));
+test('fill uses the digit style', () => expect(fill('الغرفة [n]', {'n': 2}, NumberStyle.arabic), 'الغرفة ٢'));
+test('a missing value is an error', () => expect(() => fill('Level [n]', {}, NumberStyle.western), throwsArgumentError));
+```
+
+`texts_test.dart` sets the phone's language with `tester.platformDispatcher.localesTestValue` and pumps `RoboFixApp`:
+
+| Test | Expected |
+|---|---|
+| Phone set to `fr_FR` | `AppText.of(context).run` is `Run`, left to right |
+| Phone set to `ar_EG` | `تشغيل`, right to left |
+| Both `.arb` files | same keys; each key has the same set of `[tokens]` |
+| Arabic `blockRepeat(2)` and `chipRepeat(2)` | `كرّر [count]` and `مرتين` |
+| Arabic `blockRepeat(n)` and `chipRepeat(n)`, n = 3 to 9 | `كرّر [count] مرات` and `[n]` |
+
+`theme_test.dart`: every font family named in the theme is declared in `pubspec.yaml`; `LicenseRegistry.licenses` contains an entry for each of the five families after `registerFontLicences()`.
+
+`vector_art_test.dart`: 32 icon names and 5 picture names load; `VectorIcon` with an unknown name throws `ArgumentError`; one golden picture shows all icons in both directions, and one shows the five pictures.
+
+- [ ] **Step 3:** Run `flutter test` in the three folders. Expected: fails to compile.
+- [ ] **Step 4:** Implement `label_parts.dart`, `number_style.dart`, `app_colors.dart`, `app_theme.dart` and `font_licences.dart`.
+- [ ] **Step 5:** Implement the art. Read the JSON once into `Path` objects. Commands are `M`, `L`, `C` and `Z` with absolute numbers. An icon has `path`, `filled` and `width` with round caps and joins. A picture has a `box` and `shapes`, each with `fill`, `stroke`, `width`, `cap` and `join`.
+- [ ] **Step 6:** Connect `RoboFixApp`: `localizationsDelegates` and `supportedLocales` from `AppText`, `appTheme`, `registerFontLicences()` in `main`, and the title from `AppText.appTitle`.
+- [ ] **Step 7:** Run `flutter test --update-goldens` once in `game_scene`. Open the two pictures beside the approved screens and compare every icon. Fix any difference before continuing.
+- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 9:** Commit `feat: add texts, digits, fonts and vector art`.
 
 ### Task 14: Editor controller
-- **Files:** `packages/block_editor/lib/src/controller/editor_controller.dart`
-- **Produces:** `EditorController extends ChangeNotifier` with `program`, `selectedId`, `activeId`, `problemId`, `isLocked`, `isDragging`, `refusal`; `addFromPalette(type)`, `applyMoves(List<({String nodeId, BodyTarget to})>)` as one undo step, `moveSelectedUp/Down`, `duplicateSelected`, `deleteSelected`, `setField`, `cycleChoice`, `setCondition`, `undo`, `redo`, `startOver`.
-- **Main tests:** a new block becomes selected, so tapping Repeat then Move puts Move inside; every edit is ignored while locked; `startOver` can be undone; a refused edit changes nothing and sets `refusal`; `cycleChoice` skips values the level does not allow.
 
-**From the Part A review:** always create ids with `IdSource.after(program, reserved: <ids of the level's starter>)`. Otherwise a deleted starter block's id is used again, and the level 4 hint outlines the wrong block.
+**Files:**
+- Create: `packages/block_editor/lib/src/controller/editor_controller.dart`
+- Modify: `packages/block_editor/lib/block_editor.dart`
+- Test: `packages/block_editor/test/controller_test.dart`, `test/support/levels.dart`
+
+**Interfaces:**
+- Consumes: Task 4 (`ProgramEdits`, `EditHistory`, `IdSource`, `addTarget`, `stepUp`, `stepDown`), `AllowedBlocks`.
+- Produces:
+
+```dart
+class EditorController extends ChangeNotifier {
+  EditorController({required this.specs, required this.starter, required this.allowed, required List<String> palette, Program? program,
+      int? maxBlocks, this.canDelete = true, this.canDuplicate = true});   // program: unfinished work, otherwise the starter
+
+  Program get program;
+  List<String> get palette;               // the statement types the level offers, in the level's order
+  String? get selectedId, activeId, problemId;
+  bool get isLocked, canUndo, canRedo, canMoveUp, canMoveDown;
+  EditRefusal? get refusal;               // why the last edit was refused; cleared by the next successful edit or selection
+
+  void select(String? id);                // an unknown id selects nothing
+  void lock();
+  void unlock();                          // also clears activeId
+  void showActive(String? id);            // the block that is running
+  void showProblem(String? id);           // cleared by the next successful edit
+
+  void addFromPalette(String type);
+  void applyMoves(List<({String nodeId, BodyTarget to})> moves);
+  void moveSelectedUp();
+  void moveSelectedDown();
+  void duplicateSelected();
+  void deleteSelected();
+  void delete(String nodeId);
+  void setField(String nodeId, String name, Object value);
+  void cycleChoice(String nodeId, String name);
+  void setCondition(String nodeId, String inputName, Node condition);   // the condition gets a new id
+  void undo();
+  void redo();
+  void startOver();
+
+  List<Object> allowedValues(String type, FieldSpec field);             // in the order of the specification
+  List<Node> conditionsFor(String nodeId, String inputName);            // one ready-made node for each allowed choice
+}
+```
+
+**Decisions:**
+- The constructor takes plain values and not a `Level`, because `block_editor` may not import `level_kit`.
+- `palette` is separate from `allowed`. In level 7 the starter's blocks are allowed but none is offered, so nothing may be added. The controller keeps only statement types in `palette`, and `addFromPalette` ignores any other type.
+- Ids always come from `IdSource.after(program, reserved: <ids of the starter>)`. Otherwise a deleted starter block's id is used again, and the level 4 hint outlines the wrong block.
+- While locked, every edit, undo, redo and `startOver` does nothing and sets no refusal. Selecting also does nothing.
+- After a new block or a copy, that block is selected. After any change, a selected block that no longer exists is deselected.
+- `applyMoves` works through the list on a copy. If one move is refused, nothing changes. Otherwise it is one undo step.
+- `deleteSelected`, `delete` and `duplicateSelected` do nothing when the level forbids them.
+- `conditionsFor` lists, in the level's order, allowed value blocks whose `gives` fits the slot. A block with a `ChoiceField` gives one entry per allowed choice.
+- `isDragging` is added in Task 17, where it is first needed.
+
+- [ ] **Step 1: Write the test helper.** `loadLevel(int)` reads the real level files as `level_kit/test/support/levels.dart` does. `controllerFor(Level level)` builds a controller from its starter, `allowed`, palette types, `maxBlocks`, `canDelete` and `canDuplicate`. `python(Program)` returns `codeText(codeView(program, mvpLibrary.emitters))`; comparing Python text compares programs without their ids.
+
+- [ ] **Step 2: Write the failing tests**
+
+```dart
+test('Repeat then Move puts Move inside', () {
+  final c = controllerFor(loadLevel(5))..addFromPalette('core.repeat')..addFromPalette('robot.move');
+  expect(python(c.program), 'for step in range(3):\n    robot.move()');
+});
+test('a refused edit changes nothing and says why', () {
+  final c = controllerFor(loadLevel(5));                       // room for 3 blocks
+  for (var i = 0; i < 3; i++) { c.addFromPalette('robot.move'); }
+  final before = c.program;
+  c.addFromPalette('robot.move');
+  expect(c.program, before);
+  expect(c.refusal, EditRefusal.tooManyBlocks);
+});
+test('start over can be undone', () {
+  final c = controllerFor(loadLevel(4));
+  c..select(c.program.body.first.id)..deleteSelected();
+  final edited = c.program;
+  c.startOver();
+  expect(c.program, loadLevel(4).starter);
+  c.undo();
+  expect(c.program, edited);
+});
+test('a deleted starter id is never used again', () {
+  final c = controllerFor(loadLevel(4));
+  final starterIds = {for (final node in loadLevel(4).starter.allNodes) node.id};
+  c..select(c.program.body.last.id)..deleteSelected()..addFromPalette('robot.move');
+  expect(starterIds, isNot(contains(c.selectedId)));
+});
+test('undo that removes the selected block deselects it', () {
+  final c = controllerFor(loadLevel(1))..addFromPalette('robot.move')..undo();
+  expect(c.selectedId, isNull);
+});
+test('level 9 offers only one condition', () {
+  final c = controllerFor(loadLevel(9))..addFromPalette('core.if_else');
+  expect(c.conditionsFor(c.selectedId!, 'condition').map((n) => (n.type, n.fields['direction'])), [('robot.path_clear', 'ahead')]);
+});
+```
+
+| Also test | Expected |
+|---|---|
+| Every edit method while locked | same program, same undo state, `refusal` null |
+| `cycleChoice` on a new Turn | right, then left, then right |
+| `cycleChoice` where one value is allowed | no change and no undo step |
+| A type whose default value is not allowed | new block has the first allowed value |
+| `applyMoves` with a valid move, then one into itself | no change, `refusal` is `intoItself` |
+| `applyMoves` with two valid moves, then one `undo` | the program from before both |
+| Level 7: `deleteSelected`, `delete`, `duplicateSelected`, `addFromPalette('robot.move')` | no change; `palette` is empty |
+| Level 10's `palette` | move, turn, repair, repeat, if, if/else; no conditions |
+| `duplicateSelected` on a loop | the copy is selected |
+| `setCondition` on a filled slot | replaced; its id is new |
+| `showProblem`, then an edit | `problemId` is null |
+| `canMoveUp` on the first block, `canMoveDown` on the last | false |
+| Any successful edit | listeners are called exactly once |
+
+- [ ] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
+- [ ] **Step 4:** Implement. Send every edit through one private method that checks the lock, handles `Edited` and `Refused`, pushes to the history, repairs the selection and notifies once.
+- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 6:** Commit `feat(block_editor): add the editor controller`.
 
 ### Task 15: Drawing blocks
-- **Files:** `packages/block_editor/lib/src/program_view/`, `lib/src/theme/{block_appearance,editor_theme}.dart`, `app/lib/blocks/block_appearances.dart`
-- **Produces:** `BlockAppearance({icon, color, label, paletteLabel, meaning})`, where the last three are functions of the block and current language; `EditorTheme`, which the app passes in and which holds every colour, text style, icon builder (grip, bin, copy, up, down) and text the editor needs; `ProgramView`.
-- **Decisions:** `block_editor` never imports the app's text or `game_scene`; its own tests use a small fake `EditorTheme`. `meaning` uses the `mean…` texts, and `blockRepeat` with the number filled in for Repeat.
-- **Main tests:** all eight blocks have an appearance; pictures of the level 10 program at 360 dp in both languages match the approved designs; the nesting edge is on the reading side; at 200% text size nothing is cut off; the widget contains no block type name (searched in the source); screen readers hear `a11yBlock`.
+
+**Files:**
+- Create: `packages/block_editor/lib/src/theme/{block_appearance,editor_theme}.dart`, `lib/src/program_view/{program_view,block_view,block_label,block_body}.dart`
+- Create: `app/lib/blocks/block_appearances.dart`, `app/lib/theme/app_editor_theme.dart`
+- Test: `packages/block_editor/test/program_view_test.dart`, `test/support/fake_theme.dart`, `app/test/{block_appearances,program_picture}_test.dart`
+
+**Interfaces:**
+- Consumes: Tasks 13 and 14.
+- Produces:
+
+```dart
+final class BlockAppearance {
+  const BlockAppearance({required this.color, required this.edgeColor, required this.icon, required this.label,
+      required this.paletteLabel, required this.meaning, this.chipText, this.bodyLabel});
+  final Color color, edgeColor;
+  final Widget Function(Node? node, Color color, double size) icon;             // null: the palette tile
+  final String Function(BuildContext context, Node node) label;                 // may contain [field] and [input] tokens
+  final String Function(BuildContext context) paletteLabel;
+  final String Function(BuildContext context, Node node, CodeRole role) meaning;
+  final String Function(BuildContext context, Node node, String field)? chipText;   // "3" or «مرتين»
+  final String? Function(BuildContext context, String body)? bodyLabel;             // "Else"
+}
+
+enum EditorIcon { grip, bin, copy, up, down }
+final class EditorTexts {   // one function of BuildContext for each text
+  howMany, conditionTitle, conditionEmpty, moveUp, moveDown, copy, delete, cancel, changeDirection, dropToDelete;
+  final String Function(BuildContext, int) number;
+  final String Function(BuildContext, {required String label, required int index, required int total, required int depth}) blockPosition;
+}
+final class EditorTheme { appearances (Map<String, BlockAppearance>), colors, styles, texts, icon(EditorIcon, Color, double) }
+
+class ProgramView extends StatefulWidget { const ProgramView({required this.controller, required this.theme}); }
+String plainLabel(BuildContext context, Node node, EditorTheme theme);          // tokens replaced by words
+
+// app
+Map<String, BlockAppearance> blockAppearances(VectorArt art);
+EditorTheme appEditorTheme(VectorArt art);
+```
+
+**Decisions:**
+- Three additions to the sketch in spec section 4.2. `icon` receives the block, because Turn's arrow depends on its direction. `chipText` exists because «مرتين» is a word and not a number. `bodyLabel` gives "Else" without the editor knowing about If/else.
+- A `[token]` with a field's name becomes a white chip; one with an input's name becomes a condition slot. The code never names a block type.
+- Icons: Move `up`; Turn `right` or `left`; Repair and "on a broken machine" `wrench`; Repeat `loop`; If and If/else `fork`; path ahead, left and right `up`, `left`, `right`. A palette Turn tile shows `right`.
+- `meaning` uses the `mean…` texts, with `CodeRole.otherwise` giving `meanElse` and `emptyBody` giving `meanPass`. Repeat uses `blockRepeat` with the number filled in. If with an empty slot gives `meanIfEmpty`.
+- Measurements from the approved screens, in dp: header at least 48 high, with 12 at the start and 4 at the end; Else row 36; closing edge 15; nested area starts 14 in, with 6 padding and at least 46 high; block corners 11; 4 between blocks; dark bottom edge 3. Number chip corners 8; condition slot fully round. Bench padding 16 above, 14 at the sides, and 60 below, so there is always an empty place to tap.
+- Outlines: selected 3 dp ink; running 4 dp marigold; problem 4 dp coral. If several apply: problem, then running, then selected.
+- Heights are minimums, and labels are a `Wrap`, so large text makes a block taller.
+- The grip is drawn 48 × 48 dp but does nothing until Task 17.
+- The view scrolls to `activeId`, `problemId` or a newly selected block whenever one of them changes. The problem block shakes 6 dp for 300 ms. With `MediaQuery.disableAnimations`, scrolling jumps and nothing shakes.
+- A screen reader hears `blockPosition` for each statement: its place in its own list, that list's length, and its depth.
+
+- [ ] **Step 1: Write the fake theme.** Fixed English words, a coloured square for each icon, and appearances for the eight types. It is used by all `block_editor` widget tests.
+
+- [ ] **Step 2: Write the failing editor tests.** Pump `ProgramView` at 360 × 740 with level 10's solution, once in each reading direction.
+
+| Test | Expected |
+|---|---|
+| Nesting edge | a nested block's start side is at least 14 dp inside its parent's start side: left in English, right in Arabic |
+| Grip | at the end of the header: right in English, left in Arabic |
+| Header height | at least 48 dp for every statement |
+| Text at 200% | `tester.takeException()` is null, and every label and chip lies inside its block |
+| Depth 3 with the longest condition label | the same |
+| `showActive` on a block below the edge, in a 200 dp high view | the block is fully visible afterwards |
+| `showProblem` with animations disabled | coral outline; one pump settles it |
+| Empty condition slot | shows `conditionEmpty` |
+| Screen reader | the first nested block of level 10 reads "…Block 1 of 2, level 2" |
+| Source search in `packages/block_editor/lib` | no `'core.` and no `'robot.` |
+
+- [ ] **Step 3: Write the failing app tests**
+
+```dart
+test('every block has an appearance', () => expect(blockAppearances(art).keys.toSet(), {for (final spec in mvpLibrary.specs.all) spec.type}));
+```
+
+In both languages: `plainLabel` for Repeat is `Repeat 2 times` / `كرّر مرتين` for 2, and `Repeat 6 times` / `كرّر 6 مرات` for 6; with `NumberStyle.arabic` it is `كرّر ٦ مرات`. No label, palette label or meaning of any block contains `[`. Check each meaning against its `mean…` text.
+
+`program_picture_test.dart`: golden pictures of the level 10 solution at 360 dp in English and Arabic, and one of the English program with a selected, a running and a problem block.
+
+- [ ] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
+- [ ] **Step 5:** Implement the theme classes and `ProgramView`. Rebuild with `ListenableBuilder`. Give each block `ValueKey(node.id)`, so a block keeps its state when it moves within its list.
+- [ ] **Step 6:** Implement the eight appearances and `appEditorTheme`.
+- [ ] **Step 7:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Selected block" and "How blocks fit together" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Fix differences first. **Show the pictures to the user.**
+- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 9:** Commit `feat(block_editor): draw programs as blocks`.
 
 ### Task 16: Editing by tapping
-- **Files:** `lib/src/palette/palette.dart`, `lib/src/program_view/{block_toolbar,number_picker,condition_picker}.dart`
-- **Main tests:** all level solutions are built using taps only, in both directions; the number picker offers 2–9; level 9's condition picker offers only "path ahead"; reorder levels show no delete or copy.
+
+**Files:**
+- Create: `packages/block_editor/lib/src/palette/palette.dart`, `lib/src/program_view/{block_toolbar,number_picker,condition_picker}.dart`
+- Create: `app/lib/screens/editor_preview/editor_preview.dart` (temporary)
+- Modify: `block_view.dart`, `block_label.dart`, `program_view.dart`, `app/lib/main.dart`
+- Test: `packages/block_editor/test/{tapping,tap_solutions}_test.dart`, `test/support/tap_builder.dart`, `app/test/editor_preview_test.dart`
+
+**Interfaces:**
+- Consumes: Tasks 14 and 15.
+- Produces: `class BlockPalette extends StatelessWidget { const BlockPalette({required this.controller, required this.theme}); }`. `ProgramView` now reacts to taps.
+
+**Decisions:**
+
+| Tap on | Result |
+|---|---|
+| Palette tile | `addFromPalette` |
+| Block | selects it; tapping the selected block again deselects it |
+| Empty bench | deselects |
+| Number chip | opens the number picker |
+| Leading icon of a block with a `ChoiceField` | `cycleChoice`, when more than one value is allowed. This is how Turn changes direction |
+| Condition slot | opens the condition picker |
+
+- The palette shows `controller.palette`; conditions are never in it. Tiles are 46 dp high plus a label, at least 48 dp wide and at most 84 dp. Six fit across 360 dp; with more, it scrolls sideways. When it is empty (level 7), nothing is drawn.
+- The toolbar is directly below the selected block's header: move up, move down, copy, bin and, for a block with several allowed choices, change direction. Buttons are 48 × 48 dp. Move buttons are disabled at the ends. Copy and bin are absent when the level forbids them. The toolbar is hidden while locked.
+- The number picker is a bottom sheet titled `howMany`, with one button per allowed value and Cancel. It has no keyboard.
+- The condition picker is a bottom sheet titled `conditionTitle`, with one 64 dp row per entry from `conditionsFor`, and Cancel. A filled slot also has a Delete row, because every drag action needs a tap alternative.
+- Both pickers call the controller only after they close. The controller ignores the call if a run has started meanwhile, or if the block is gone.
+- Chips and slots may look smaller than 48 dp, but their touch area is at least 48 × 48 dp.
+
+- [ ] **Step 1: Write the tap builder.** `Future<void> buildByTapping(WidgetTester tester, EditorController controller, Program wanted)` uses real taps only. For each statement of `wanted`, in reading order: select its parent, or tap the empty bench for the main program; tap its palette tile; tap Move down until it is in the wanted list and position, failing after 20 taps; then set its number, direction and condition. Selecting the parent first matters: with a level 2 container selected, adding another container is refused as too deep.
+
+- [ ] **Step 2: Write the failing tests**
+
+```dart
+for (final direction in TextDirection.values) {
+  for (final number in [1, 2, 3, 5, 8, 9, 10]) {
+    testWidgets('level $number can be built by tapping, ${direction.name}', (tester) async {
+      final level = loadLevel(number);
+      final controller = controllerFor(level);
+      await pumpEditor(tester, controller, direction);      // palette below the program, 360 x 740
+      await buildByTapping(tester, controller, level.solution!);
+      expect(python(controller.program), python(level.solution!));
+    });
+  }
+}
+```
+
+Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Move up alone, one position at a time from the top, gives the solution. Level 6 has no program to edit. Run both in both directions.
+
+| Also test | Expected |
+|---|---|
+| Number picker | exactly 2 to 9; choosing 6 changes the chip; Cancel changes nothing |
+| Level 9's condition picker | one row: path ahead |
+| Level 10's condition picker | two rows: on a broken machine, path ahead |
+| Delete in the condition picker | the slot is empty again |
+| Lock while a picker is open, then choose | the program is unchanged |
+| Delete the block while its picker is open, then choose | no crash |
+| Level 7's toolbar | no copy, no bin; no palette |
+| Locked | no toolbar; taps on tiles, chips and slots change nothing |
+| Touch areas | every control passes `androidTapTargetGuideline` |
+| Text at 200% | toolbar, palette and both pickers: no overflow, every button can be reached |
+| Two quick taps on a tile | two blocks |
+
+- [ ] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
+- [ ] **Step 4:** Implement the palette, toolbar and pickers. The bottom sheets receive the controller and theme as arguments, because they are drawn outside `ProgramView`.
+- [ ] **Step 5:** Run the tests again. Expected: all pass.
+- [ ] **Step 6: Add the temporary preview.** `EditorPreview` opens level 10 from the app's assets with the real theme, and has buttons for language, undo, redo and start over. `RoboFixApp` shows it as its home. Task 22 replaces and deletes it. Its test: build two blocks, select one, change the language. Expected: the same program, selection and undo state, now right to left.
+- [ ] **Step 7:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 8:** Run the app on the emulator and build level 10 by tapping, in both languages. Save one picture of each.
+- [ ] **Step 9:** Commit `feat(block_editor): edit programs by tapping`.
+- [ ] **Step 10: [You]** Try the preview on the emulator or a phone. Changing how tapping feels is cheap now and expensive after Task 22.
 
 ### Task 17: Editing by dragging
 - **Files:** `lib/src/drag/`
 - **Main tests:** all level solutions are built with real drag gestures, in both directions; swiping the palette sideways never lifts a block; swiping the program scrolls it; dropping on the bin deletes; a refused drop returns the block; **a second finger cannot start another drag; an interrupted drag changes nothing.**
-- Follows `docs/decisions/0001-drag-interaction.md`.
+- Follows `docs/decisions/0001-drag-interaction.md`. Adds `isDragging` to the controller.
+- **From the drag test:** when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the block from the drag details, and test moving blocks that are already placed.
 
 ### Task 18: Python panel
 - **Files:** `lib/src/code_panel/code_panel.dart`
