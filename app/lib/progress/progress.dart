@@ -43,7 +43,9 @@ final class LevelProgress {
   LevelProgress solved({required bool isTidy}) =>
       LevelProgress(isDone: true, isTidy: this.isTidy || isTidy, isSkipped: isSkipped, hintsShown: hintsShown);
 
-  LevelProgress skipped() => LevelProgress(isDone: isDone, isTidy: isTidy, isSkipped: true, hintsShown: hintsShown);
+  /// The unfinished program stays, because the player may come back to it.
+  LevelProgress skipped() =>
+      LevelProgress(isDone: isDone, isTidy: isTidy, isSkipped: true, hintsShown: hintsShown, draft: draft);
 
   LevelProgress withHints(int shown) =>
       LevelProgress(isDone: isDone, isTidy: isTidy, isSkipped: isSkipped, hintsShown: shown, draft: draft);

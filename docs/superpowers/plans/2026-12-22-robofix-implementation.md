@@ -1639,11 +1639,11 @@ class ProgressStore extends ChangeNotifier {
 - A level is open if it is the first, or if the one before it is done or skipped. This is worked out, not saved, so it cannot disagree with the rest.
 - Done, tidy and the number of hints never go back, except by erasing.
 - `levelIds` comes from `GameContent.levels`, so level 7 follows level 5 until Task 26 adds level 6.
-- `solve` and `skip` also remove the level's draft. `erase` also removes the copy of damaged data.
+- `solve` also removes the level's draft; `skip` keeps it, so the player can come back to it (changed after the M4 review, as the spec keeps the latest unfinished program). `erase` also removes the copy of damaged data.
 - `ProgressStore` saves 500 ms after the last change. `solve`, `skip`, `erase` and `flush` save at once. Two saves never overlap, and the newest one wins. A failed save is tried again with the next change.
 - `PhoneStorage` uses `SharedPreferencesAsync`, which finishes a write before its future completes.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1654,7 +1654,7 @@ class ProgressStore extends ChangeNotifier {
 | One level is `5`; `hints` is `-1` or `99`; an unknown language | only that value is the default |
 | Reading throws once; always | loads normally; empty progress with `wasReset`, no exception |
 | Reading throws at the start and works later, then a level is solved | the old text is under `robofix.save.damaged` before the new one is written |
-| Solved or skipped with a draft | the draft is gone |
+| Solved with a draft; skipped with a draft | the draft is gone; the draft stays |
 | Fresh, after 1 is done, after 2 is skipped | open: 1; 1–2; 1–3. Level 2 is not done |
 | Solved tidy, then solved untidy | still tidy |
 | Ten changes in 100 ms | one save, with the last value |
@@ -1663,10 +1663,10 @@ class ProgressStore extends ChangeNotifier {
 | `erase` | no levels, same settings, no drafts, no copy of damaged data |
 | The saved text | contains only the keys listed above |
 
-- [ ] **Step 2:** Run `flutter test test/progress` in `app`. Expected: fails to compile.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 5:** Commit `feat(app): save progress on the phone`.
+- [x] **Step 2:** Run `flutter test test/progress` in `app`. Expected: fails to compile.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 5:** Commit `feat(app): save progress on the phone`.
 
 ### Task 24: Saving work in progress
 
@@ -1691,7 +1691,7 @@ Program? readDraft(Level level, Map<String, Object?>? draft);
 - The draft is given to `EditorController` as `program`, and the level's own program stays its `starter`. So Start over works as before.
 - Undo steps are not saved.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1705,11 +1705,11 @@ Program? readDraft(Level level, Map<String, Object?>? draft);
 | Opened from a draft, a block added, saved and opened again | everything is there, and no two blocks have the same id |
 | A damaged draft in level 3 | level 3 opens with its starter; level 2's draft is kept |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement, and connect `ProgressStore` and the settings' speed and movement to the level screen.
-- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 5:** On the emulator: write and read with the real storage in `progress_test.dart`. Then build part of level 5 by hand, tap Run, kill the app with `adb shell am force-stop`, and open it again. Expected: the program is there, and nothing runs. Repeat with the kill about one second after an edit.
-- [ ] **Step 6:** Commit `feat(app): keep unfinished programs`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement, and connect `ProgressStore` and the settings' speed and movement to the level screen.
+- [x] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 5:** On the emulator: write and read with the real storage in `progress_test.dart`. Then build part of level 5 by hand, tap Run, kill the app with `adb shell am force-stop`, and open it again. Expected: the program is there, and nothing runs. Repeat with the kill about one second after an edit.
+- [x] **Step 6:** Commit `feat(app): keep unfinished programs`.
 
 ### Task 25: Story, completion and world complete
 
@@ -1739,7 +1739,7 @@ final class LevelFlow {
 - The pages scroll when they do not fit. Buttons stay at the bottom. On a turned phone, the picture is at the start and the words at the end.
 - For Station map, the temporary level list is used until Task 28.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1756,11 +1756,11 @@ final class LevelFlow {
 | 320 × 640 with 200% text, and 740 × 360, in both languages | no overflow, every button can be tapped |
 | Every level's texts in both languages | fit their page |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement. Move loading from the level list into `LevelFlow`, with its tests for Back during loading.
-- [ ] **Step 4:** Make pictures of the story, the completed level with and without a badge, and World complete, each in both languages. Compare them with "Level story", "Level complete" and "Station restored" in the approved screens.
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Commit `feat(app): add stories and completed levels`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement. Move loading from the level list into `LevelFlow`, with its tests for Back during loading.
+- [x] **Step 4:** Make pictures of the story, the completed level with and without a badge, and World complete, each in both languages. Compare them with "Level story", "Level complete" and "Station restored" in the approved screens.
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Commit `feat(app): add stories and completed levels`.
 
 ### Task 26: Debug, reorder and predict levels
 
@@ -1802,7 +1802,7 @@ class PredictController extends ChangeNotifier {
 - With `onTile`, each floor tile is a button for a screen reader, with `a11yTile`, and says when it is picked.
 - Wrong answers count as failed runs for the hint button (Task 27). No tidy badge. The rounds start again when the level is opened again.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1822,11 +1822,11 @@ class PredictController extends ChangeNotifier {
 | Level 7 solved with taps in both languages | solved; the same blocks at the end; no copy or delete buttons |
 | Level 4 solved with one changed direction | solved, tidy |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement the tiles in `game_scene`, then the controller, then the screen.
-- [ ] **Step 4:** Make pictures of a picked tile, a right and a wrong answer in both languages. Compare them with "Predict level".
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Commit `feat(app): add the predict level`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement the tiles in `game_scene`, then the controller, then the screen.
+- [x] **Step 4:** Make pictures of a picked tile, a right and a wrong answer in both languages. Compare them with "Predict level".
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Commit `feat(app): add the predict level`.
 
 ### Task 27: Hint panel
 
@@ -1857,7 +1857,7 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 - "Skip for now" follows `HintTracker.canSkip`. It saves the level as skipped, not as fixed, and opens the next level.
 - A tall example scrolls inside the panel. The buttons stay in view.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1874,11 +1874,11 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 | The language changes with the panel open | new texts, same hint |
 | 320 × 640 with 200% text, and 740 × 360, level 10 | no overflow; all buttons can be tapped |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Make pictures of the first and last hint and the glowing button in both languages. Compare them with "First hint" and "Last hint".
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Commit `feat(app): add hints`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Make pictures of the first and last hint and the glowing button in both languages. Compare them with "First hint" and "Last hint".
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Commit `feat(app): add hints`.
 
 ### Task 28: Start, station map and navigation
 
@@ -1905,7 +1905,7 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 - A screen reader hears the levels in order, with `levelDone`, `levelLocked` or `levelWithTitle`, and `a11yTidy` for a star.
 - A damaged level shows `levelBroken` on the map and stays there.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1922,11 +1922,11 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 | 320 × 640 with 200% text, 740 × 360, and 800 × 1280 | no overflow, places at least 48 dp, titles do not touch |
 | The whole game, levels 1–10 with taps, in both languages, from an empty storage | World complete, then the map with ten fixed levels |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement `map_layout.dart` first: it gives the place, direction and mirrored position of each level, without widgets.
-- [ ] **Step 4:** Make pictures of Start, a new map, the map at level 8, and the finished map, in both languages. Compare them with "Start" and "Station map".
-- [ ] **Step 5:** Run `tool/check.sh`. The whole-game test is long. If it takes more than about a minute, split it by language into two files that run side by side.
-- [ ] **Step 6:** Commit `feat(app): add the start screen and the station map`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement `map_layout.dart` first: it gives the place, direction and mirrored position of each level, without widgets.
+- [x] **Step 4:** Make pictures of Start, a new map, the map at level 8, and the finished map, in both languages. Compare them with "Start" and "Station map".
+- [x] **Step 5:** Run `tool/check.sh`. The whole-game test is long. If it takes more than about a minute, split it by language into two files that run side by side.
+- [x] **Step 6:** Commit `feat(app): add the start screen and the station map`.
 
 ### Task 29: Settings
 
@@ -1943,7 +1943,7 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 - **Number style** changes the app's own numbers. Python always keeps 0–9.
 - **Erase** asks first. Cancel is the quiet, safe choice. After erasing, the player is on Start as a new player, and the settings are kept.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -1959,11 +1959,11 @@ Future<void> showHints(BuildContext context, {required Level level, required Lev
 | A screen reader | each row with its value; the switch says on or off |
 | 320 × 640 with 200% text, and 740 × 360 | no overflow, rows at least 48 dp |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Make pictures of the page, a sheet and the question in both languages. Compare them with "Settings".
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Commit `feat(app): add settings`.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Make pictures of the page, a sheet and the question in both languages. Compare them with "Settings".
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Commit `feat(app): add settings`.
 
 ### Task 30: Parents' page and grown-up check
 
@@ -1991,7 +1991,7 @@ typedef OpenLink = Future<bool> Function(Uri link);   // false when nothing can 
 - The sum is always written from left to right.
 - A link opens in the phone's own browser or mail app, with `LaunchMode.externalApplication`. Without it, web pages open inside RoboFix. If none opens, the page shows `linkFailed` with the address, which can be selected and copied.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Expected |
 |---|---|
@@ -2005,19 +2005,19 @@ typedef OpenLink = Future<bool> Function(Uri link);   // false when nothing can 
 | Licences | all five typefaces |
 | The number keys are open at 360 × 640 with 200% text | the question, field and buttons can be reached |
 
-- [ ] **Step 2:** Run the tests. Expected: fail to compile.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Make pictures of the page and the question in both languages. Compare them with "For parents" and "Grown-up check".
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Build the release app without signing it for the store, and check with `aapt2 dump permissions` that `android.permission.INTERNET` is not listed.
-- [ ] **Step 7:** On the emulator in airplane mode: play from Start to the map after level 2 in Arabic, change the settings, erase, and open the parents' page. Save pictures.
-- [ ] **Step 8:** Commit `feat(app): add the parents' page`.
-- [ ] **Step 9:** One independent review of Tasks 23 to 30. Fix what matters with tests that fail first.
+- [x] **Step 2:** Run the tests. Expected: fail to compile.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Make pictures of the page and the question in both languages. Compare them with "For parents" and "Grown-up check".
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Build the release app without signing it for the store, and check with `aapt2 dump permissions` that `android.permission.INTERNET` is not listed.
+- [x] **Step 7:** On the emulator in airplane mode: play from Start to the map after level 2 in Arabic, change the settings, erase, and open the parents' page. Save pictures.
+- [x] **Step 8:** Commit `feat(app): add the parents' page`.
+- [x] **Step 9:** One independent review of Tasks 23 to 30. Fix what matters with tests that fail first.
 - [ ] **Step 10: [You]** Give the address of the privacy policy and a contact address. They can also come later: nothing else waits for them, only the store release does.
 
 ### Task 31: Arabic review
 
-- [ ] **Step 1:** Write `tool/arabic_review.dart`. It makes `docs/content/arabic-review.md`: every text in English and Arabic side by side, grouped by screen, with an empty column for corrections. Test: every key of the `.arb` and level text files is in it once.
+- [x] **Step 1:** Write `tool/arabic_review.dart`. It makes `docs/content/arabic-review.md`: every text in English and Arabic side by side, grouped by screen, with an empty column for corrections. Test: every key of the `.arb` and level text files is in it once.
 - [ ] **Step 2: [You]** Ask an Arabic-speaking teacher or parent to play the game in Arabic and fill in the column. Texts written since the last check are marked: all `a11y…` texts, which only screen readers say.
 - [ ] **Step 3:** Put the corrections into the `.arb` and level text files. Run `tool/check.sh`, compare the Arabic pictures again, and commit `fix(app): correct the Arabic wording`.
 

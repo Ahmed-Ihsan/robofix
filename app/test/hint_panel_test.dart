@@ -240,6 +240,12 @@ void main() {
     await skip(tester);
     expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).number, 4);
     expect((saved().level('w1_l03').isDone, saved().level('w1_l03').isSkipped), (false, true));
+    // The work is still there when the player comes back.
+    await closeTheStory(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await openLevelNumber(tester, 3);
+    expect(Player(tester).editor.program.body.single.type, 'robot.move');
   });
 
   testWidgets('level 10 cannot be skipped', (tester) async {

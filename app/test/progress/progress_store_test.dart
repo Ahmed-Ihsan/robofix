@@ -57,13 +57,15 @@ void main() {
     expect(store.level('a').hintsShown, 2);
   });
 
-  test('solving or skipping removes the unfinished program', () {
+  test('solving removes the unfinished program, and skipping keeps it for later', () {
     store
       ..setDraft('a', _program)
       ..setDraft('b', _program)
       ..solve('a', isTidy: false)
       ..skip('b');
-    expect((store.level('a').draft, store.level('b').draft), (null, null));
+    expect(store.level('a').draft, isNull);
+    expect(store.level('b').draft, programToJson(_program));
+    expect(store.level('b').isSkipped, isTrue);
   });
 
   testWidgets('quick changes are saved once, at most 500 ms later', (tester) async {
