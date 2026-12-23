@@ -35,6 +35,38 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/levels/text/
     - assets/levels/world_1/
+    - assets/fonts/licences/
+  fonts:
+    - family: Red Hat Display
+      fonts:
+        - asset: assets/fonts/RedHatDisplay-ExtraBold.otf
+          weight: 800
+        - asset: assets/fonts/RedHatDisplay-Black.otf
+          weight: 900
+    - family: Red Hat Text
+      fonts:
+        - asset: assets/fonts/RedHatText-Medium.otf
+          weight: 500
+        - asset: assets/fonts/RedHatText-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/RedHatText-Bold.otf
+          weight: 700
+    - family: Adwaita Mono
+      fonts:
+        - asset: assets/fonts/AdwaitaMono-Regular.ttf
+    - family: Droid Arabic Kufi
+      fonts:
+        - asset: assets/fonts/DroidKufi-Bold.ttf
+          weight: 700
+    - family: Noto Sans Arabic UI
+      fonts:
+        - asset: assets/fonts/NotoSansArabicUI-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansArabicUI-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansArabicUI-Bold.ttf
+          weight: 700

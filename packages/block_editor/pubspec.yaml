@@ -7,11 +7,13 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  material_ui: ^1.1.0
   program_model: any
   flutter:
     sdk: flutter
 
 dev_dependencies:
   block_packs: any
+  level_kit: any
   flutter_test:
     sdk: flutter
