@@ -8,6 +8,7 @@ import 'navigation/level_flow.dart';
 import 'progress/progress.dart';
 import 'progress/progress_repository.dart';
 import 'progress/progress_store.dart';
+import 'screens/settings/settings_screen.dart';
 import 'screens/start/start_screen.dart';
 import 'screens/station_map/station_map.dart';
 import 'theme/app_colors.dart';
@@ -90,8 +91,12 @@ class _RoboFixAppState extends State<RoboFixApp> {
     home: switch (_flow) {
       null => const ColoredBox(color: AppColors.cobalt),
       final flow => Builder(
-        builder: (context) =>
-            StartScreen(art: flow.content.art, wasReset: _wasReset, onPlay: () => _play(context, flow)),
+        builder: (context) => StartScreen(
+          art: flow.content.art,
+          wasReset: _wasReset,
+          onPlay: () => _play(context, flow),
+          onSettings: () => _openSettings(context, flow),
+        ),
       ),
     },
   );
@@ -114,6 +119,22 @@ class _RoboFixAppState extends State<RoboFixApp> {
     );
   }
 
+  void _openSettings(BuildContext context, LevelFlow flow) {
+    if (!ModalRoute.of(context)!.isCurrent) return;
+    unawaited(
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (context) => SettingsScreen(
+            art: flow.content.art,
+            progress: flow.progress,
+            onErased: () => Navigator.popUntil(context, (route) => route.isFirst),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// A new player goes straight to the first level. The map is below it.
   void _play(BuildContext context, LevelFlow flow) {
     if (!ModalRoute.of(context)!.isCurrent) return;
@@ -121,6 +142,7 @@ class _RoboFixAppState extends State<RoboFixApp> {
     final map = MaterialPageRoute<void>(
       builder: (context) => StationMap(
         flow: flow,
+        onSettings: () => _openSettings(context, flow),
         onBack: () {
           if (ModalRoute.of(context)!.isCurrent) Navigator.pop(context);
         },

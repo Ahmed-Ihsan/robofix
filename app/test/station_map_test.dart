@@ -30,7 +30,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pumpPhone(
       tester,
-      StationMap(flow: flow, onBack: () {}),
+      StationMap(flow: flow, onBack: () {}, onSettings: () {}),
       language: language,
       size: size,
       textScale: textScale,

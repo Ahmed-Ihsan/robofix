@@ -21,10 +21,11 @@ import 'map_place.dart';
 
 /// All levels along the corridor of the station.
 class StationMap extends StatefulWidget {
-  const StationMap({required this.flow, required this.onBack, super.key});
+  const StationMap({required this.flow, required this.onBack, required this.onSettings, super.key});
 
   final LevelFlow flow;
   final VoidCallback onBack;
+  final VoidCallback onSettings;
 
   @override
   State<StationMap> createState() => _StationMapState();
@@ -68,7 +69,17 @@ class _StationMapState extends State<StationMap> {
           _followPresent(present);
           return Column(
             children: [
-              PageHeader(art: _content.art, title: AppText.of(context).stationName, onBack: widget.onBack),
+              PageHeader(
+                art: _content.art,
+                title: AppText.of(context).stationName,
+                onBack: widget.onBack,
+                action: HeaderButton(
+                  art: _content.art,
+                  icon: 'gear',
+                  label: AppText.of(context).settings,
+                  onPressed: widget.onSettings,
+                ),
+              ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(

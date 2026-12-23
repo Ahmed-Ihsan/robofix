@@ -557,6 +557,7 @@ void main() {
       StationMap(
         flow: LevelFlow(content: damaged, progress: newProgress(fixedUpTo(2))),
         onBack: () {},
+        onSettings: () {},
       ),
     );
     await tester.runAsync(() async {
@@ -578,6 +579,7 @@ void main() {
         StationMap(
           flow: LevelFlow(content: slow, progress: newProgress()),
           onBack: () {},
+          onSettings: () {},
         ),
       );
       Future<void> letLoad() async {

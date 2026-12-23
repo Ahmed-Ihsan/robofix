@@ -33,10 +33,11 @@ void main() {
       Widget map(Progress progress) => StationMap(
         flow: LevelFlow(content: content, progress: newProgress(progress)),
         onBack: () {},
+        onSettings: () {},
       );
 
-      await compare('start', StartScreen(art: content.art, wasReset: false, onPlay: () {}));
-      await compare('start_reset', StartScreen(art: content.art, wasReset: true, onPlay: () {}));
+      await compare('start', StartScreen(art: content.art, wasReset: false, onPlay: () {}, onSettings: () {}));
+      await compare('start_reset', StartScreen(art: content.art, wasReset: true, onPlay: () {}, onSettings: () {}));
       await compare('map_new', map(const Progress()));
       await compare('map_level8', map(tidy(fixedUpTo(7), [1, 5])));
       await compare('map_finished', map(tidy(fixedUpTo(10), [2, 5, 8])));

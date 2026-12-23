@@ -6,22 +6,37 @@ import '../../theme/main_button.dart';
 import '../level/level_messages.dart';
 import '../level/message_card.dart';
 import '../shared/blue_page.dart';
+import '../shared/page_header.dart';
 
 /// The first page.
 class StartScreen extends StatelessWidget {
-  const StartScreen({required this.art, required this.wasReset, required this.onPlay, super.key});
+  const StartScreen({
+    required this.art,
+    required this.wasReset,
+    required this.onPlay,
+    required this.onSettings,
+    super.key,
+  });
 
   final VectorArt art;
 
   /// Saved progress could not be read.
   final bool wasReset;
   final VoidCallback onPlay;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final message = LevelMessage(text.saveReset);
     return BluePage(
+      top: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: HeaderButton(art: art, icon: 'gear', label: text.settings, onPressed: onSettings),
+        ),
+      ),
       picture: VectorPicture(art, 'bolt_front', size: 230),
       title: text.appTitle,
       titleSize: 60,
