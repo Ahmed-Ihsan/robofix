@@ -22,8 +22,9 @@ Send this message:
 - [x] Implementation plan, 42 tasks. You approved **Part A only** (Tasks 1–12)
 - [x] M1: the game's "brain" is built and tested, without screens
 - [x] M0, Claude's part: Flutter 3.50.4 is installed in `~/development/flutter`, the app project exists, and the drag test app is ready
-- [ ] **You:** install the Android tools, then run the drag test on a phone
-- [ ] First Android build of the app. It has not been tried, because the Android tools are missing (plan Task 1, Step 7)
+- [x] Android tools installed (Claude, 2026-12-23): JDK 17, Android SDK 36, and the Android emulator. `flutter doctor` passes for Android
+- [x] First Android build: `app-debug.apk` built and run on the emulator (debug only; release signing is still open)
+- [ ] **You:** run the drag test on a real phone with 3–4 GB of memory. The emulator run is not a substitute
 - [ ] M2 and later: each milestone needs detailed steps and your approval first
 
 ## What is built
@@ -149,7 +150,7 @@ These are in the specification. You can still change any of them.
 
 ## To do outside the code
 
-- [ ] Install Android Studio and the Java compiler, and accept the licences
+- [x] Install the Android tools and accept the licences. Done without Android Studio: command-line SDK in `~/Android/Sdk`, JDK 17 in `~/development/jdk17`
 - [ ] Get a low-cost Android phone for the M0 drag test
 - [ ] Check that the name is free in both languages
 - [ ] Ask an Arabic-speaking teacher or parent to check the Arabic wording
@@ -171,7 +172,7 @@ These are in the specification. You can still change any of them.
 ## Technical decisions made while building
 
 - Flutter moved its buttons and other Material widgets into its own package, `material_ui`. The app uses it, so it needs one more package than the plan first listed.
-- The Android build tool is set to version 9.3.2, because 9.3.1 can crash in the release checks. Java 25 has not been tried with a real build yet.
+- The Android build tool is set to version 9.3.2, because 9.3.1 can crash in the release checks. The first real build used JDK 17 (Temurin), because Java 25 needs a `javac` that was not installed; Java 25 has still not been tried for a build.
 - The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded. Keep it there until the drag test and the first Android build pass.
 - `.superpowers/sdd/2026-12-22-robofix-implementation/progress.md` is Claude's work log for this plan. A new chat continues from it. It is not in Git, so do not delete it.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
@@ -188,7 +189,10 @@ These are in the specification. You can still change any of them.
 ## Checks done so far
 
 - `tool/check.sh` passes: formatting, analysis and all 269 tests of the five packages. It takes about one minute.
-- The drag test app's three tests build a program by dragging in Arabic and in English, and check scrolling during a drag. Nobody has tried it on a phone yet.
+- The drag test app's three tests build a program by dragging in Arabic and in English, and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
+- Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Touch dragging was not tried by hand on the emulator.
+- Debug APK of the game (`app/`): built with `flutter build apk --debug`, installed and launched on the same emulator. It shows the start screen with the name RoboFix only, as expected before M2.
+- Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before M2.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.
 - Levels 8 and 9 cannot be solved without a condition.
