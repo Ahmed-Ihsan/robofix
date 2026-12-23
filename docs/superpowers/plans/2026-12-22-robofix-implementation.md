@@ -1211,35 +1211,315 @@ Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyw
 - [x] **Step 12:** Commit `feat(block_editor): show the program as Python`.
 - [ ] **Step 13: [You]** Try the panel in the preview.
 
-**Left for Task 22:** the screen must limit the panel to 60% of the room it shares with the program, as `EditorPreview` does. Back closes the panel before it leaves the level, and Run closes the panel on phones.
+**Left for Task 22:** the screen must limit the panel to 60% of the room it shares with the program, and Back closes the panel before it leaves the level.
 
 # M3. Playable level
 
 **Finish line:** levels 1–5 can be played from start to finish in Arabic and English.
 
-### Task 19: Art and workshop drawing
-- **Files:** `packages/game_scene/lib/src/{workshop_game,workshop_view,workshop_controller}.dart`
-- **Consumes:** `VectorPicture` from Task 13.
-- **Produces:** `WorkshopController.show(RobotWorld)`; `WorkshopView`, which receives its screen-reader texts (`a11yBolt`, `a11yTile`) from the app.
-- **Main tests:** level 3's map is identical in Arabic and English; Bolt faces the right way for all four directions.
+**Not approved yet.** M3 does not need the drag test: everything can be done by tapping. Task 17 adds dragging to the same screen later.
 
-### Task 20: Animation
-- **Produces:** `Future<void> WorkshopController.animate(ExecutionEvent, RobotWorld after, Duration)`; `bool lessMovement`. A new room uses `show`.
-- **Decisions:** one command takes 700 ms (slow), 400 ms (normal) or 180 ms (fast); a step that only highlights takes half. A bump moves Bolt a quarter tile and back. Less movement uses fades.
-- **Main tests:** the future completes once; showing a new world during an animation ends it cleanly.
+**One change to the design needs your approval: draw the workshop without Flame.** The specification names Flame, a game engine. The workshop has one robot that moves one tile at a time, and Flutter's own drawing and animation can do that.
+
+| Checked in a throwaway copy on 2026-12-23 | Flame | Flutter's own drawing |
+|---|---|---|
+| When nothing moves | keeps drawing: still asked for a new frame after 200 frames | stops |
+| Effect on the phone | uses battery while the child thinks | none |
+| Effect on tests | "wait until everything is still" never ends, so every full-screen test needs a workaround | works |
+| A stopped animation | – | ends cleanly, and its future completes once |
+
+Without Flame the app also has one outside package less. If you prefer Flame, only Tasks 19 and 20 change inside `game_scene`; the names below stay.
+
+**Who owns what in M3**
+
+| Part | Owns |
+|---|---|
+| `game_scene` | Drawing a room and moving Bolt. Knows no program, no level and no text |
+| `RunController` (app) | Running, pausing, stopping, and what is highlighted. Knows no widgets |
+| `LevelScreen` (app) | Layout, messages and buttons |
+
+**Situations to cover in M3, most likely first**
+
+1. Run is tapped twice, or Reset is tapped in the middle of a move. One run; nothing keeps moving. (Task 21)
+2. A tap is refused because the level is full or the block is too deep. A message says so. (Task 22)
+3. The phone rings during a run. The run stops, and the program is there afterwards. (Tasks 21 and 22)
+4. A tall map, large text and a message at once on a small phone. The program can still be seen and every button works. (Task 22)
+5. The child leaves the level during a run. No crash and no work goes on. (Tasks 21 and 22)
+
+### Task 19: Workshop drawing
+
+**Files:**
+- Create: `packages/game_scene/lib/src/workshop/{workshop_scene,workshop_controller,workshop_view,workshop_painter}.dart`
+- Modify: `packages/game_scene/lib/game_scene.dart`, `packages/game_scene/pubspec.yaml` and `app/pubspec.yaml` (remove `flame`), spec sections 3.1, 3.2, 8 and 12
+- Test: `packages/game_scene/test/workshop_view_test.dart`, with pictures in `test/goldens/`
+
+**Interfaces:**
+- Consumes: `VectorArt`; `RobotWorld`, `RoomMap`, `Tile` and `Facing` from `robot_world`.
+- Produces:
+
+```dart
+/// What the player sees. A copy, because a RobotWorld changes while it runs.
+@immutable
+final class WorkshopScene {
+  WorkshopScene.of(RobotWorld world, {Tile? problem});
+  final RoomMap map;
+  final Tile bolt;
+  final Facing facing;
+  final Set<Tile> broken, fixed;
+  final Tile? problem;                              // marked in coral
+}
+
+class WorkshopController extends ChangeNotifier {
+  WorkshopScene? get scene;
+  void show(WorkshopScene scene);                   // at once
+}
+
+class WorkshopView extends StatefulWidget {
+  const WorkshopView({
+    required WorkshopController controller,
+    required VectorArt art,
+    required String Function(BuildContext, WorkshopScene) describe,   // for screen readers
+    double maxTile = 48,
+  });
+}
+```
+
+**Decisions:**
+- A tile is `min(48, width / columns, height / rows)` dp, so a map never overflows. The room is centred.
+- Values from the approved screens, for a 48 dp tile: a 45 dp square with 9 dp corners. Floor `#DCE6FB` with a 3 dp edge `#B3C5EF`. Wall `#3A62DA` with a 7 dp edge `#17307F` and a short line `#2A4DBA`. Problem tile `#FFD2CA` with a 4 dp coral border. Bolt is drawn at 0.9 of its size.
+- `bolt_top` looks right, which is `east`. Turn it by quarter turns. Order from back to front: tiles, dock, machines, Bolt.
+- The map never mirrors: `(0, 0)` is at the top left in every language.
+- The whole room is one item for a screen reader, with the text from `describe`.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| Level 3's map in both reading directions | the same pixels |
+| Bolt facing each of the four directions | one picture with all four; compare with the approved art |
+| Level 4 with one broken and one fixed machine, a dock, walls and a problem tile | one picture |
+| Rooms of 7 × 1, 5 × 4 and 4 × 4 in 320 × 120, 328 × 250 and 700 × 300 | inside the given size, whole tiles, never above 48 dp |
+| The world changes after `WorkshopScene.of(world)` | the scene does not |
+| `describe` | its text is the room's label |
+| No scene yet | an empty box, no error |
+
+- [ ] **Step 2:** Run `flutter test` in `packages/game_scene`. Expected: fails to compile.
+- [ ] **Step 3:** Implement with one `CustomPainter`. It repaints only when the scene or size changes.
+- [ ] **Step 4:** Run `flutter test --update-goldens` and compare with "Running" and "Pieces on the map" in the approved [screens](../specs/2026-12-22-robofix-screens.html).
+- [ ] **Step 5:** Remove `flame` from both `pubspec.yaml` files and update the specification.
+- [ ] **Step 6:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 7:** Commit `feat(game_scene): draw the workshop`.
+
+### Task 20: Workshop animation
+
+**Files:**
+- Modify: `workshop_controller.dart`, `workshop_view.dart`, `workshop_painter.dart`
+- Test: `packages/game_scene/test/workshop_animation_test.dart`
+
+**Interfaces:**
+- Produces, on `WorkshopController`:
+
+```dart
+bool lessMovement;                                          // the screen sets it
+Future<void> moveTo(WorkshopScene after, Duration time);    // from what is shown now
+Future<void> bump(Duration time);                           // Bolt hits something ahead
+Future<void> wait(Duration time);                           // only highlighting
+```
+
+**Decisions:**
+- `moveTo` compares the two scenes, so it needs no list of commands: another tile slides Bolt, another direction turns it the short way, a newly fixed machine changes from broken to fixed.
+- A bump moves Bolt a quarter tile ahead and back.
+- With `lessMovement`, `moveTo` fades between the two scenes. A bump does not move Bolt; the problem tile shows it.
+- Every future completes exactly once and never with an error: when the time is over, when `show` replaces the scene, when another animation starts, and when the view goes away. The last scene asked for is then shown.
+- Without a view on the screen, every future completes at once. So `RunController` can be tested without drawing.
+
+- [ ] **Step 1: Write the failing tests**
+
+| Test | Expected |
+|---|---|
+| `moveTo` one tile east, 400 ms | halfway after 200 ms, there after 400 ms, future completed once |
+| From north to west | turns a quarter to the left, not three quarters to the right |
+| Repair | the machine is fixed at the end; Bolt has not moved |
+| `bump` | a quarter tile ahead at 50%, back at the end |
+| `show` in the middle of a move | the future completes, the new scene is shown exactly, no frame is waiting |
+| A second `moveTo` in the middle of the first | both futures complete once; the end is the second scene |
+| The view is removed in the middle of a move | the future completes; no exception |
+| No view | all three futures complete |
+| `lessMovement` | Bolt is never drawn between two tiles |
+| At rest | `tester.binding.hasScheduledFrame` is false |
+
+- [ ] **Step 2:** Run the test. Expected: fails to compile.
+- [ ] **Step 3:** Implement with one `AnimationController` in the view's state.
+- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 5:** Commit `feat(game_scene): animate the workshop`.
 
 ### Task 21: Run controller
-- **Files:** `app/lib/screens/level/run_controller.dart`
-- **Produces:** `RunController extends ChangeNotifier`: `RunState { editing, running, paused, solved, failed }`, `run()`, `step()`, `reset()`, `previewRoom(int)`, `LevelFailure? failure`.
-- **Main tests:** validation problems stop the run and mark the block; Step pauses a run; Reset during an animation leaves nothing moving; **tapping Run twice starts one run; when Android pauses the app, the run stops and the level returns to editing.**
 
-**From the editor review:** call `lock()` before `showActive` or `showProblem` of a run, because `lock()` clears the last run's problem. Call `showActive` for every step, also when the same block runs again: each call scrolls to it.
+**Files:**
+- Create: `app/lib/screens/level/{run_controller,bolt_speed}.dart`
+- Test: `app/test/run_controller_test.dart`
+
+**Interfaces:**
+- Consumes: `EditorController`, `WorkshopController`, `LevelRunner`, `validateProgram`.
+- Produces:
+
+```dart
+enum RunState { editing, running, paused, solved, failed }
+
+enum BoltSpeed { slow(700), normal(400), fast(180); final int milliseconds; }
+
+class RunController extends ChangeNotifier {
+  RunController({required Level level, required EditorController editor,
+      required WorkshopController workshop, BoltSpeed speed = BoltSpeed.normal});
+  BoltSpeed speed;                   // used from the next step on
+  RunState get state;
+  int get room;                      // the room that is shown, from 0
+  int? get passedRoom;               // set while the next room is about to open
+  ProgramIssue? get issue;           // why Run did not start; the next edit clears it
+  LevelFailure? get failure;
+  void run();
+  void step();
+  void reset();
+  void previewRoom(int room);
+  void interrupt();                  // Android hides the app
+}
+```
+
+**What each button does**
+
+| State | Run | Step | Reset |
+|---|---|---|---|
+| editing | checks the program, then runs | checks the program, does one step, then `paused` | – |
+| running | nothing | pauses after the current move | back to editing, room 1 |
+| paused | goes on running | one step; ignored while Bolt still moves | back to editing, room 1 |
+| solved, failed | nothing | nothing | back to editing, room 1 |
+
+**Decisions:**
+- Starting a run: `editor.lock()` first, then `showActive`. `lock()` clears the last problem.
+- One step calls `LevelRunner.step()` once and handles its events in order: `showActive` for a started block or a checked condition, then the animation. A step with a command takes the full time, a step that only highlights takes half.
+- The run stops with a bump: `workshop.bump`, then the problem tile and `showProblem`. "Nothing to repair" marks Bolt's tile without a bump. The state changes to `failed` only after that.
+- A room that is finished shows its message for one full step before the next room opens.
+- `interrupt()` resets a running or paused level. It leaves editing, solved and failed as they are.
+- Each run has its own number. After every `await`, a run whose number is old stops without touching anything. This covers Reset, a second Run and `dispose`.
+- If `validateProgram` finds several issues, the first in reading order is shown. An empty program has no block to mark.
+
+- [ ] **Step 1: Write the failing tests.** Most run without a view, so they are instant. Those about timing pump a `WorkshopView`.
+
+| Test | Expected |
+|---|---|
+| The solution of each of levels 1–5 and 7–10 | `solved`, in the last room, the editor still locked |
+| Each starter that is not empty | `failed`, with the same message as `LevelRunner` alone |
+| Empty program; an If without a condition | `editing`, the matching issue, the If marked; the next edit clears it |
+| Two calls of `run()` | the workshop gets each move once |
+| Step in editing, then Step again | one block each, `paused` |
+| Step during a run, then Run | pauses after the current move, then finishes the level |
+| Reset in the middle of a move | `editing`, Bolt at the start, no active block, nothing moves later |
+| Bump in level 1 | the wall's block is marked, the problem tile is Bolt's tile |
+| Level 8 with a program that works only in room 1 | `failed`, room 1 (the second), `otherRoom` |
+| Step after a finished room | opens the next room only |
+| `previewRoom(1)` in editing, then Run | shows room 2; the run starts in room 1. Ignored while running |
+| `interrupt()` in each state | as decided above |
+| `dispose` in the middle of a move | no exception, no later call |
+| Speeds | a move takes 700, 400 and 180 ms; a highlight half of that |
+| A block whose code throws | `failed` with `internalError`; the program is unchanged |
+
+- [ ] **Step 2:** Run the test. Expected: fails to compile.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 5:** Commit `feat(app): run programs in the workshop`.
 
 ### Task 22: Level screen
-- **Files:** `app/lib/screens/level/`, `app/lib/wiring/`
-- **Main tests:** map at most 40% of the height; the active block scrolls into view; messages match spec section 5.4 in both languages; Back closes a panel first; **changing the window size during editing or running keeps everything.** Full-app test: finish levels 1 and 5 with real touches, in both languages.
 
-**From the editor review:** show `limitBlocks` and `limitDepth` when `EditorController.refusal` says so, and let a screen reader hear them. Without this, a refused tap looks like a broken button. Announce the message of a problem block too.
+**Files:**
+- Create: `app/lib/screens/level/{level_screen,level_header,room_tabs,run_bar,message_card,level_messages}.dart`
+- Create: `app/lib/wiring/game_content.dart`, `app/lib/theme/main_button.dart`
+- Create: `app/lib/screens/level_picker/level_picker.dart` (temporary, until Task 28)
+- Delete: `app/lib/screens/editor_preview/`, its test moves to the level screen
+- Modify: `app/lib/main.dart`, `app/lib/l10n/*.arb`
+- Test: `app/test/{level_screen,level_messages,level_pictures,play_levels}_test.dart`, `app/test/support/play.dart`, `app/integration_test/play_levels_test.dart`
+
+**Interfaces:**
+- Consumes: Tasks 13–16 and 18–21.
+- Produces:
+
+```dart
+/// Art, editor theme and levels, loaded once.
+final class GameContent {
+  static Future<GameContent> load(AssetBundle bundle);
+  Future<Level> level(int number);                       // throws FormatException when damaged
+  Future<LevelText> text(int number, Locale locale);
+}
+
+class LevelScreen extends StatefulWidget {
+  const LevelScreen({required GameContent content, required Level level, required int number,
+      required VoidCallback onBack, VoidCallback? onNext});
+}
+
+String? levelMessage(AppText text, NumberStyle style, {required RunController run,
+    required EditorController editor, required Level level});
+```
+
+**Layout on a phone, from top to bottom**
+
+| Part | Rule |
+|---|---|
+| Header, on cobalt | Back, title `levelWithTitle`, Start over, Show Python. The hint button comes in Task 27 |
+| Room tabs | only in levels with several rooms. Tapping one previews it while editing. A check marks a passed room |
+| Workshop | together with header and tabs at most 40% of the height |
+| Program | takes the room that is left |
+| Message | between the program and the tools, coral or mint border, with an icon. The program becomes shorter and keeps the marked block in view |
+| Tools and palette | disabled while running. In `failed` and `solved` the message takes their place, as in the approved picture |
+| Run bar | Undo, Redo, Step, and the main button |
+
+- **Main button:** Run while editing or paused, Reset otherwise. While paused, a Reset button takes the place of Undo and Redo, because both are locked then. Undo and Redo are dimmed while running. Step is disabled in `failed` and `solved`.
+- **Python panel:** takes the place of the workshop, tools, palette and run bar while the program stays, because a tall map leaves room for only two or three lines of code. The approved picture still shows the map; this is a change. It can be opened only while editing. The screen limits it to 60% of the room it shares with the program.
+- **Wider than high** (a turned phone, split screen): two columns. Header, tabs, workshop and run bar at the start side; program, message, tools and palette at the end side. In one column, a turned phone would have no room for the program. Task 34 refines this for tablets.
+- **Back** closes, in this order: an open picker, the Python panel, the level.
+- **Messages:** exactly the table in spec section 5.4, from the existing texts `fail…`, `issue…`, `roomWorks`, `limitBlocks` and `limitDepth`. The other refusals cannot come from a tap and show nothing. A screen reader says each new message by itself (`liveRegion`), and a refused tap says it again.
+- **Solved, for now:** a mint message `fixed` with `nextLevel`. Task 25 replaces it.
+- **Level picker, for now:** a list of the levels that work: 1–5 and 7–10, with their titles, and a language button. Level 6 needs Task 26. A damaged level shows `levelBroken` and stays on the list.
+- **New texts for screen readers**, because the map needs more than Bolt's place. They wait for the Arabic review (Task 31) like all others:
+
+| Key | English | Arabic |
+|---|---|---|
+| `a11yBroken` | Broken machine in column [n], row [row] | آلة معطّلة في العمود [n]، الصف [row] |
+| `a11yFixed` | Working machine in column [n], row [row] | آلة تعمل في العمود [n]، الصف [row] |
+| `a11yDock` | Charging dock in column [n], row [row] | محطة الشحن في العمود [n]، الصف [row] |
+
+- [ ] **Step 1: Write the failing message tests.** Every row of spec section 5.4, both limits and all three issues, in both languages and with both digit styles. No text contains `[`. Two broken machines use the plural.
+
+- [ ] **Step 2: Write the failing screen tests**
+
+| Test | Expected |
+|---|---|
+| Every level at 360 × 640 and 360 × 740 | workshop part at most 40%; the program at least 120 dp high; no overflow |
+| 740 × 360 | two columns, workshop on the left in English and on the right in Arabic; the map itself does not mirror; no overflow |
+| 320 × 640 and 200% text, with a message | no overflow; Run, Step, Reset and the message can be reached |
+| Adding a fourth block in level 5 | `limitBlocks` with 3; a selection clears it |
+| Run with an empty If below the edge | the block is in view and marked, the message shows |
+| Running a long program | the active block is always fully in view |
+| Failed, then Reset | the message goes, tools and palette return, the program is the same |
+| Back with a picker, the Python panel, nothing open | closes only that; then leaves the level |
+| Leaving during a run | no exception, nothing moves on |
+| Android hides the app during a run (`AppLifecycleState.paused`) | editing state, same program |
+| The window changes from 360 × 740 to 740 × 360 and back, while editing and while running | same program, selection, state and room |
+| The language changes while editing | same program, selection and undo; new texts |
+| Two quick taps on `nextLevel` | `onNext` is called once |
+| A double tap on Run | one run |
+| Touch areas and labels, in every state | both guidelines pass |
+| The map's label in level 4 | Bolt, one broken machine and the dock, in the right columns and rows |
+| A damaged level file | `levelBroken`, no crash |
+
+- [ ] **Step 3: Write the failing full-app test.** `play.dart` opens a level from the picker, builds its solution by tapping, taps Run and waits for `fixed`. Play levels 1–5 in both languages as widget tests. `integration_test/play_levels_test.dart` plays levels 1 and 5 in both languages on the emulator with the same helper. The helper is the app's own: it finds blocks by their keys and buttons by the texts of the current language. The tap builder of `block_editor` stays there, because it uses fake English texts.
+- [ ] **Step 4:** Run `flutter test` in `app`. Expected: fails to compile.
+- [ ] **Step 5:** Implement `levelMessage`, then the parts, then `LevelScreen`, then the picker. Move the preview's language and panel tests to the level screen and delete the preview.
+- [ ] **Step 6:** Run the tests again. Expected: all pass, except the new pictures.
+- [ ] **Step 7:** Make pictures of level 4 editing, level 8 running, level 8 failed in room 2 and level 1 solved, each in English and Arabic. Compare them with "Running" and "Something went wrong" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens.
+- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 9:** On the emulator, run the integration test, then play level 4 with real taps in Arabic. Save a picture of a run and of a failure.
+- [ ] **Step 10:** Commit `feat(app): play levels`.
+- [ ] **Step 11:** One independent review of Tasks 18 to 22, as after Task 16. Fix what matters with tests that fail first.
+- [ ] **Step 12: [You]** Play levels 1–5 in both languages. Look at the speed of Bolt, the size of the map and the place of the messages.
 
 # M4. Complete game
 

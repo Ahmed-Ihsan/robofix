@@ -14,7 +14,7 @@ Send this message:
 
 > Read notes.md. RoboFix's block editor works by tapping. Help me with the next step.
 
-**Next step:** you try the editor and the Python panel on the emulator, and test dragging on a real phone. M3 (levels 1–5 playable, from Task 19) needs detailed steps and your approval first. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
+**Next step:** you try the editor and the Python panel on the emulator, and test dragging on a real phone. The detailed steps of M3 (Tasks 19–22, levels 1–5 playable) are written and wait for your approval. They include one question: draw the workshop with Flutter itself instead of the Flame game engine. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
