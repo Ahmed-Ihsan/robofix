@@ -1090,8 +1090,128 @@ Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Mo
 - **From the drag test:** when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the block from the drag details, and test moving blocks that are already placed.
 
 ### Task 18: Python panel
-- **Files:** `lib/src/code_panel/code_panel.dart`
-- **Main tests:** tapping a line selects its block and the other way round; code is left to right in Arabic; Arabic meanings appear under each line and are hidden in English; digits in code stay 0–9.
+
+**Not approved yet.** It does not depend on Task 17 or on the drag test.
+
+**What the player gets:** a button opens a panel with the program as real Python. Tapping a line selects its block, and selecting a block marks its lines. In Arabic, each line has its meaning below it.
+
+**Files:**
+- Create: `packages/block_editor/lib/src/code_panel/{code_panel,code_tokens}.dart`
+- Modify: `block_editor/lib/src/theme/editor_theme.dart`, `lib/src/program_view/program_view.dart`, `lib/block_editor.dart`
+- Modify: `app/lib/theme/{app_colors,app_editor_theme}.dart`, `app/lib/screens/editor_preview/editor_preview.dart`
+- Test: `packages/block_editor/test/{code_tokens,code_panel}_test.dart`, `app/test/{program_picture,editor_preview}_test.dart`
+
+**Interfaces:**
+- Consumes: `codeView(program, emitters)`, `CodeLine`, `CodeRole` and `CodeEmitter` from `program_model`; `BlockAppearance.meaning`; `EditorController.select`.
+- Produces:
+
+```dart
+class CodePanel extends StatefulWidget {
+  const CodePanel({
+    required EditorController controller,
+    required EditorTheme theme,
+    required Map<String, CodeEmitter> emitters,    // the app passes mvpLibrary.emitters
+    required bool showsMeanings,                   // the app passes true in Arabic
+    required VoidCallback onClose,
+  });
+}
+
+enum CodeTokenKind { keyword, call, plain }
+typedef CodeToken = ({String text, CodeTokenKind kind});
+List<CodeToken> codeTokens(String line);           // joined, the texts give the line back
+
+// New in the theme
+// EditorColors: codeBackground, codeText, codeKeyword, codeCall, codeSelected, codeMeaning
+// EditorStyles: code, meaning
+// EditorTexts:  codeTitle (pythonTitle), closeCode (backToBlocks), codeEmpty (issueEmptyProgram)
+```
+
+**Decisions:**
+
+| Question | Decision |
+|---|---|
+| Where the panel is | A normal widget, not a modal sheet. The screen shows it **in place of the toolbar and palette**, below the program. So nothing covers the program, and a block found by tapping a line is really visible |
+| Size | As high as its lines need, at most 60% of the room shared with the program. Then its lines scroll. The title and "Back to blocks" always stay visible |
+| Which lines are marked | All lines the selected block writes itself: its first line, `else:` and `pass`. Not the lines of blocks inside it |
+| Tap on a line | Same rule as a tap on a block: selects it, and a second tap deselects it. Does nothing while locked |
+| Following the selection | A newly selected block's first line scrolls into view in the panel. `ProgramView` also brings the selected block back into view when its own height shrinks, for example when the panel opens |
+| Direction | Code always starts on the left, also in Arabic. The meaning starts on the reading side |
+| Digits | Code always uses 0–9. Meanings use the player's digits |
+| Large text | Code never wraps, because broken lines are not Python. All lines share one size: the system's text size, reduced until the longest line fits. Meanings wrap normally |
+| Colours of code | Keywords (`for in if else pass while def return not and or`), names before `(`, and the rest. This works on text, so `block_editor` still knows no block names |
+| Empty program | No code. The panel shows `codeEmpty` |
+| Screen reader | Each line is one button: the code, then its meaning when meanings are shown, and whether it is selected |
+
+**Values from the approved screens:** background `ink`; text `#E7EDFF`; keyword `#FFC95C`; call `#74E3C6`; selected line `#33447F` with a 4 dp marigold bar at the start side; meaning `#B9C7F0`, white on the selected line. Contrast was measured on 2026-12-23: at least 5.5 to 1 in every combination. Code is Adwaita Mono 15, meaning 14. The panel is white with 28 dp top corners, the code box has 16 dp corners. "Back to blocks" is the marigold main button, 52 dp high.
+
+**One difference from the pictures:** a line is at least 48 dp high, not 28 dp, because children tap it and the project rule is 48 dp. A long program scrolls sooner.
+
+**Also in this task:** picker titles and the panel title take the display typeface of `titleLarge`. This closes a small point from the editor review.
+
+- [ ] **Step 1: Write the failing token test**
+
+```dart
+test('colours', () {
+  expect(codeTokens('for step in range(6):'), [
+    (text: 'for', kind: CodeTokenKind.keyword), (text: ' step ', kind: CodeTokenKind.plain),
+    (text: 'in', kind: CodeTokenKind.keyword), (text: ' ', kind: CodeTokenKind.plain),
+    (text: 'range', kind: CodeTokenKind.call), (text: '(6):', kind: CodeTokenKind.plain),
+  ]);
+  expect(codeTokens('robot.turn_left()').map((t) => t.text), ['robot.', 'turn_left', '()']);
+});
+test('no text is lost', () {
+  for (final n in [1, 2, 3, 4, 5, 7, 8, 9, 10]) {
+    for (final line in codeView(loadLevel(n).solution!, mvpLibrary.emitters)) {
+      expect(codeTokens(line.text).map((t) => t.text).join(), line.text);
+    }
+  }
+});
+```
+
+Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyword `in`.
+
+- [ ] **Step 2: Write the failing panel tests.** Pump `ProgramView` above `CodePanel` at 360 × 740 with level 10's solution. Lines have the key `ValueKey('code line $index')`. Run the first four rows in both reading directions.
+
+| Test | Expected |
+|---|---|
+| The lines | the same text, in the same order, as `codeText(codeView(...))` |
+| Tap each line | `selectedId` is that line's `nodeId`, and its block is fully visible in `ProgramView`. A second tap deselects |
+| Select the If/else | its `if` and `else:` lines are marked; the lines inside are not |
+| Position | the code's left edge is the same in both directions and grows by four characters per level; in Arabic the meaning ends at the right |
+| Meanings on, then off | one meaning per line, then none |
+| Select a block whose line is outside the panel | the line scrolls into view |
+| Select a block near the end, then open the panel | the block is still visible in the smaller program view |
+| Empty Repeat | a `pass` line; tapping it selects the Repeat |
+| Empty program | `codeEmpty`, no lines |
+| Add, change and undo a block while the panel is open | the lines follow at once |
+| Locked | tapping a line changes nothing |
+| 200% text, 320 dp wide | no overflow, no code line wraps, all lines have the same size, "Back to blocks" is visible |
+| Touch and labels | `androidTapTargetGuideline` and `labeledTapTargetGuideline` pass |
+| Screen reader | a tap action on a line selects its block; the selected line says so |
+| "Back to blocks" | calls `onClose` once |
+
+- [ ] **Step 3: Write the failing app tests**
+
+| Test | Expected |
+|---|---|
+| Pictures | level 10 with one line selected, in English and in Arabic, and Arabic at 200% text |
+| Arabic digits | the meaning says `كرّر ٨ مرات`, the code still says `range(8)` |
+| Preview: open Python, tap a line, close | the toolbar and palette return and the block is still selected |
+| Preview: change the language while the panel is open | it stays open with the same selection; meanings appear in Arabic and disappear in English |
+| Picker title | uses Red Hat Display 800 in English, with Droid Arabic Kufi for Arabic letters |
+
+- [ ] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
+- [ ] **Step 5:** Implement `codeTokens`, then the theme additions, then `CodePanel`. It listens to the controller. Measure the longest line with a `TextPainter` to find the shared text size.
+- [ ] **Step 6:** Make `ProgramView` scroll to the selected block when its height shrinks.
+- [ ] **Step 7:** Add the colours, styles and texts to the app theme. Add a `showPython` button with the `code` icon to the preview, which swaps the toolbar and palette for the panel.
+- [ ] **Step 8:** Run both test folders again. Expected: all pass, except the new pictures.
+- [ ] **Step 9:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Python view" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Only the line height and the place of the panel may differ. No older picture may change, except the picker titles.
+- [ ] **Step 10:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [ ] **Step 11:** On the emulator, open the panel, tap every line of level 10 and check that its block is marked. Do it in both languages and save one picture of each.
+- [ ] **Step 12:** Commit `feat(block_editor): show the program as Python`.
+- [ ] **Step 13: [You]** Try the panel in the preview.
+
+**Left for Task 22:** Back closes the panel before it leaves the level, and Run closes the panel on phones.
 
 # M3. Playable level
 

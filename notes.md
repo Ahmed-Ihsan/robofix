@@ -14,7 +14,7 @@ Send this message:
 
 > Read notes.md. RoboFix's block editor works by tapping. Help me with the next step.
 
-**Next step:** you try the editor on the emulator. After that, Task 18 (Python panel) needs detailed steps and your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
+**Next step:** you try the editor on the emulator. The detailed steps of Task 18 (Python panel) are written and wait for your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
