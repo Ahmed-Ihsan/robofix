@@ -1091,7 +1091,7 @@ Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Mo
 
 ### Task 18: Python panel
 
-**Not approved yet.** It does not depend on Task 17 or on the drag test.
+**Approved and built on 2026-12-23.** It does not depend on Task 17 or on the drag test.
 
 **What the player gets:** a button opens a panel with the program as real Python. Tapping a line selects its block, and selecting a block marks its lines. In Arabic, each line has its meaning below it.
 
@@ -1148,7 +1148,7 @@ List<CodeToken> codeTokens(String line);           // joined, the texts give the
 
 **Also in this task:** picker titles and the panel title take the display typeface of `titleLarge`. This closes a small point from the editor review.
 
-- [ ] **Step 1: Write the failing token test**
+- [x] **Step 1: Write the failing token test**
 
 ```dart
 test('colours', () {
@@ -1170,7 +1170,7 @@ test('no text is lost', () {
 
 Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyword `in`.
 
-- [ ] **Step 2: Write the failing panel tests.** Pump `ProgramView` above `CodePanel` at 360 × 740 with level 10's solution. Lines have the key `ValueKey('code line $index')`. Run the first four rows in both reading directions.
+- [x] **Step 2: Write the failing panel tests.** Pump `ProgramView` above `CodePanel` at 360 × 740 with level 10's solution. Lines have the key `ValueKey('code line $index')`. Run the first four rows in both reading directions.
 
 | Test | Expected |
 |---|---|
@@ -1190,7 +1190,7 @@ Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyw
 | Screen reader | a tap action on a line selects its block; the selected line says so |
 | "Back to blocks" | calls `onClose` once |
 
-- [ ] **Step 3: Write the failing app tests**
+- [x] **Step 3: Write the failing app tests**
 
 | Test | Expected |
 |---|---|
@@ -1200,18 +1200,18 @@ Also: `if ___:` keeps `___` plain, and `information()` is one call, not the keyw
 | Preview: change the language while the panel is open | it stays open with the same selection; meanings appear in Arabic and disappear in English |
 | Picker title | uses Red Hat Display 800 in English, with Droid Arabic Kufi for Arabic letters |
 
-- [ ] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
-- [ ] **Step 5:** Implement `codeTokens`, then the theme additions, then `CodePanel`. It listens to the controller. Measure the longest line with a `TextPainter` to find the shared text size.
-- [ ] **Step 6:** Make `ProgramView` scroll to the selected block when its height shrinks.
-- [ ] **Step 7:** Add the colours, styles and texts to the app theme. Add a `showPython` button with the `code` icon to the preview, which swaps the toolbar and palette for the panel.
-- [ ] **Step 8:** Run both test folders again. Expected: all pass, except the new pictures.
-- [ ] **Step 9:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Python view" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Only the line height and the place of the panel may differ. No older picture may change, except the picker titles.
-- [ ] **Step 10:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 11:** On the emulator, open the panel, tap every line of level 10 and check that its block is marked. Do it in both languages and save one picture of each.
-- [ ] **Step 12:** Commit `feat(block_editor): show the program as Python`.
+- [x] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
+- [x] **Step 5:** Implement `codeTokens`, then the theme additions, then `CodePanel`. It listens to the controller. Measure the longest line with a `TextPainter` to find the shared text size.
+- [x] **Step 6:** Make `ProgramView` scroll to the selected block when its height shrinks.
+- [x] **Step 7:** Add the colours, styles and texts to the app theme. Add a `showPython` button with the `code` icon to the preview, which swaps the toolbar and palette for the panel.
+- [x] **Step 8:** Run both test folders again. Expected: all pass, except the new pictures.
+- [x] **Step 9:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Python view" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Only the line height and the place of the panel may differ. No older picture may change, except the picker titles.
+- [x] **Step 10:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 11:** On the emulator, open the panel, tap every line of level 10 and check that its block is marked. Do it in both languages and save one picture of each.
+- [x] **Step 12:** Commit `feat(block_editor): show the program as Python`.
 - [ ] **Step 13: [You]** Try the panel in the preview.
 
-**Left for Task 22:** Back closes the panel before it leaves the level, and Run closes the panel on phones.
+**Left for Task 22:** the screen must limit the panel to 60% of the room it shares with the program, as `EditorPreview` does. Back closes the panel before it leaves the level, and Run closes the panel on phones.
 
 # M3. Playable level
 
