@@ -26,6 +26,7 @@ class _EditorPreviewState extends State<EditorPreview> {
   VectorArt? _art;
   EditorTheme? _theme;
   EditorController? _controller;
+  bool _showsPython = false;
 
   @override
   void initState() {
@@ -71,17 +72,16 @@ class _EditorPreviewState extends State<EditorPreview> {
           children: [
             _tools(context, art, controller),
             Expanded(
-              child: ProgramView(controller: controller, theme: theme),
-            ),
-            ColoredBox(
-              color: AppColors.white,
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              child: LayoutBuilder(
+                builder: (context, box) => Column(
                   children: [
-                    BlockToolbar(controller: controller, theme: theme),
-                    BlockPalette(controller: controller, theme: theme),
+                    Expanded(
+                      child: ProgramView(controller: controller, theme: theme),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
+                      child: _bottom(context, theme, controller),
+                    ),
                   ],
                 ),
               ),
@@ -91,6 +91,29 @@ class _EditorPreviewState extends State<EditorPreview> {
       ),
     );
   }
+
+  /// Python takes the place of the tools and the palette.
+  Widget _bottom(BuildContext context, EditorTheme theme, EditorController controller) => _showsPython
+      ? CodePanel(
+          controller: controller,
+          theme: theme,
+          emitters: mvpLibrary.emitters,
+          showsMeanings: Localizations.localeOf(context).languageCode == 'ar',
+          onClose: () => setState(() => _showsPython = false),
+        )
+      : ColoredBox(
+          color: AppColors.white,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BlockToolbar(controller: controller, theme: theme),
+                BlockPalette(controller: controller, theme: theme),
+              ],
+            ),
+          ),
+        );
 
   Widget _tools(BuildContext context, VectorArt art, EditorController controller) {
     final text = AppText.of(context);
@@ -107,6 +130,7 @@ class _EditorPreviewState extends State<EditorPreview> {
           button('redo', text.redo, controller.canRedo ? controller.redo : null),
           button('restart', text.startOver, controller.startOver),
           const Spacer(),
+          button('code', text.showPython, _showsPython ? null : () => setState(() => _showsPython = true)),
           button('globe', text.language, widget.onLanguage),
         ],
       ),

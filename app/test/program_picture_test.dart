@@ -10,6 +10,7 @@ import 'package:level_kit/level_kit.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:program_model/program_model.dart';
 import 'package:robofix/theme/app_editor_theme.dart';
+import 'package:robofix/theme/number_style.dart';
 
 import 'support/art.dart';
 
@@ -114,6 +115,56 @@ void main() {
       await expectLater(find.byType(BlockPalette), matchesGoldenFile('goldens/palette_${language}_2x.png'));
     });
   }
+
+  for (final (language, scale) in [('en', 1), ('ar', 1), ('ar', 2)]) {
+    testWidgets('level 10 as Python in $language at ${scale}x text', (tester) async {
+      final repair = solution.body.single.bodies['body']!.last.bodies['then']!.single;
+      final controller = controllerOf(solution)..select(repair.id);
+      await pumpPhone(
+        tester,
+        LayoutBuilder(
+          builder: (context, box) => Column(
+            children: [
+              Expanded(
+                child: ProgramView(controller: controller, theme: theme),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
+                child: CodePanel(
+                  controller: controller,
+                  theme: theme,
+                  emitters: mvpLibrary.emitters,
+                  showsMeanings: language == 'ar',
+                  onClose: () {},
+                ),
+              ),
+            ],
+          ),
+        ),
+        language: language,
+        style: scale == 2 ? NumberStyle.arabic : NumberStyle.western,
+        textScale: scale.toDouble(),
+      );
+      expect(tester.takeException(), isNull);
+      if (scale == 2) {
+        expect(find.text('كرّر ٨ مرات', skipOffstage: false), findsOneWidget);
+        expect(find.textContaining('range(8)', findRichText: true, skipOffstage: false), findsOneWidget);
+      }
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/python_${language}_${scale}x.png'));
+    });
+  }
+
+  testWidgets('titles use the display typeface', (tester) async {
+    await pumpPhone(tester, ProgramView(controller: controllerOf(solution), theme: theme));
+    await tester.tap(find.text('8'));
+    await tester.pumpAndSettle();
+    final title = tester.widget<RichText>(
+      find.descendant(of: find.text('How many times?'), matching: find.byType(RichText)),
+    );
+    expect(title.text.style!.fontFamily, 'Red Hat Display');
+    expect(title.text.style!.fontFamilyFallback, ['Droid Arabic Kufi']);
+    expect(title.text.style!.fontWeight, FontWeight.w800);
+  });
 
   testWidgets('outlines', (tester) async {
     final controller = controllerOf(solution);

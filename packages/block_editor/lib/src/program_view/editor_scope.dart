@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:program_model/program_model.dart';
 
 import '../controller/editor_controller.dart';
 import '../theme/editor_theme.dart';
@@ -21,9 +20,6 @@ class EditorScope extends InheritedNotifier<EditorController> {
   final HeaderKeys headerKeys;
 
   EditorController get controller => notifier!;
-
-  /// Selects a block, or deselects it if it is selected.
-  void toggle(Node node) => controller.select(controller.selectedId == node.id ? null : node.id);
 
   static EditorScope of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<EditorScope>()!;
 

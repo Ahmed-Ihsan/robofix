@@ -25,6 +25,9 @@ class _ProgramViewState extends State<ProgramView> {
   final _headerKeys = HeaderKeys();
   late _Attention _attention;
 
+  /// Infinite before the first layout, so that one counts as shrinking too.
+  double _height = double.infinity;
+
   @override
   void initState() {
     super.initState();
@@ -57,6 +60,14 @@ class _ProgramViewState extends State<ProgramView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(target));
   }
 
+  /// Keeps the block in view when something else takes room.
+  void _followHeight(double height) {
+    final hasShrunk = height < _height;
+    _height = height;
+    final target = _attention.mostImportant;
+    if (hasShrunk && target != null) WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(target));
+  }
+
   void _scrollTo(String nodeId) {
     final header = mounted ? _headerKeys.contextOf(nodeId) : null;
     final box = header?.findRenderObject();
@@ -80,13 +91,18 @@ class _ProgramViewState extends State<ProgramView> {
       child: Container(
         color: widget.theme.colors.bench,
         constraints: const BoxConstraints.expand(),
-        child: SingleChildScrollView(
-          // The room below is always free to tap.
-          padding: const EdgeInsets.fromLTRB(14, 16, 14, 60),
-          child: ListenableBuilder(
-            listenable: widget.controller,
-            builder: (context, _) => BlockBody(blocks: widget.controller.program.body, depth: 1),
-          ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            _followHeight(box.maxHeight);
+            return SingleChildScrollView(
+              // The room below is always free to tap.
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 60),
+              child: ListenableBuilder(
+                listenable: widget.controller,
+                builder: (context, _) => BlockBody(blocks: widget.controller.program.body, depth: 1),
+              ),
+            );
+          },
         ),
       ),
     ),
@@ -107,6 +123,8 @@ final class _Attention {
 
   static Object? _placeOf(EditorController controller, String? id) =>
       id == null ? null : controller.program.locate(id)?.target;
+
+  String? get mostImportant => _blocks.map((block) => block.$1).nonNulls.firstOrNull;
 
   String? newBlockSince(_Attention before) {
     for (final (i, block) in _blocks.indexed) {

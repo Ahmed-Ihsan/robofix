@@ -61,6 +61,13 @@ final fakeTheme = EditorTheme(
     line: Color(0xFFD3DDF2),
     running: Color(0xFFFFB31F),
     problem: Color(0xFFEF5A43),
+    mainEdge: Color(0xFFD98A00),
+    codeBackground: _black,
+    codeText: _white,
+    codeKeyword: Color(0xFFFFC95C),
+    codeCall: Color(0xFF74E3C6),
+    codeSelected: Color(0xFF33447F),
+    codeMeaning: _white,
   ),
   styles: const EditorStyles(
     label: TextStyle(fontSize: 12, color: _white),
@@ -69,6 +76,8 @@ final fakeTheme = EditorTheme(
     palette: TextStyle(fontSize: 8, color: _black),
     title: _text,
     button: _text,
+    code: _text,
+    meaning: _text,
   ),
   texts: EditorTexts(
     howMany: (_) => 'How many times?',
@@ -80,6 +89,9 @@ final fakeTheme = EditorTheme(
     delete: (_) => 'Delete',
     cancel: (_) => 'Cancel',
     changeDirection: (_) => 'Change direction',
+    codeTitle: (_) => 'Your program in Python',
+    codeEmpty: (_) => 'Add a block first.',
+    closeCode: (_) => 'Back to blocks',
     number: (_, number) => '$number',
     blockPosition: (_, {required label, required index, required total, required depth}) =>
         '$label. Block $index of $total, level $depth',

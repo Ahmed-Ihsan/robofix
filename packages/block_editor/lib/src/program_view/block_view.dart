@@ -50,7 +50,7 @@ class BlockView extends StatelessWidget {
             // Blocks inside this one take their own taps first.
             GestureDetector(
               excludeFromSemantics: true,
-              onTap: () => scope.toggle(node),
+              onTap: () => scope.controller.toggle(node.id),
               child: Container(
                 padding: const EdgeInsets.only(bottom: _edge),
                 decoration: BoxDecoration(color: look.edgeColor, borderRadius: const BorderRadius.all(_corner)),
@@ -128,7 +128,7 @@ class _Header extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       selected: scope.controller.selectedId == node.id,
-      onTap: scope.controller.isLocked ? null : () => scope.toggle(node),
+      onTap: scope.controller.isLocked ? null : () => scope.controller.toggle(node.id),
       label: theme.texts.blockPosition(
         context,
         label: plainLabel(context, node, theme),

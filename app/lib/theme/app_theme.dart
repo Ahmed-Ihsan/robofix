@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-const _titleFamily = 'Red Hat Display';
+const titleFamily = 'Red Hat Display';
 const _textFamily = 'Red Hat Text';
 
 // The Latin typefaces come first, so 0–9 look the same in both languages.
-const _titleFallback = ['Droid Arabic Kufi'];
+const titleFallback = ['Droid Arabic Kufi'];
 const _textFallback = ['Noto Sans Arabic UI'];
 
 ThemeData appTheme(Locale locale) {
@@ -22,8 +22,8 @@ ThemeData appTheme(Locale locale) {
     color: AppColors.ink,
   );
   final title = TextStyle(
-    fontFamily: _titleFamily,
-    fontFamilyFallback: _titleFallback,
+    fontFamily: titleFamily,
+    fontFamilyFallback: titleFallback,
     fontSize: 20,
     fontWeight: FontWeight.w800,
     height: height,

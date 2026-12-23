@@ -17,6 +17,13 @@ abstract final class AppColors {
   static const mint = Color(0xFF2FC7A0);
   static const binBackground = Color(0xFFFDE3DE);
 
+  // Python, on ink.
+  static const codeText = Color(0xFFE7EDFF);
+  static const codeKeyword = Color(0xFFFFC95C);
+  static const codeCall = Color(0xFF74E3C6);
+  static const codeSelected = Color(0xFF33447F);
+  static const codeMeaning = Color(0xFFB9C7F0);
+
   // Each block group, with its darker bottom edge.
   static const motion = Color(0xFF2D5BE3);
   static const motionEdge = Color(0xFF1D3FA8);

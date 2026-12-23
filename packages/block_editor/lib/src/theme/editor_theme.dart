@@ -16,6 +16,13 @@ final class EditorColors {
     required this.line,
     required this.running,
     required this.problem,
+    required this.mainEdge,
+    required this.codeBackground,
+    required this.codeText,
+    required this.codeKeyword,
+    required this.codeCall,
+    required this.codeSelected,
+    required this.codeMeaning,
   });
 
   final Color bench;
@@ -29,6 +36,18 @@ final class EditorColors {
   final Color line;
   final Color running;
   final Color problem;
+
+  /// The darker line along the bottom of a main button.
+  final Color mainEdge;
+
+  final Color codeBackground;
+
+  /// Also the meaning of a selected line.
+  final Color codeText;
+  final Color codeKeyword;
+  final Color codeCall;
+  final Color codeSelected;
+  final Color codeMeaning;
 }
 
 final class EditorStyles {
@@ -39,6 +58,8 @@ final class EditorStyles {
     required this.palette,
     required this.title,
     required this.button,
+    required this.code,
+    required this.meaning,
   });
 
   final TextStyle label;
@@ -47,6 +68,12 @@ final class EditorStyles {
   final TextStyle palette;
   final TextStyle title;
   final TextStyle button;
+
+  /// Needs a font size and a typeface with letters of equal width.
+  final TextStyle code;
+
+  /// The explanation under a line of code.
+  final TextStyle meaning;
 }
 
 typedef EditorText = String Function(BuildContext context);
@@ -62,6 +89,9 @@ final class EditorTexts {
     required this.delete,
     required this.cancel,
     required this.changeDirection,
+    required this.codeTitle,
+    required this.codeEmpty,
+    required this.closeCode,
     required this.number,
     required this.blockPosition,
   });
@@ -75,6 +105,11 @@ final class EditorTexts {
   final EditorText delete;
   final EditorText cancel;
   final EditorText changeDirection;
+  final EditorText codeTitle;
+
+  /// Shown instead of code when the program is empty.
+  final EditorText codeEmpty;
+  final EditorText closeCode;
 
   /// A number in the player's digits.
   final String Function(BuildContext context, int number) number;

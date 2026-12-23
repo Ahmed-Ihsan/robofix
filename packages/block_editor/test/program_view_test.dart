@@ -100,6 +100,14 @@ void main() {
     expect(tester.getRect(findHeader('m0')).top, greaterThanOrEqualTo(0));
   });
 
+  testWidgets('a block that is already selected is in view from the start', (tester) async {
+    final controller = _controller(Program(body: [for (var i = 0; i < 12; i++) _move('m$i')]))..select('m10');
+    await pumpPhone(tester, viewOf(controller), size: const Size(360, 200));
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(findHeader('m10'));
+    expect((rect.top >= 0, rect.bottom <= 200), (true, true));
+  });
+
   testWidgets('a new block is scrolled into view', (tester) async {
     final controller = EditorController(
       specs: mvpLibrary.specs,

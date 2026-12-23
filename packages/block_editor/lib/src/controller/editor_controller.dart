@@ -75,6 +75,9 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Selects a block, or deselects it if it is selected.
+  void toggle(String id) => select(_selectedId == id ? null : id);
+
   /// Starts a run. The problem of the last run is over.
   void lock() {
     _isLocked = true;
