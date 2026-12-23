@@ -19,7 +19,7 @@ Program? readDraft(Level level, Map<String, Object?>? draft) {
 /// Whether the player could have built [program] in this level.
 bool _isPossible(Program program, Level level) {
   final specs = mvpLibrary.specs;
-  final blocks = program.allNodes.where((node) => specs[node.type]?.kind == BlockKind.statement).length;
+  final blocks = specs.countStatements(program);
   return program.definitions.isEmpty &&
       validateProgram(program, specs, allowed: level.allowed).every((issue) => _isUnfinished(issue.kind)) &&
       program.body.every((node) => fitsAtDepth(node, 1, specs, defaultMaxDepth)) &&

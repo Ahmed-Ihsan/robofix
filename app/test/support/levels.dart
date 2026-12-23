@@ -38,3 +38,23 @@ Program get onlyRoomOneOfLevel8 => Program(
     repeat('l2', 3, [move('m3')]),
   ],
 );
+
+/// The level's solution. Where no block can be added, it is made of the blocks
+/// that the level gives.
+Program solutionOf(Level level) {
+  final solution = level.solution!;
+  if (level.canDelete) return solution;
+  final given = [...level.starter.allNodes];
+  Node useGiven(Node wanted) {
+    final block = given.firstWhere((node) => node.type == wanted.type && '${node.fields}' == '${wanted.fields}');
+    given.remove(block);
+    return Node(
+      id: block.id,
+      type: block.type,
+      fields: block.fields,
+      bodies: {for (final MapEntry(:key, :value) in wanted.bodies.entries) key: value.map(useGiven).toList()},
+    );
+  }
+
+  return Program(body: solution.body.map(useGiven).toList());
+}

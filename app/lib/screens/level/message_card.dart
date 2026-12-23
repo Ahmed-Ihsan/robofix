@@ -7,16 +7,13 @@ import 'level_messages.dart';
 /// Says what happened. A screen reader reads each new message by itself. When
 /// there is little room, a long message scrolls.
 class MessageCard extends StatelessWidget {
-  const MessageCard({required this.message, required this.spoken, required this.art, this.action, super.key});
+  const MessageCard({required this.message, required this.spoken, required this.art, super.key});
 
   final LevelMessage message;
 
   /// The message for screen readers, which also names the block it is about.
   final String spoken;
   final VectorArt art;
-
-  /// What to do next, below the message. It never scrolls out of view.
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -28,14 +25,7 @@ class MessageCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: message.isGood ? AppColors.mint : AppColors.coral, width: 2),
     ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(child: SingleChildScrollView(child: _words())),
-        if (action case final action?) ...[const SizedBox(height: 10), action],
-      ],
-    ),
+    child: SingleChildScrollView(child: _words()),
   );
 
   Widget _words() => Row(

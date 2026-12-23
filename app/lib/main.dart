@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_text.dart';
+import 'navigation/level_flow.dart';
 import 'progress/progress.dart';
 import 'progress/progress_repository.dart';
 import 'progress/progress_store.dart';
@@ -34,8 +35,8 @@ class _RoboFixAppState extends State<RoboFixApp> {
   late final AppLifecycleListener _lifecycle;
 
   // Null until the files and the player's progress are read.
-  GameContent? _content;
   ProgressStore? _progress;
+  LevelFlow? _flow;
   Settings _settings = const Settings();
 
   @override
@@ -62,8 +63,8 @@ class _RoboFixAppState extends State<RoboFixApp> {
       levelIds: [for (final number in GameContent.levels) GameContent.idOf(number)],
     )..addListener(_followSettings);
     setState(() {
-      _content = content;
       _progress = progress;
+      _flow = LevelFlow(content: content, progress: progress);
       _settings = progress.settings;
     });
   }
@@ -83,13 +84,9 @@ class _RoboFixAppState extends State<RoboFixApp> {
     localizationsDelegates: AppText.localizationsDelegates,
     supportedLocales: AppText.supportedLocales,
     builder: _withSettings,
-    home: switch ((_content, _progress)) {
-      (final content?, final progress?) => LevelPicker(
-        content: content,
-        progress: progress,
-        onLanguage: () => _switchLanguage(progress),
-      ),
-      _ => const ColoredBox(color: AppColors.cobalt),
+    home: switch (_flow) {
+      null => const ColoredBox(color: AppColors.cobalt),
+      final flow => LevelPicker(flow: flow, onLanguage: () => _switchLanguage(flow.progress)),
     },
   );
 

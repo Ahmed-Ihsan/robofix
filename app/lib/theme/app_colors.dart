@@ -7,6 +7,7 @@ abstract final class AppColors {
   static const ink = Color(0xFF14204A);
   static const soft = Color(0xFF53608A);
   static const cobalt = Color(0xFF2348BD);
+  static const onCobalt = Color(0xFFE3EAFE);
   static const deep = Color(0xFF1A368F);
   static const floor = Color(0xFFDCE6FB);
   static const bench = Color(0xFFEDF2FC);

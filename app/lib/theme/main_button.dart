@@ -39,13 +39,14 @@ class MainButton extends StatelessWidget {
   );
 }
 
-/// Any other button with a word.
+/// Any other button with a word. On a blue page it is dark.
 class QuietButton extends StatelessWidget {
-  const QuietButton({required this.label, required this.onPressed, this.icon, super.key});
+  const QuietButton({required this.label, required this.onPressed, this.icon, this.isOnBlue = false, super.key});
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
+  final bool isOnBlue;
 
   @override
   Widget build(BuildContext context) => _FadedIfOff(
@@ -53,10 +54,10 @@ class QuietButton extends StatelessWidget {
     child: SizedBox(
       height: _height,
       child: _Button(
-        color: AppColors.bench,
+        color: isOnBlue ? AppColors.deep : AppColors.bench,
         icon: icon,
         label: label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: isOnBlue ? AppColors.white : AppColors.ink),
         onPressed: onPressed,
       ),
     ),

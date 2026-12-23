@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_scene/game_scene.dart';
 import 'package:program_model/program_model.dart';
+import 'package:robofix/navigation/level_flow.dart';
 import 'package:robofix/screens/level/level_header.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level/message_card.dart';
@@ -61,19 +62,11 @@ void main() {
     NumberStyle style = NumberStyle.western,
     Size size = const Size(360, 740),
     double textScale = 1,
-    VoidCallback? onNext,
   }) async {
     tester.view.padding = FakeViewPadding(top: 24, bottom: size.width > size.height ? 24 : 48);
     await pumpPhone(
       tester,
-      LevelScreen(
-        content: content,
-        level: loadLevel(number),
-        number: number,
-        program: program,
-        onBack: () => backs++,
-        onNext: onNext,
-      ),
+      LevelScreen(content: content, level: loadLevel(number), number: number, program: program, onBack: () => backs++),
       language: language,
       style: style,
       size: size,
@@ -180,14 +173,6 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-
-    testWidgets('Next is never hidden inside the message', (tester) async {
-      final player = await open(tester, 1, size: const Size(360, 400), program: loadLevel(1).solution, onNext: () {});
-      await tester.tap(find.text('Run'));
-      await tester.pumpAndSettle();
-      expect(player.run.state, RunState.solved);
-      expectInside(tester, find.text('Next level'), find.byType(MessageCard));
-    });
 
     for (final size in const [Size(640, 360), Size(568, 320), Size(740, 300)]) {
       for (final language in ['en', 'ar']) {
@@ -565,21 +550,15 @@ void main() {
     expect(backs, 1);
   });
 
-  testWidgets('quick taps on Next ask for it once', (tester) async {
-    var nexts = 0;
-    await open(tester, 1, program: loadLevel(1).solution, onNext: () => nexts++);
-    await tester.tap(find.text('Run'));
-    await tester.pumpAndSettle();
-    final next = tester.getCenter(find.text('Next level'));
-    await tester.tapAt(next);
-    await tester.tapAt(next);
-    await tester.pumpAndSettle();
-    expect(nexts, 1);
-  });
-
   testWidgets('a damaged level stays on the list and says so', (tester) async {
     final damaged = (await tester.runAsync(() => GameContent.load(_DamagedBundle())))!;
-    await pumpPhone(tester, LevelPicker(content: damaged, progress: newProgress(), onLanguage: () {}));
+    await pumpPhone(
+      tester,
+      LevelPicker(
+        flow: LevelFlow(content: damaged, progress: newProgress()),
+        onLanguage: () {},
+      ),
+    );
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('level 3')));
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -594,7 +573,13 @@ void main() {
     testWidgets('Back while a ${isDamaged ? 'damaged' : 'good'} next level loads stays on the list', (tester) async {
       final bundle = _SlowBundle(isDamaged: isDamaged);
       final slow = (await tester.runAsync(() => GameContent.load(bundle)))!;
-      await pumpPhone(tester, LevelPicker(content: slow, progress: newProgress(), onLanguage: () {}));
+      await pumpPhone(
+        tester,
+        LevelPicker(
+          flow: LevelFlow(content: slow, progress: newProgress()),
+          onLanguage: () {},
+        ),
+      );
       Future<void> letLoad() async {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pumpAndSettle();
@@ -602,11 +587,13 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('level 1')));
       await letLoad();
+      await closeTheStory(tester);
       final player = Player(tester);
       await player.solve(loadLevel(1));
+      await waitForPage(tester);
       await tester.tap(find.text('Next level'));
       await tester.pump();
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.text('Station map'));
       await tester.pumpAndSettle();
       bundle.gate.complete();
       await letLoad();

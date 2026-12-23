@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:robofix/l10n/app_text.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level_picker/level_picker.dart';
+import 'package:robofix/wiring/game_content.dart';
 
 import 'support/app.dart';
 import 'support/levels.dart';
@@ -11,56 +12,32 @@ import 'support/play.dart';
 /// The whole app, played with real taps.
 void main() {
   for (final language in ['en', 'ar']) {
-    testWidgets('levels 1 to 5 are played one after the other in $language', (tester) async {
+    testWidgets('all levels are played one after the other in $language', (tester) async {
       await openApp(tester, language: language);
-      await tapAndLoad(tester, find.byKey(const ValueKey('level 1')));
-      for (var number = 1; number <= 5; number++) {
-        final player = Player(tester);
+      final text = AppText.of(tester.element(find.byType(LevelPicker)));
+      await openLevelNumber(tester, 1);
+      for (final number in GameContent.levels) {
         expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).number, number);
-        await player.solve(loadLevel(number));
+        if (number == 7) {
+          await reorder(tester, solutionOf(loadLevel(7)));
+        } else {
+          await Player(tester).solve(loadLevel(number));
+        }
+        await waitForPage(tester);
         expect(tester.takeException(), isNull);
-        await tapAndLoad(tester, find.text(player.text.nextLevel));
+        if (number == GameContent.levels.last) break;
+        await tapAndLoad(tester, find.text(text.nextLevel));
+        await closeTheStory(tester);
       }
-      expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).number, 7, reason: 'level 6 comes in Task 26');
+      await tester.tap(find.text(text.continueLabel));
+      await tester.pumpAndSettle();
+      expect(find.text(text.worldDone), findsOneWidget);
     });
   }
 
-  testWidgets('levels 8 to 10 can be solved too', (tester) async {
-    await openApp(tester);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('level 8')), 100);
-    await tapAndLoad(tester, find.byKey(const ValueKey('level 8')));
-    for (var number = 8; number <= 10; number++) {
-      final player = Player(tester);
-      await player.solve(loadLevel(number));
-      final next = find.text(player.text.nextLevel);
-      expect(next, number == 10 ? findsNothing : findsOneWidget);
-      if (number < 10) await tapAndLoad(tester, next);
-    }
-  });
-
-  testWidgets('quick taps on Next open one level, and Back leads to the list', (tester) async {
-    await openApp(tester);
-    await tapAndLoad(tester, find.byKey(const ValueKey('level 1')));
-    final player = Player(tester);
-    await player.solve(loadLevel(1));
-    await tester.runAsync(() async {
-      final next = tester.getCenter(find.text('Next level'));
-      await tester.tapAt(next);
-      await tester.tapAt(next);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    await tester.pumpAndSettle();
-    expect(tester.widget<LevelScreen>(find.byType(LevelScreen)).number, 2);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(find.byType(LevelScreen), findsNothing);
-    expect(find.byType(LevelPicker), findsOneWidget);
-  });
-
   testWidgets('Android Back closes a picker, then Python, then the level', (tester) async {
     await openApp(tester);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('level 8')), 100);
-    await tapAndLoad(tester, find.byKey(const ValueKey('level 8')));
+    await openLevelNumber(tester, 8);
     final player = Player(tester);
     await player.add('core.if');
     await tester.tap(find.text('choose one'));
@@ -85,7 +62,7 @@ void main() {
 
   testWidgets('leaving during a run', (tester) async {
     await openApp(tester);
-    await tapAndLoad(tester, find.byKey(const ValueKey('level 1')));
+    await openLevelNumber(tester, 1);
     final player = Player(tester);
     await player.build(loadLevel(1).solution!);
     await tester.tap(find.text('Run'));
@@ -109,7 +86,7 @@ void main() {
   testWidgets('the clock and battery are light on the blue background', (tester) async {
     await openApp(tester);
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
-    await tapAndLoad(tester, find.byKey(const ValueKey('level 1')));
+    await openLevelNumber(tester, 1);
     expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   });
 }

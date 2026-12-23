@@ -1,72 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:game_scene/game_scene.dart';
-import 'package:material_ui/material_ui.dart' show IconButton, MaterialPageRoute, Scaffold, TextButton;
+import 'package:material_ui/material_ui.dart' show IconButton, Scaffold, TextButton;
 
 import '../../l10n/app_text.dart';
-import '../../progress/draft_reader.dart';
-import '../../progress/progress_store.dart';
+import '../../navigation/level_flow.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/number_style.dart';
 import '../../wiring/game_content.dart';
-import '../level/level_screen.dart';
 
 /// Temporary: a plain list of the levels that work. The station map (Task 28)
 /// replaces it.
-class LevelPicker extends StatefulWidget {
-  const LevelPicker({required this.content, required this.progress, required this.onLanguage, super.key});
+class LevelPicker extends StatelessWidget {
+  const LevelPicker({required this.flow, required this.onLanguage, super.key});
 
-  final GameContent content;
-  final ProgressStore progress;
+  final LevelFlow flow;
   final VoidCallback onLanguage;
-
-  @override
-  State<LevelPicker> createState() => _LevelPickerState();
-}
-
-class _LevelPickerState extends State<LevelPicker> {
-  final _damaged = <int>{};
-  bool _isOpening = false;
-
-  /// Opens a level, in place of the level [from] if there is one. Does nothing
-  /// if the player has gone somewhere else before the file is read.
-  Future<void> _open(int number, {Route<void>? from}) async {
-    if (_isOpening) return;
-    _isOpening = true;
-    final navigator = Navigator.of(context);
-    final progress = widget.progress;
-    final asking = from ?? ModalRoute.of(context);
-    bool isStillWanted() => mounted && (asking?.isCurrent ?? true);
-    try {
-      final level = await widget.content.level(number);
-      if (!isStillWanted()) return;
-      final next = GameContent.levels.where((other) => other > number).firstOrNull;
-      late final Route<void> route;
-      route = MaterialPageRoute<void>(
-        builder: (_) => LevelScreen(
-          content: widget.content,
-          level: level,
-          number: number,
-          speed: progress.settings.speed,
-          program: readDraft(level, progress.level(level.id).draft),
-          onProgram: (program) => progress.setDraft(level.id, program == level.starter ? null : program),
-          onBack: navigator.pop,
-          onNext: next == null ? null : () => _open(next, from: route),
-        ),
-      );
-      if (from != null) {
-        navigator.pushReplacement<void, void>(route);
-      } else {
-        navigator.push<void>(route);
-      }
-    } on FormatException {
-      if (!mounted) return;
-      setState(() => _damaged.add(number));
-      if (from != null && from.isCurrent) navigator.pop();
-    } finally {
-      _isOpening = false;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +37,8 @@ class _LevelPickerState extends State<LevelPicker> {
                   ),
                   IconButton(
                     tooltip: text.language,
-                    onPressed: widget.onLanguage,
-                    icon: VectorIcon(widget.content.art, 'globe', color: AppColors.white),
+                    onPressed: onLanguage,
+                    icon: VectorIcon(flow.content.art, 'globe', color: AppColors.white),
                   ),
                 ],
               ),
@@ -120,7 +69,7 @@ class _LevelPickerState extends State<LevelPicker> {
       padding: const EdgeInsets.only(bottom: 10),
       child: TextButton(
         key: ValueKey('level $number'),
-        onPressed: () => _open(number),
+        onPressed: () => flow.open(context, number),
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 64),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -136,17 +85,21 @@ class _LevelPickerState extends State<LevelPicker> {
               style: const TextStyle(fontSize: 14, color: AppColors.soft),
             ),
             Text(
-              widget.content.text(number, Localizations.localeOf(context)).title,
+              flow.content.text(number, Localizations.localeOf(context)).title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
             ),
-            if (_damaged.contains(number))
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  text.levelBroken,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.actionEdge),
-                ),
-              ),
+            ValueListenableBuilder(
+              valueListenable: flow.damaged,
+              builder: (_, damaged, _) => damaged != number
+                  ? const SizedBox.shrink()
+                  : Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        text.levelBroken,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.actionEdge),
+                      ),
+                    ),
+            ),
           ],
         ),
       ),

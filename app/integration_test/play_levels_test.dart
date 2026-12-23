@@ -7,6 +7,7 @@ import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/wiring/game_content.dart';
 
 import '../test/progress/fake_storage.dart';
+import '../test/support/app.dart';
 import '../test/support/play.dart';
 
 /// Plays on a real phone or an emulator, with the real files and real time.
@@ -33,9 +34,13 @@ void main() {
         await waitFor(tester, row);
         await tester.tap(row);
         await waitFor(tester, find.byType(LevelScreen));
+        await tester.pumpAndSettle();
+        await closeTheStory(tester);
         final player = Player(tester);
         await player.solve(await content.level(number));
-        await tester.tap(find.byTooltip(player.text.back));
+        final text = player.text;
+        await waitForPage(tester);
+        await tester.tap(find.text(text.stationMap));
         await tester.pumpAndSettle();
       }
     });

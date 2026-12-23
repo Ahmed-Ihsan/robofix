@@ -17,14 +17,7 @@ void main() {
     Future<Player> open(WidgetTester tester, int number, {Program? program, Size size = const Size(360, 740)}) async {
       await pumpPhone(
         tester,
-        LevelScreen(
-          content: content,
-          level: loadLevel(number),
-          number: number,
-          program: program,
-          onBack: () {},
-          onNext: () {},
-        ),
+        LevelScreen(content: content, level: loadLevel(number), number: number, program: program, onBack: () {}),
         language: language,
         size: size,
       );

@@ -4,6 +4,15 @@ import 'package:robot_world/robot_world.dart';
 /// What the player sees. A copy, because a [RobotWorld] changes while it runs.
 @immutable
 final class WorkshopScene {
+  const WorkshopScene({
+    required this.map,
+    required this.bolt,
+    required this.facing,
+    this.broken = const {},
+    this.fixed = const {},
+    this.problem,
+  });
+
   WorkshopScene.of(RobotWorld world, {this.problem})
     : map = world.map,
       bolt = world.position,

@@ -1,12 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:program_model/program_model.dart';
 import 'package:robofix/main.dart';
 import 'package:robofix/progress/progress.dart';
 import 'package:robofix/progress/progress_repository.dart';
 import 'package:robofix/progress/progress_store.dart';
+import 'package:robofix/screens/level/story_sheet.dart';
+import 'package:robofix/theme/main_button.dart';
 import 'package:robofix/wiring/game_content.dart';
 
 import '../progress/fake_storage.dart';
+import 'levels.dart';
 
 String idOf(int number) => GameContent.idOf(number);
 
@@ -45,8 +49,31 @@ Future<void> tapAndLoad(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> openLevelNumber(WidgetTester tester, int number) async {
+/// Progress with the solution of a level ready to run.
+Progress withSolution(Progress progress, int number, {bool done = false}) {
+  final level = loadLevel(number);
+  return progress.withLevel(level.id, LevelProgress(isDone: done, draft: programToJson(solutionOf(level))));
+}
+
+Map<String, Object?> draftOf(List<Node> body) => programToJson(Program(body: body));
+
+/// A solved level shows Bolt on the dock before its page opens.
+Future<void> waitForPage(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 800));
+  await tester.pumpAndSettle();
+}
+
+/// Opens a level from the list, and closes its story.
+Future<void> openLevelNumber(WidgetTester tester, int number, {bool closeStory = true}) async {
   final row = find.byKey(ValueKey('level $number'));
   await tester.scrollUntilVisible(row, 100);
   await tapAndLoad(tester, row);
+  if (closeStory) await closeTheStory(tester);
+}
+
+Future<void> closeTheStory(WidgetTester tester) async {
+  final start = find.descendant(of: find.byType(StorySheet), matching: find.byType(MainButton));
+  if (start.evaluate().isEmpty) return;
+  await tester.tap(start);
+  await tester.pumpAndSettle();
 }

@@ -111,3 +111,22 @@ class Player {
     expect(find.text(text.fixed), findsOneWidget);
   }
 }
+
+/// Moves the given blocks to where they are in [wanted], with the arrows only.
+/// For a program with one container that holds its blocks in a new order.
+Future<void> reorder(WidgetTester tester, Program wanted) async {
+  final player = Player(tester);
+  final text = player.text;
+  for (final node in wanted.allNodes) {
+    final target = wanted.locate(node.id)!.target as BodyTarget;
+    await player.select(node.id);
+    for (var taps = 0; player.editor.program.locate(node.id)!.target != target; taps++) {
+      expect(taps, lessThan(20), reason: '$node never reached $target');
+      await player.touch(find.byTooltip(text.moveUp));
+    }
+  }
+  expect(player.editor.program, wanted);
+  await tester.tap(find.text(text.run));
+  await tester.pumpAndSettle();
+  expect(player.run.state, RunState.solved);
+}

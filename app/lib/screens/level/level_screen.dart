@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:block_editor/block_editor.dart';
@@ -12,7 +13,6 @@ import 'package:program_model/program_model.dart';
 import '../../l10n/app_text.dart';
 import '../../progress/bolt_speed.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/main_button.dart';
 import '../../theme/number_style.dart';
 import '../../wiring/game_content.dart';
 import 'level_header.dart';
@@ -22,6 +22,7 @@ import 'room_description.dart';
 import 'room_tabs.dart';
 import 'run_bar.dart';
 import 'run_controller.dart';
+import 'story_sheet.dart';
 
 /// One level: the workshop, the program, and what the player can do.
 class LevelScreen extends StatefulWidget {
@@ -30,10 +31,12 @@ class LevelScreen extends StatefulWidget {
     required this.level,
     required this.number,
     required this.onBack,
-    this.onNext,
+    this.onSolved,
+    this.onFinished,
     this.onProgram,
     this.program,
     this.speed = BoltSpeed.normal,
+    this.showsStory = false,
     super.key,
   });
 
@@ -49,8 +52,14 @@ class LevelScreen extends StatefulWidget {
   /// Called with the program after each change.
   final ValueChanged<Program>? onProgram;
 
-  /// Null after the last level.
-  final VoidCallback? onNext;
+  /// Called as soon as a run solves the level.
+  final ValueChanged<Program>? onSolved;
+
+  /// Called when the player has seen the solved level for a moment.
+  final VoidCallback? onFinished;
+
+  /// Tells the story before the player starts.
+  final bool showsStory;
 
   @override
   State<LevelScreen> createState() => _LevelScreenState();
@@ -65,6 +74,9 @@ class _LevelScreenState extends State<LevelScreen> {
   /// most of it.
   static const _pythonShareWide = 0.75;
   static const _messageShare = 0.5;
+
+  /// How long Bolt stands on the dock before the level is over.
+  static const _solvedTime = Duration(milliseconds: 800);
 
   /// From this width on, a wide window has two columns.
   static const _twoColumns = 560.0;
@@ -89,7 +101,8 @@ class _LevelScreenState extends State<LevelScreen> {
   late final AppLifecycleListener _lifecycle;
 
   bool _showsPython = false;
-  bool _hasAskedForNext = false;
+  RunState _lastState = RunState.editing;
+  Timer? _finish;
   EditRefusal? _lastRefusal;
   ProgramIssue? _lastIssue;
   int _lastIssueSerial = 0;
@@ -116,8 +129,10 @@ class _LevelScreenState extends State<LevelScreen> {
           ..addListener(_sayActiveBlock);
     _lastProgram = _editor.program;
     _run = RunController(level: level, editor: _editor, workshop: _workshop, speed: widget.speed)
-      ..addListener(_repeatIssue);
+      ..addListener(_repeatIssue)
+      ..addListener(_reportSolved);
     _lifecycle = AppLifecycleListener(onHide: _run.interrupt);
+    if (widget.showsStory) WidgetsBinding.instance.addPostFrameCallback((_) => _tellStory());
   }
 
   @override
@@ -128,6 +143,7 @@ class _LevelScreenState extends State<LevelScreen> {
 
   @override
   void dispose() {
+    _finish?.cancel();
     _lifecycle.dispose();
     _run.dispose();
     _editor.dispose();
@@ -140,6 +156,20 @@ class _LevelScreenState extends State<LevelScreen> {
     if (identical(program, _lastProgram)) return;
     _lastProgram = program;
     widget.onProgram?.call(program);
+  }
+
+  void _reportSolved() {
+    final state = _run.state;
+    if (state == _lastState) return;
+    _lastState = state;
+    _finish?.cancel();
+    if (state != RunState.solved) return;
+    widget.onSolved?.call(_editor.program);
+    _finish = Timer(_solvedTime, () => widget.onFinished?.call());
+  }
+
+  void _tellStory() {
+    if (mounted) unawaited(showStory(context, content: widget.content, number: widget.number));
   }
 
   // ---- what a screen reader says again ----
@@ -191,12 +221,6 @@ class _LevelScreenState extends State<LevelScreen> {
   void _setPython({required bool isShown}) => setState(() => _showsPython = isShown);
 
   void _goBack() => _showsPython ? _setPython(isShown: false) : widget.onBack();
-
-  void _goNext() {
-    if (_hasAskedForNext) return;
-    _hasAskedForNext = true;
-    widget.onNext!();
-  }
 
   // ---- layout ----
 
@@ -347,12 +371,7 @@ class _LevelScreenState extends State<LevelScreen> {
                       constraints: BoxConstraints(maxHeight: box.maxHeight * _messageShare),
                       child: ColoredBox(
                         color: AppColors.bench,
-                        child: MessageCard(
-                          message: message,
-                          spoken: _spoken(context, message),
-                          art: _art,
-                          action: _nextButton(context),
-                        ),
+                        child: MessageCard(message: message, spoken: _spoken(context, message), art: _art),
                       ),
                     ),
                 ],
@@ -375,8 +394,4 @@ class _LevelScreenState extends State<LevelScreen> {
     showsMeanings: Localizations.localeOf(context).languageCode == 'ar',
     onClose: () => _setPython(isShown: false),
   );
-
-  Widget? _nextButton(BuildContext context) => _run.state == RunState.solved && widget.onNext != null
-      ? MainButton(label: AppText.of(context).nextLevel, onPressed: _goNext)
-      : null;
 }
