@@ -177,6 +177,9 @@ These are in the specification. You can still change any of them.
 - The code is on the Git branch `m0-m1-foundation`. Nothing is merged into `main` or uploaded. Keep it there until the drag test and the first Android build pass.
 - `.superpowers/sdd/2026-12-22-robofix-implementation/progress.md` is Claude's work log for this plan. A new chat continues from it. It is not in Git, so do not delete it.
 - For the real editor (M2): when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the dragged block from the drag details, and test moving placed blocks, not only new ones.
+- The app opens on a temporary screen, `EditorPreview`: level 10's editor without the workshop, with buttons for undo, redo, start over and language. The level screen (Task 22) replaces it.
+- In the editor, a tap anywhere on a block selects it, not only on its top row. A second tap, or a tap on the empty bench, deselects it.
+- With very large text, the words under the palette tiles shrink to fit on one line, so a word is never cut.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
 - The level reader refuses any level that cannot work, for example one without a solution.
 - A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
@@ -187,6 +190,17 @@ These are in the specification. You can still change any of them.
 - Add a test for a world that crashes while doing a command.
 - Add a test for editing a program that is already over its block limit.
 - Ignore fast second taps in predict levels (written in plan Task 26).
+- From the editor review (Tasks 13–16), all small:
+  - An open picker keeps its old title if the phone's language changes.
+  - On wide screens the palette does not fill the width. Do this with the tablet work.
+  - Palette tiles do not look disabled while a program runs.
+  - The pickers show the current value by colour only, or not at all. Fix before the accessibility check in M5.
+  - A screen reader says only "3, button" for the number of a loop. Fix before the accessibility check in M5.
+  - Choosing the condition that is already there adds an empty undo step.
+  - A double tap on a number opens and closes its picker.
+  - A very fast run can leave the running block about 11 dp out of view.
+  - Picker titles use the text typeface, not the display typeface of the design.
+  - Add tests for: scrolling without animations, the spoken "selected", deleting a block while its condition picker is open, and redo while locked.
 
 ## Checks done so far
 
@@ -194,6 +208,9 @@ These are in the specification. You can still change any of them.
 - The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
 - Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
 - Debug APK of the game (`app/`): built with `flutter build apk --debug`, installed and launched on the same emulator. It shows the start screen with the name RoboFix only, as expected before M2.
+- Block editor (Tasks 13–16, 2026-12-23): 78 editor tests, 31 app tests and 6 art tests pass. With taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
+- An independent review of the editor found no critical problems and three important ones. These, and two more found while fixing, are fixed with tests that failed first. The fixes were not reviewed again.
+- Not done yet: trying the editor by hand (plan Task 16, Step 10).
 - Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before Task 17.
 - Every level's solution works in every room, in the real game engine.
 - No shorter solution exists for the levels with a "Tidy code" badge.

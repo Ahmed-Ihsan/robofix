@@ -762,9 +762,9 @@ format: true
 - Text sizes: titles Red Hat Display 800, 20; body Red Hat Text 500, 16; labels and buttons 600 or 700, 16. Line height 1.35 in English and 1.5 in Arabic. Arabic has no letter-spacing.
 - `flutter_test_config.dart` loads the real fonts with `FontLoader`, so app pictures show real letters.
 
-- [ ] **Step 1: Copy the content.** Copy the `.arb`, art, font and licence files. Declare `assets/art/` in `game_scene`, and the fonts and `assets/fonts/licences/` in the app. Add `material_ui: ^1.1.0` to `block_editor`, plus `level_kit: any` under its `dev_dependencies` for tests. Run `flutter pub get`. Expected: `app/lib/l10n/app_text.dart` exists.
+- [x] **Step 1: Copy the content.** Copy the `.arb`, art, font and licence files. Declare `assets/art/` in `game_scene`, and the fonts and `assets/fonts/licences/` in the app. Add `material_ui: ^1.1.0` to `block_editor`, plus `level_kit: any` under its `dev_dependencies` for tests. Run `flutter pub get`. Expected: `app/lib/l10n/app_text.dart` exists.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```dart
 // block_editor/test/label_parts_test.dart. Give TextPart and TokenPart value equality.
@@ -794,13 +794,13 @@ test('a missing value is an error', () => expect(() => fill('Level [n]', {}, Num
 
 `vector_art_test.dart`: 32 icon names and 5 picture names load; `VectorIcon` with an unknown name throws `ArgumentError`; one golden picture shows all icons in both directions, and one shows the five pictures.
 
-- [ ] **Step 3:** Run `flutter test` in the three folders. Expected: fails to compile.
-- [ ] **Step 4:** Implement `label_parts.dart`, `number_style.dart`, `app_colors.dart`, `app_theme.dart` and `font_licences.dart`.
-- [ ] **Step 5:** Implement the art. Read the JSON once into `Path` objects. Commands are `M`, `L`, `C` and `Z` with absolute numbers. An icon has `path`, `filled` and `width` with round caps and joins. A picture has a `box` and `shapes`, each with `fill`, `stroke`, `width`, `cap` and `join`.
-- [ ] **Step 6:** Connect `RoboFixApp`: `localizationsDelegates` and `supportedLocales` from `AppText`, `appTheme`, `registerFontLicences()` in `main`, and the title from `AppText.appTitle`.
-- [ ] **Step 7:** Run `flutter test --update-goldens` once in `game_scene`. Open the two pictures beside the approved screens and compare every icon. Fix any difference before continuing.
-- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 9:** Commit `feat: add texts, digits, fonts and vector art`.
+- [x] **Step 3:** Run `flutter test` in the three folders. Expected: fails to compile.
+- [x] **Step 4:** Implement `label_parts.dart`, `number_style.dart`, `app_colors.dart`, `app_theme.dart` and `font_licences.dart`.
+- [x] **Step 5:** Implement the art. Read the JSON once into `Path` objects. Commands are `M`, `L`, `C` and `Z` with absolute numbers. An icon has `path`, `filled` and `width` with round caps and joins. A picture has a `box` and `shapes`, each with `fill`, `stroke`, `width`, `cap` and `join`.
+- [x] **Step 6:** Connect `RoboFixApp`: `localizationsDelegates` and `supportedLocales` from `AppText`, `appTheme`, `registerFontLicences()` in `main`, and the title from `AppText.appTitle`.
+- [x] **Step 7:** Run `flutter test --update-goldens` once in `game_scene`. Open the two pictures beside the approved screens and compare every icon. Fix any difference before continuing.
+- [x] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 9:** Commit `feat: add texts, digits, fonts and vector art`.
 
 ### Task 14: Editor controller
 
@@ -860,9 +860,9 @@ class EditorController extends ChangeNotifier {
 - `conditionsFor` lists, in the level's order, allowed value blocks whose `gives` fits the slot. A block with a `ChoiceField` gives one entry per allowed choice.
 - `isDragging` is added in Task 17, where it is first needed.
 
-- [ ] **Step 1: Write the test helper.** `loadLevel(int)` reads the real level files as `level_kit/test/support/levels.dart` does. `controllerFor(Level level)` builds a controller from its starter, `allowed`, palette types, `maxBlocks`, `canDelete` and `canDuplicate`. `python(Program)` returns `codeText(codeView(program, mvpLibrary.emitters))`; comparing Python text compares programs without their ids.
+- [x] **Step 1: Write the test helper.** `loadLevel(int)` reads the real level files as `level_kit/test/support/levels.dart` does. `controllerFor(Level level)` builds a controller from its starter, `allowed`, palette types, `maxBlocks`, `canDelete` and `canDuplicate`. `python(Program)` returns `codeText(codeView(program, mvpLibrary.emitters))`; comparing Python text compares programs without their ids.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```dart
 test('Repeat then Move puts Move inside', () {
@@ -918,10 +918,10 @@ test('level 9 offers only one condition', () {
 | `canMoveUp` on the first block, `canMoveDown` on the last | false |
 | Any successful edit | listeners are called exactly once |
 
-- [ ] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
-- [ ] **Step 4:** Implement. Send every edit through one private method that checks the lock, handles `Edited` and `Refused`, pushes to the history, repairs the selection and notifies once.
-- [ ] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 6:** Commit `feat(block_editor): add the editor controller`.
+- [x] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
+- [x] **Step 4:** Implement. Send every edit through one private method that checks the lock, handles `Edited` and `Refused`, pushes to the history, repairs the selection and notifies once.
+- [x] **Step 5:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 6:** Commit `feat(block_editor): add the editor controller`.
 
 ### Task 15: Drawing blocks
 
@@ -975,9 +975,9 @@ EditorTheme appEditorTheme(VectorArt art);
 - The view scrolls to `activeId`, `problemId` or a newly selected block whenever one of them changes. The problem block shakes 6 dp for 300 ms. With `MediaQuery.disableAnimations`, scrolling jumps and nothing shakes.
 - A screen reader hears `blockPosition` for each statement: its place in its own list, that list's length, and its depth.
 
-- [ ] **Step 1: Write the fake theme.** Fixed English words, a coloured square for each icon, and appearances for the eight types. It is used by all `block_editor` widget tests.
+- [x] **Step 1: Write the fake theme.** Fixed English words, a coloured square for each icon, and appearances for the eight types. It is used by all `block_editor` widget tests.
 
-- [ ] **Step 2: Write the failing editor tests.** Pump `ProgramView` at 360 × 740 with level 10's solution, once in each reading direction.
+- [x] **Step 2: Write the failing editor tests.** Pump `ProgramView` at 360 × 740 with level 10's solution, once in each reading direction.
 
 | Test | Expected |
 |---|---|
@@ -992,7 +992,7 @@ EditorTheme appEditorTheme(VectorArt art);
 | Screen reader | the first nested block of level 10 reads "…Block 1 of 2, level 2" |
 | Source search in `packages/block_editor/lib` | no `'core.` and no `'robot.` |
 
-- [ ] **Step 3: Write the failing app tests**
+- [x] **Step 3: Write the failing app tests**
 
 ```dart
 test('every block has an appearance', () => expect(blockAppearances(art).keys.toSet(), {for (final spec in mvpLibrary.specs.all) spec.type}));
@@ -1002,12 +1002,12 @@ In both languages: `plainLabel` for Repeat is `Repeat 2 times` / `كرّر مر�
 
 `program_picture_test.dart`: golden pictures of the level 10 solution at 360 dp in English and Arabic, and one of the English program with a selected, a running and a problem block.
 
-- [ ] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
-- [ ] **Step 5:** Implement the theme classes and `ProgramView`. Rebuild with `ListenableBuilder`. Give each block `ValueKey(node.id)`, so a block keeps its state when it moves within its list.
-- [ ] **Step 6:** Implement the eight appearances and `appEditorTheme`.
-- [ ] **Step 7:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Selected block" and "How blocks fit together" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Fix differences first. **Show the pictures to the user.**
-- [ ] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 9:** Commit `feat(block_editor): draw programs as blocks`.
+- [x] **Step 4:** Run `flutter test` in `packages/block_editor` and `app`. Expected: fails to compile.
+- [x] **Step 5:** Implement the theme classes and `ProgramView`. Rebuild with `ListenableBuilder`. Give each block `ValueKey(node.id)`, so a block keeps its state when it moves within its list.
+- [x] **Step 6:** Implement the eight appearances and `appEditorTheme`.
+- [x] **Step 7:** Run `flutter test --update-goldens test/program_picture_test.dart` in `app`. Compare the pictures with "Selected block" and "How blocks fit together" in the approved [English](../specs/2026-12-22-robofix-screens.html) and [Arabic](../specs/2026-12-22-robofix-screens-ar.html) screens. Fix differences first. **Show the pictures to the user.**
+- [x] **Step 8:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 9:** Commit `feat(block_editor): draw programs as blocks`.
 
 ### Task 16: Editing by tapping
 
@@ -1039,9 +1039,9 @@ In both languages: `plainLabel` for Repeat is `Repeat 2 times` / `كرّر مر�
 - Both pickers call the controller only after they close. The controller ignores the call if a run has started meanwhile, or if the block is gone.
 - Chips and slots may look smaller than 48 dp, but their touch area is at least 48 × 48 dp.
 
-- [ ] **Step 1: Write the tap builder.** `Future<void> buildByTapping(WidgetTester tester, EditorController controller, Program wanted)` uses real taps only. For each statement of `wanted`, in reading order: select its parent, or tap the empty bench for the main program; tap its palette tile; tap Move down until it is in the wanted list and position, failing after 20 taps; then set its number, direction and condition. Selecting the parent first matters: with a level 2 container selected, adding another container is refused as too deep.
+- [x] **Step 1: Write the tap builder.** `Future<void> buildByTapping(WidgetTester tester, EditorController controller, Program wanted)` uses real taps only. For each statement of `wanted`, in reading order: select its parent, or tap the empty bench for the main program; tap its palette tile; tap Move down until it is in the wanted list and position, failing after 20 taps; then set its number, direction and condition. Selecting the parent first matters: with a level 2 container selected, adding another container is refused as too deep.
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```dart
 for (final direction in TextDirection.values) {
@@ -1073,13 +1073,13 @@ Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Mo
 | Text at 200% | toolbar, palette and both pickers: no overflow, every button can be reached |
 | Two quick taps on a tile | two blocks |
 
-- [ ] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
-- [ ] **Step 4:** Implement the palette, toolbar and pickers. The bottom sheets receive the controller and theme as arguments, because they are drawn outside `ProgramView`.
-- [ ] **Step 5:** Run the tests again. Expected: all pass.
-- [ ] **Step 6: Add the temporary preview.** `EditorPreview` opens level 10 from the app's assets with the real theme, and has buttons for language, undo, redo and start over. `RoboFixApp` shows it as its home. Task 22 replaces and deletes it. Its test: build two blocks, select one, change the language. Expected: the same program, selection and undo state, now right to left.
-- [ ] **Step 7:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 8:** Run the app on the emulator and build level 10 by tapping, in both languages. Save one picture of each.
-- [ ] **Step 9:** Commit `feat(block_editor): edit programs by tapping`.
+- [x] **Step 3:** Run `flutter test` in `packages/block_editor`. Expected: fails to compile.
+- [x] **Step 4:** Implement the palette, toolbar and pickers. The bottom sheets receive the controller and theme as arguments, because they are drawn outside `ProgramView`.
+- [x] **Step 5:** Run the tests again. Expected: all pass.
+- [x] **Step 6: Add the temporary preview.** `EditorPreview` opens level 10 from the app's assets with the real theme, and has buttons for language, undo, redo and start over. `RoboFixApp` shows it as its home. Task 22 replaces and deletes it. Its test: build two blocks, select one, change the language. Expected: the same program, selection and undo state, now right to left.
+- [x] **Step 7:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 8:** Run the app on the emulator and build level 10 by tapping, in both languages. Save one picture of each.
+- [x] **Step 9:** Commit `feat(block_editor): edit programs by tapping`.
 - [ ] **Step 10: [You]** Try the preview on the emulator or a phone. Changing how tapping feels is cheap now and expensive after Task 22.
 
 ### Task 17: Editing by dragging
@@ -1112,9 +1112,13 @@ Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Mo
 - **Produces:** `RunController extends ChangeNotifier`: `RunState { editing, running, paused, solved, failed }`, `run()`, `step()`, `reset()`, `previewRoom(int)`, `LevelFailure? failure`.
 - **Main tests:** validation problems stop the run and mark the block; Step pauses a run; Reset during an animation leaves nothing moving; **tapping Run twice starts one run; when Android pauses the app, the run stops and the level returns to editing.**
 
+**From the editor review:** call `lock()` before `showActive` or `showProblem` of a run, because `lock()` clears the last run's problem. Call `showActive` for every step, also when the same block runs again: each call scrolls to it.
+
 ### Task 22: Level screen
 - **Files:** `app/lib/screens/level/`, `app/lib/wiring/`
 - **Main tests:** map at most 40% of the height; the active block scrolls into view; messages match spec section 5.4 in both languages; Back closes a panel first; **changing the window size during editing or running keeps everything.** Full-app test: finish levels 1 and 5 with real touches, in both languages.
+
+**From the editor review:** show `limitBlocks` and `limitDepth` when `EditorController.refusal` says so, and let a screen reader hear them. Without this, a refused tap looks like a broken button. Announce the message of a problem block too.
 
 # M4. Complete game
 
