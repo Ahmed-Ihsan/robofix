@@ -67,6 +67,7 @@ void main() {
             Expanded(
               child: ProgramView(controller: controller, theme: theme),
             ),
+            BlockToolbar(controller: controller, theme: theme),
             BlockPalette(controller: controller, theme: theme),
           ],
         ),

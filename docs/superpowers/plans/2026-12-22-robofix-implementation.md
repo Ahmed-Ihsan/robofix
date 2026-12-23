@@ -1033,7 +1033,8 @@ In both languages: `plainLabel` for Repeat is `Repeat 2 times` / `كرّر مر�
 | Condition slot | opens the condition picker |
 
 - The palette shows `controller.palette`; conditions are never in it. Tiles are 46 dp high plus a label, at least 48 dp wide and at most 84 dp. Six fit across 360 dp; with more, it scrolls sideways. When it is empty (level 7), nothing is drawn.
-- The toolbar is directly below the selected block's header: move up, move down, copy, bin and, for a block with several allowed choices, change direction. Buttons are 48 × 48 dp. Move buttons are disabled at the ends. Copy and bin are absent when the level forbids them. The toolbar is hidden while locked.
+- **Changed after the review (2026-12-23):** the toolbar is `BlockToolbar({controller, theme})` in `lib/src/toolbar/`, a fixed row between the program and the palette. The level screen (Task 22) must place it there, also in levels without a palette. When nothing is selected or the program runs, its tools are disabled, not hidden.
+- The toolbar has: move up, move down, copy, bin and, for a block with several allowed choices, change direction. Buttons are 48 × 48 dp. Move buttons are disabled at the ends. Copy and bin are absent when the level forbids them. The toolbar is hidden while locked.
 - The number picker is a bottom sheet titled `howMany`, with one button per allowed value and Cancel. It has no keyboard.
 - The condition picker is a bottom sheet titled `conditionTitle`, with one 64 dp row per entry from `conditionsFor`, and Cancel. A filled slot also has a Delete row, because every drag action needs a tap alternative.
 - Both pickers call the controller only after they close. The controller ignores the call if a run has started meanwhile, or if the block is gone.
@@ -1068,7 +1069,7 @@ Level 4: tapping the arrow of its one wrong Turn gives the solution. Level 7: Mo
 | Lock while a picker is open, then choose | the program is unchanged |
 | Delete the block while its picker is open, then choose | no crash |
 | Level 7's toolbar | no copy, no bin; no palette |
-| Locked | no toolbar; taps on tiles, chips and slots change nothing |
+| Locked | tools disabled; taps on tiles, chips and slots change nothing |
 | Touch areas | every control passes `androidTapTargetGuideline` |
 | Text at 200% | toolbar, palette and both pickers: no overflow, every button can be reached |
 | Two quick taps on a tile | two blocks |

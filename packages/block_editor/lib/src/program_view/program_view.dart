@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../controller/editor_controller.dart';
 import '../theme/editor_theme.dart';
 import 'block_body.dart';
-import 'block_toolbar.dart';
 import 'editor_scope.dart';
 
 /// The program as blocks. Long programs scroll.
@@ -62,10 +61,8 @@ class _ProgramViewState extends State<ProgramView> {
     final header = mounted ? _headerKeys.contextOf(nodeId) : null;
     final box = header?.findRenderObject();
     if (header == null || box is! RenderBox) return;
-    final hasTools = widget.controller.selectedId == nodeId && !widget.controller.isLocked;
-    final height = box.size.height + (hasTools ? BlockToolbar.height : 0);
     box.showOnScreen(
-      rect: (Offset.zero & Size(box.size.width, height)).inflate(_scrollMargin),
+      rect: (Offset.zero & box.size).inflate(_scrollMargin),
       duration: MediaQuery.disableAnimationsOf(header) ? Duration.zero : _scrollTime,
       curve: Curves.easeOut,
     );

@@ -77,7 +77,13 @@ class _EditorPreviewState extends State<EditorPreview> {
               color: AppColors.white,
               child: SafeArea(
                 top: false,
-                child: BlockPalette(controller: controller, theme: theme),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BlockToolbar(controller: controller, theme: theme),
+                    BlockPalette(controller: controller, theme: theme),
+                  ],
+                ),
               ),
             ),
           ],

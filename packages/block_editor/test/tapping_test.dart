@@ -2,13 +2,19 @@ import 'package:block_editor/block_editor.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show TextButton;
+import 'package:material_ui/material_ui.dart' show IconButton, TextButton;
 import 'package:program_model/program_model.dart';
 
 import 'support/fake_theme.dart';
 import 'support/levels.dart';
 import 'support/screen.dart';
 import 'support/tap_builder.dart';
+
+bool isEnabled(WidgetTester tester, String tool) =>
+    tester
+        .widget<IconButton>(find.ancestor(of: find.byTooltip(tool), matching: find.byType(IconButton)).first)
+        .onPressed !=
+    null;
 
 void main() {
   /// Level 10 with one If/else and one Turn. Returns their ids.
@@ -48,10 +54,47 @@ void main() {
     await touch(tester, find.byTooltip('Delete'));
     expect(controller.program.body, hasLength(2));
     expect(controller.program.body.first.id, turn);
-    expect(find.byTooltip('Delete'), findsNothing);
+    expect(isEnabled(tester, 'Delete'), isFalse, reason: 'nothing is selected now');
   });
 
-  testWidgets('a block and its tools stay on the screen while it moves', (tester) async {
+  testWidgets('quick taps in one spot keep moving the block', (tester) async {
+    final controller = controllerFor(loadLevel(10));
+    for (var i = 0; i < 6; i++) {
+      controller.addFromPalette('robot.move');
+    }
+    final id = controller.program.body.first.id;
+    controller.select(id);
+    await pumpPhone(tester, editorOf(controller));
+    final spot = tester.getCenter(find.byTooltip('Move down'));
+    // Two taps more than there are places: at the end nothing happens.
+    for (var tap = 1; tap <= 7; tap++) {
+      await tester.tapAt(spot);
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(controller.program.body.indexWhere((node) => node.id == id), tap.clamp(0, 5));
+      expect(controller.selectedId, id);
+    }
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the tools keep their place, whatever is selected', (tester) async {
+    final (controller, turn, choice) = await pumpTwoBlocks(tester);
+    const tools = ['Move up', 'Move down', 'Copy', 'Delete'];
+    List<Rect> places() => [for (final tool in tools) tester.getRect(find.byTooltip(tool))];
+    final view = tester.getRect(find.byType(ProgramView));
+    final before = places();
+    expect([for (final tool in tools) isEnabled(tester, tool)], everyElement(isFalse));
+    expect(find.byTooltip('Change direction'), findsNothing);
+    for (final id in [turn, choice]) {
+      controller.select(id);
+      await tester.pumpAndSettle();
+      expect(places(), before);
+      expect(tester.getRect(find.byType(ProgramView)), view);
+      expect(isEnabled(tester, 'Delete'), isTrue);
+      expect(find.byTooltip('Change direction'), id == turn ? findsOneWidget : findsNothing);
+    }
+  });
+
+  testWidgets('a block stays on the screen while it moves', (tester) async {
     final controller = controllerFor(loadLevel(10));
     for (var i = 0; i < 9; i++) {
       controller.addFromPalette('robot.move');
@@ -63,10 +106,7 @@ void main() {
 
     // Never scrolls by itself, unlike touch().
     Future<void> tapInView(String tool, int index) async {
-      for (final part in [findHeader(id), findIcon(tool)]) {
-        final rect = tester.getRect(part);
-        expect(view.expandToInclude(rect), view, reason: '$tool, place $index');
-      }
+      expect(view.expandToInclude(tester.getRect(findHeader(id))), view, reason: '$tool, place $index');
       await tester.tap(findIcon(tool));
       await tester.pumpAndSettle();
     }
@@ -178,7 +218,10 @@ void main() {
     controller.lock();
     await tester.pumpAndSettle();
     final before = controller.program;
-    expect(find.byTooltip('Delete'), findsNothing);
+    for (final tool in ['Move up', 'Move down', 'Copy', 'Delete', 'Change direction']) {
+      expect(isEnabled(tester, tool), isFalse, reason: tool);
+      await tester.tap(find.byTooltip(tool));
+    }
     await touch(tester, findTile('robot.move'));
     await touch(tester, findInHeader(turn, findIcon('turn right')));
     await touch(tester, find.text('choose one'));

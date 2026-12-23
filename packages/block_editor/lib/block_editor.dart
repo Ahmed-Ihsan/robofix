@@ -7,3 +7,4 @@ export 'src/program_view/program_view.dart';
 export 'src/theme/block_appearance.dart';
 export 'src/theme/editor_theme.dart';
 export 'src/theme/label_parts.dart';
+export 'src/toolbar/block_toolbar.dart';

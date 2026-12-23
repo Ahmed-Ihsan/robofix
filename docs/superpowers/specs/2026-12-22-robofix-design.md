@@ -398,7 +398,8 @@ Eight types: six statements and two conditions.
 | Drag a block to the palette area | Deletes it. The palette turns into a bin while dragging |
 | Tap a program block | Selects it and shows: move up, move down, duplicate, delete |
 | Tap a number | Opens a small number picker, with no keyboard |
-| Tap the arrow on a Turn block | Switches between left and right. The same action is in the selected block's toolbar |
+| Tap the arrow on a Turn block | Switches between left and right. The same action is in the toolbar |
+| Tap a tool in the toolbar | Moves up, moves down, copies, deletes or turns the selected block. The toolbar is a fixed row between the program and the palette, so quick taps always hit the same tool. It is always shown, and its tools are disabled when nothing is selected or the program runs. (Changed 2026-12-23. The approved screen pictures still show it below the block) |
 | Tap a condition slot | Opens a picker with the available conditions. Conditions are not in the palette, which saves space |
 | Drag a condition | Moves it to another slot, or to the bin |
 | Undo / Redo | Reverses or repeats any edit |

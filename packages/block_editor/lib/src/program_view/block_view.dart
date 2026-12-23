@@ -5,7 +5,6 @@ import '../theme/block_appearance.dart';
 import '../theme/editor_theme.dart';
 import 'block_body.dart';
 import 'block_label.dart';
-import 'block_toolbar.dart';
 import 'editor_scope.dart';
 import 'shake.dart';
 
@@ -28,9 +27,7 @@ class BlockView extends StatelessWidget {
     final scope = EditorScope.of(context);
     final look = scope.theme.appearanceOf(node.type);
     final outline = _outline(scope);
-    final showsTools = scope.showsToolsFor(node);
-    final isContainer = scope.controller.specs[node.type]?.isContainer ?? false;
-    final block = Shake(
+    return Shake(
       serial: scope.controller.problemId == node.id ? scope.controller.problemSerial : null,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 4),
@@ -59,7 +56,7 @@ class BlockView extends StatelessWidget {
                 decoration: BoxDecoration(color: look.edgeColor, borderRadius: const BorderRadius.all(_corner)),
                 child: DecoratedBox(
                   decoration: BoxDecoration(color: look.color, borderRadius: const BorderRadius.all(_corner)),
-                  child: _content(context, scope, look, showsTools: showsTools && isContainer),
+                  child: _content(context, scope, look),
                 ),
               ),
             ),
@@ -68,21 +65,14 @@ class BlockView extends StatelessWidget {
         ),
       ),
     );
-    // Always a column, so the block keeps its state when its tools appear.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [block, if (showsTools && !isContainer) BlockToolbar(node)],
-    );
   }
 
-  /// The tools are always directly below the top row, where the player tapped.
-  Widget _content(BuildContext context, EditorScope scope, BlockAppearance look, {required bool showsTools}) {
+  Widget _content(BuildContext context, EditorScope scope, BlockAppearance look) {
     final bodies = scope.controller.specs[node.type]?.bodies ?? const <BodySpec>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(this),
-        if (showsTools) BlockToolbar(node),
         for (final body in bodies) ...[
           if (look.bodyLabel?.call(context, body.name) case final label?) _BodyLabel(label),
           _Well(blocks: node.bodies[body.name] ?? const [], depth: depth + 1),
@@ -186,7 +176,7 @@ class _LeadingIcon extends StatelessWidget {
       dimension: 48,
       child: Center(child: theme.appearanceOf(node.type).icon(node, theme.colors.onBlock, 24)),
     );
-    final choice = scope.choiceOf(node);
+    final choice = controller.choiceOf(node);
     if (choice == null) return ExcludeSemantics(child: icon);
     return Semantics(
       container: true,

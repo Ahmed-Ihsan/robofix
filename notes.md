@@ -14,7 +14,7 @@ Send this message:
 
 > Read notes.md. RoboFix's block editor works by tapping. Help me with the next step.
 
-**Next step:** you try the editor on the emulator and decide where the block tools go (see "To decide" below). After that, Task 18 (Python panel) needs detailed steps and your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
+**Next step:** you try the editor on the emulator. After that, Task 18 (Python panel) needs detailed steps and your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
@@ -179,15 +179,12 @@ These are in the specification. You can still change any of them.
 - For the real editor (M2): when a drag starts on top of a drop area, Flutter calls the area's `onMove` before the block's `onDragStarted`. Read the dragged block from the drag details, and test moving placed blocks, not only new ones.
 - The app opens on a temporary screen, `EditorPreview`: level 10's editor without the workshop, with buttons for undo, redo, start over and language. The level screen (Task 22) replaces it.
 - In the editor, a tap anywhere on a block selects it, not only on its top row. A second tap, or a tap on the empty bench, deselects it.
+- The block tools (move, copy, delete, turn) are in a fixed row above the palette. You chose this on 2026-12-23. Below the block, as first designed, the tools moved away under the finger. The screen pictures in the specification still show the old place.
 - With very large text, the words under the palette tiles shrink to fit on one line, so a word is never cut.
 - The hint button glows after two failed runs, and again after two more, until all three hints are open.
 - The level reader refuses any level that cannot work, for example one without a solution.
 - A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
 - The full search for level 10 tries about a million programs. It makes them one at a time, because keeping them all in memory used 23 GB and crashed the computer's apps.
-
-## To decide
-
-- **Where the block tools go.** They sit below the selected block and move with it. So several quick taps on "Move down" in the same spot move the block once, then hit the block itself and deselect it. A fixed row of tools above the palette would solve this, but it changes the approved design.
 
 ## Small things left for later
 
@@ -212,7 +209,7 @@ These are in the specification. You can still change any of them.
 - The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
 - Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
 - The first debug APK of the game (`app/`), before M2: built with `flutter build apk --debug`, installed and launched on the same emulator.
-- Block editor (Tasks 13–16, 2026-12-23): 78 editor tests, 31 app tests and 6 art tests pass. With taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
+- Block editor (Tasks 13–16, 2026-12-23): 80 editor tests, 31 app tests and 6 art tests pass. With taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
 - An independent review of the editor found no critical problems. Its three important findings, one small finding that Claude rated higher (palette words ran together in large text), and one bug found while fixing are all fixed, with tests that failed first. The fixes were not reviewed again.
 - Not done yet: trying the editor by hand (plan Task 16, Step 10).
 - Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before Task 17.

@@ -190,6 +190,14 @@ class EditorController extends ChangeNotifier {
     return offered == null ? all : [...all.where(offered.contains)];
   }
 
+  /// The setting of [node] that one tap changes, such as the direction of a
+  /// turn. Null when the level offers one value or none.
+  String? choiceOf(Node node) => specs[node.type]?.fields
+      .whereType<ChoiceField>()
+      .where((field) => allowedValues(node.type, field).length > 1)
+      .firstOrNull
+      ?.name;
+
   /// Every condition that fits a slot, one for each choice the level offers.
   List<Node> conditionsFor(String nodeId, String inputName) {
     final slots = specs[program.find(nodeId)?.type ?? '']?.inputs ?? const <InputSpec>[];

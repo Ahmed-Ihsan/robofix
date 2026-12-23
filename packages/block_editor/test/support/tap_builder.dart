@@ -7,10 +7,11 @@ import 'package:program_model/program_model.dart';
 import 'fake_theme.dart';
 import 'screen.dart';
 
-/// The editor as in a level: the program above, the palette below.
+/// The editor as in a level: the program, the tools, then the palette.
 Widget editorOf(EditorController controller) => Column(
   children: [
     Expanded(child: viewOf(controller)),
+    BlockToolbar(controller: controller, theme: fakeTheme),
     BlockPalette(controller: controller, theme: fakeTheme),
   ],
 );
