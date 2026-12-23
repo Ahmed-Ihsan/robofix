@@ -12,9 +12,9 @@ An offline Android puzzle game that teaches programming to ages 8–15. Players 
 
 Send this message:
 
-> Read notes.md. Part A of RoboFix is built. Help me with the next step.
+> Read notes.md. RoboFix's block editor works by tapping. Help me with the next step.
 
-**Next step:** build M2, Tasks 13–16 (approved 2026-12-23), from the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md). They cover texts, fonts, block drawing and tapping, and do not need the drag test. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below).
+**Next step:** you try the editor on the emulator and decide where the block tools go (see "To decide" below). After that, Task 18 (Python panel) needs detailed steps and your approval. Dragging in the editor (Task 17) must not start before the drag test passes on a real phone (see below). The steps are in the [implementation plan](docs/superpowers/plans/2026-12-22-robofix-implementation.md).
 
 ## Where we are
 
@@ -25,7 +25,7 @@ Send this message:
 - [x] Android tools installed (Claude, 2026-12-23): JDK 17, Android SDK 36, and the Android emulator. `flutter doctor` passes for Android
 - [x] First Android build: `app-debug.apk` built and run on the emulator (debug only; release signing is still open)
 - [ ] **You:** run the drag test on a real phone with 3–4 GB of memory. The emulator run is not a substitute
-- [ ] M2, Tasks 13–16: approved on 2026-12-23, being built
+- [x] M2, Tasks 13–16: texts, fonts, art, block drawing and tapping are built and reviewed (2026-12-23)
 - [ ] The rest of M2 and later: each part needs detailed steps and your approval first
 
 ## What is built
@@ -40,7 +40,7 @@ Send this message:
 | `app/assets/levels` | The ten levels and their texts in both languages |
 | `prototypes/drag_test` | A small throwaway app for the drag test |
 
-`app` shows only the game's name for now. There is no playable game yet: screens start in M2 and M3.
+`app` opens level 10's editor as a temporary preview. There is no playable game yet: the workshop, running and levels come in M3.
 
 [README.md](README.md) explains how to set up, check everything, and add blocks or levels.
 
@@ -185,6 +185,10 @@ These are in the specification. You can still change any of them.
 - A damaged saved program is refused before it runs. Later, only that unfinished program is discarded.
 - The full search for level 10 tries about a million programs. It makes them one at a time, because keeping them all in memory used 23 GB and crashed the computer's apps.
 
+## To decide
+
+- **Where the block tools go.** They sit below the selected block and move with it. So several quick taps on "Move down" in the same spot move the block once, then hit the block itself and deselect it. A fixed row of tools above the palette would solve this, but it changes the approved design.
+
 ## Small things left for later
 
 - Add a test for a world that crashes while doing a command.
@@ -204,12 +208,12 @@ These are in the specification. You can still change any of them.
 
 ## Checks done so far
 
-- `tool/check.sh` passes: formatting, analysis and all 269 tests of the five packages. It takes about one minute.
+- `tool/check.sh` passes: formatting, analysis and all tests of the seven packages and the app.
 - The drag test app's seven tests build a program by dragging, move a placed block by its handle and by a long press (all in Arabic and in English), and check scrolling during a drag. They pass (`flutter test`, 2026-12-23).
 - Drag test on the Android emulator (`robofix_test`, Pixel 6 profile, Android 36, x86_64): `flutter run --profile` starts and shows the Arabic and English layout with all six blocks. Trying it by hand found a bug: moving a block that was already placed failed and left a copy stuck on the screen. It is fixed, and you confirmed that dragging works on the emulator. No times or extra moves were recorded.
-- Debug APK of the game (`app/`): built with `flutter build apk --debug`, installed and launched on the same emulator. It shows the start screen with the name RoboFix only, as expected before M2.
+- The first debug APK of the game (`app/`), before M2: built with `flutter build apk --debug`, installed and launched on the same emulator.
 - Block editor (Tasks 13–16, 2026-12-23): 78 editor tests, 31 app tests and 6 art tests pass. With taps only, the tests solve levels 1–5 and 7–10 in both reading directions. Level 10 was also built with real taps on the emulator, in English and in Arabic.
-- An independent review of the editor found no critical problems and three important ones. These, and two more found while fixing, are fixed with tests that failed first. The fixes were not reviewed again.
+- An independent review of the editor found no critical problems. Its three important findings, one small finding that Claude rated higher (palette words ran together in large text), and one bug found while fixing are all fixed, with tests that failed first. The fixes were not reviewed again.
 - Not done yet: trying the editor by hand (plan Task 16, Step 10).
 - Not done yet: the drag test by hand on a real phone (see the outside-the-code list). This is still the gate before Task 17.
 - Every level's solution works in every room, in the real game engine.
