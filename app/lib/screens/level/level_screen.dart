@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart' show Scaffold;
 import 'package:program_model/program_model.dart';
 
 import '../../l10n/app_text.dart';
+import '../../progress/bolt_speed.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/main_button.dart';
 import '../../theme/number_style.dart';
@@ -30,7 +31,9 @@ class LevelScreen extends StatefulWidget {
     required this.number,
     required this.onBack,
     this.onNext,
+    this.onProgram,
     this.program,
+    this.speed = BoltSpeed.normal,
     super.key,
   });
 
@@ -40,7 +43,11 @@ class LevelScreen extends StatefulWidget {
 
   /// Unfinished work. Without it, the level's own program is shown.
   final Program? program;
+  final BoltSpeed speed;
   final VoidCallback onBack;
+
+  /// Called with the program after each change.
+  final ValueChanged<Program>? onProgram;
 
   /// Null after the last level.
   final VoidCallback? onNext;
@@ -87,6 +94,7 @@ class _LevelScreenState extends State<LevelScreen> {
   ProgramIssue? _lastIssue;
   int _lastIssueSerial = 0;
   int _lastActiveSerial = 0;
+  late Program _lastProgram;
 
   @override
   void initState() {
@@ -103,9 +111,12 @@ class _LevelScreenState extends State<LevelScreen> {
             canDelete: level.canDelete,
             canDuplicate: level.canDuplicate,
           )
+          ..addListener(_reportProgram)
           ..addListener(_repeatRefusal)
           ..addListener(_sayActiveBlock);
-    _run = RunController(level: level, editor: _editor, workshop: _workshop)..addListener(_repeatIssue);
+    _lastProgram = _editor.program;
+    _run = RunController(level: level, editor: _editor, workshop: _workshop, speed: widget.speed)
+      ..addListener(_repeatIssue);
     _lifecycle = AppLifecycleListener(onHide: _run.interrupt);
   }
 
@@ -122,6 +133,13 @@ class _LevelScreenState extends State<LevelScreen> {
     _editor.dispose();
     _workshop.dispose();
     super.dispose();
+  }
+
+  void _reportProgram() {
+    final program = _editor.program;
+    if (identical(program, _lastProgram)) return;
+    _lastProgram = program;
+    widget.onProgram?.call(program);
   }
 
   // ---- what a screen reader says again ----

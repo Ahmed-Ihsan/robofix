@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:robofix/l10n/app_text.dart';
 import 'package:robofix/main.dart';
 
+import 'progress/fake_storage.dart';
+
 Map<String, String> _readTexts(String language) => {
   for (final MapEntry(:key, :value)
       in (jsonDecode(File('lib/l10n/app_$language.arb').readAsStringSync()) as Map<String, Object?>).entries)
@@ -22,7 +24,7 @@ void main() {
     testWidgets('a phone set to $phone', (tester) async {
       tester.platformDispatcher.localesTestValue = [phone];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      await tester.pumpWidget(const RoboFixApp());
+      await tester.pumpWidget(RoboFixApp(storage: FakeStorage()));
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Navigator));
       expect(AppText.of(context).run, run);

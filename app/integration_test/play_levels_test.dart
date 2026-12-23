@@ -6,6 +6,7 @@ import 'package:robofix/main.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/wiring/game_content.dart';
 
+import '../test/progress/fake_storage.dart';
 import '../test/support/play.dart';
 
 /// Plays on a real phone or an emulator, with the real files and real time.
@@ -25,7 +26,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = [Locale(language)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final content = await GameContent.load(rootBundle);
-      await tester.pumpWidget(RoboFixApp(key: ValueKey(language)));
+      await tester.pumpWidget(RoboFixApp(key: ValueKey(language), storage: FakeStorage()));
 
       for (final number in [1, 5]) {
         final row = find.byKey(ValueKey('level $number'));

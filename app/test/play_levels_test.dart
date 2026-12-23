@@ -1,37 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:robofix/main.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level_picker/level_picker.dart';
 
+import 'support/app.dart';
 import 'support/levels.dart';
 import 'support/play.dart';
 
 /// The whole app, played with real taps.
-Future<void> openApp(WidgetTester tester, {String language = 'en'}) async {
-  tester.platformDispatcher.localesTestValue = [Locale(language)];
-  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  tester.view
-    ..physicalSize = const Size(360, 740)
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.runAsync(() async {
-    await tester.pumpWidget(const RoboFixApp());
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-  });
-  await tester.pumpAndSettle();
-}
-
-/// Taps, and gives the level's file time to load.
-Future<void> tapAndLoad(WidgetTester tester, Finder finder) async {
-  await tester.runAsync(() async {
-    await tester.tap(finder);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  });
-  await tester.pumpAndSettle();
-}
-
 void main() {
   for (final language in ['en', 'ar']) {
     testWidgets('levels 1 to 5 are played one after the other in $language', (tester) async {

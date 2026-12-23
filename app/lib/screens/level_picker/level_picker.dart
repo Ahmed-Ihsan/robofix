@@ -3,6 +3,8 @@ import 'package:game_scene/game_scene.dart';
 import 'package:material_ui/material_ui.dart' show IconButton, MaterialPageRoute, Scaffold, TextButton;
 
 import '../../l10n/app_text.dart';
+import '../../progress/draft_reader.dart';
+import '../../progress/progress_store.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/number_style.dart';
@@ -12,9 +14,10 @@ import '../level/level_screen.dart';
 /// Temporary: a plain list of the levels that work. The station map (Task 28)
 /// replaces it.
 class LevelPicker extends StatefulWidget {
-  const LevelPicker({required this.content, required this.onLanguage, super.key});
+  const LevelPicker({required this.content, required this.progress, required this.onLanguage, super.key});
 
   final GameContent content;
+  final ProgressStore progress;
   final VoidCallback onLanguage;
 
   @override
@@ -31,6 +34,7 @@ class _LevelPickerState extends State<LevelPicker> {
     if (_isOpening) return;
     _isOpening = true;
     final navigator = Navigator.of(context);
+    final progress = widget.progress;
     final asking = from ?? ModalRoute.of(context);
     bool isStillWanted() => mounted && (asking?.isCurrent ?? true);
     try {
@@ -43,6 +47,9 @@ class _LevelPickerState extends State<LevelPicker> {
           content: widget.content,
           level: level,
           number: number,
+          speed: progress.settings.speed,
+          program: readDraft(level, progress.level(level.id).draft),
+          onProgram: (program) => progress.setDraft(level.id, program == level.starter ? null : program),
           onBack: navigator.pop,
           onNext: next == null ? null : () => _open(next, from: route),
         ),

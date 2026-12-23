@@ -36,7 +36,7 @@ final class GameContent {
 
   /// Throws a [FormatException] when the level's file is damaged.
   Future<Level> level(int number) async {
-    final json = jsonDecode(await _bundle.loadString('assets/levels/world_1/${_idOf(number)}.json'));
+    final json = jsonDecode(await _bundle.loadString('assets/levels/world_1/${idOf(number)}.json'));
     if (json is! Map<String, Object?>) throw FormatException('Level $number is not an object');
     try {
       return levelFromJson(json, mvpLibrary.specs);
@@ -45,7 +45,8 @@ final class GameContent {
     }
   }
 
-  LevelText text(int number, Locale locale) => _texts[locale.languageCode]![_idOf(number)]!;
+  LevelText text(int number, Locale locale) => _texts[locale.languageCode]![idOf(number)]!;
 
-  static String _idOf(int number) => 'w1_l${'$number'.padLeft(2, '0')}';
+  /// The id of a level in its files and in saved progress.
+  static String idOf(int number) => 'w1_l${'$number'.padLeft(2, '0')}';
 }

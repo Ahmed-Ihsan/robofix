@@ -18,6 +18,7 @@ import 'package:robofix/screens/level_picker/level_picker.dart';
 import 'package:robofix/theme/number_style.dart';
 import 'package:robofix/wiring/game_content.dart';
 
+import 'support/app.dart';
 import 'support/art.dart';
 import 'support/levels.dart';
 import 'support/play.dart';
@@ -578,7 +579,7 @@ void main() {
 
   testWidgets('a damaged level stays on the list and says so', (tester) async {
     final damaged = (await tester.runAsync(() => GameContent.load(_DamagedBundle())))!;
-    await pumpPhone(tester, LevelPicker(content: damaged, onLanguage: () {}));
+    await pumpPhone(tester, LevelPicker(content: damaged, progress: newProgress(), onLanguage: () {}));
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('level 3')));
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -593,7 +594,7 @@ void main() {
     testWidgets('Back while a ${isDamaged ? 'damaged' : 'good'} next level loads stays on the list', (tester) async {
       final bundle = _SlowBundle(isDamaged: isDamaged);
       final slow = (await tester.runAsync(() => GameContent.load(bundle)))!;
-      await pumpPhone(tester, LevelPicker(content: slow, onLanguage: () {}));
+      await pumpPhone(tester, LevelPicker(content: slow, progress: newProgress(), onLanguage: () {}));
       Future<void> letLoad() async {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pumpAndSettle();
