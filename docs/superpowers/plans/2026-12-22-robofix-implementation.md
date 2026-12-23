@@ -1398,12 +1398,13 @@ class RunController extends ChangeNotifier {
 - Starting a run: `editor.lock()` first, then `showActive`. `lock()` clears the last problem.
 - One step calls `LevelRunner.step()` once and handles its events in order: `showActive` for a started block or a checked condition, then the animation. A step with a command takes the full time, a step that only highlights takes half.
 - The run stops with a bump: `workshop.bump`, then the problem tile and `showProblem`. "Nothing to repair" marks Bolt's tile without a bump. The state changes to `failed` only after that.
-- A room that is finished shows its message for one full step before the next room opens.
+- A room that is finished shows its message for 1.5 seconds at every speed before the next room opens. One step would be too short to read it.
+- After Reset, a block with a problem stays marked until the next edit or run, so the player still knows where to look.
 - `interrupt()` resets a running or paused level. It leaves editing, solved and failed as they are.
 - Each run has its own number. After every `await`, a run whose number is old stops without touching anything. This covers Reset, a second Run and `dispose`.
 - If `validateProgram` finds several issues, the first in reading order is shown. An empty program has no block to mark.
 
-- [ ] **Step 1: Write the failing tests.** Most run without a view, so they are instant. Those about timing pump a `WorkshopView`.
+- [x] **Step 1: Write the failing tests.** Most run without a view, so they are instant. Those about timing pump a `WorkshopView`.
 
 | Test | Expected |
 |---|---|
@@ -1423,10 +1424,10 @@ class RunController extends ChangeNotifier {
 | Speeds | a move takes 700, 400 and 180 ms; a highlight half of that |
 | A block whose code throws | `failed` with `internalError`; the program is unchanged |
 
-- [ ] **Step 2:** Run the test. Expected: fails to compile.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
-- [ ] **Step 5:** Commit `feat(app): run programs in the workshop`.
+- [x] **Step 2:** Run the test. Expected: fails to compile.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `tool/check.sh`. Expected: `All checks passed.`
+- [x] **Step 5:** Commit `feat(app): run programs in the workshop`.
 
 ### Task 22: Level screen
 
