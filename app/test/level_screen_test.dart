@@ -15,7 +15,7 @@ import 'package:robofix/screens/level/message_card.dart';
 import 'package:robofix/screens/level/room_tabs.dart';
 import 'package:robofix/screens/level/run_bar.dart';
 import 'package:robofix/screens/level/run_controller.dart';
-import 'package:robofix/screens/level_picker/level_picker.dart';
+import 'package:robofix/screens/station_map/station_map.dart';
 import 'package:robofix/theme/number_style.dart';
 import 'package:robofix/wiring/game_content.dart';
 
@@ -550,13 +550,13 @@ void main() {
     expect(backs, 1);
   });
 
-  testWidgets('a damaged level stays on the list and says so', (tester) async {
+  testWidgets('a damaged level stays on the map and says so', (tester) async {
     final damaged = (await tester.runAsync(() => GameContent.load(_DamagedBundle())))!;
     await pumpPhone(
       tester,
-      LevelPicker(
-        flow: LevelFlow(content: damaged, progress: newProgress()),
-        onLanguage: () {},
+      StationMap(
+        flow: LevelFlow(content: damaged, progress: newProgress(fixedUpTo(2))),
+        onBack: () {},
       ),
     );
     await tester.runAsync(() async {
@@ -570,14 +570,14 @@ void main() {
   });
 
   for (final isDamaged in [false, true]) {
-    testWidgets('Back while a ${isDamaged ? 'damaged' : 'good'} next level loads stays on the list', (tester) async {
+    testWidgets('Back while a ${isDamaged ? 'damaged' : 'good'} next level loads stays on the map', (tester) async {
       final bundle = _SlowBundle(isDamaged: isDamaged);
       final slow = (await tester.runAsync(() => GameContent.load(bundle)))!;
       await pumpPhone(
         tester,
-        LevelPicker(
+        StationMap(
           flow: LevelFlow(content: slow, progress: newProgress()),
-          onLanguage: () {},
+          onBack: () {},
         ),
       );
       Future<void> letLoad() async {
@@ -598,7 +598,7 @@ void main() {
       bundle.gate.complete();
       await letLoad();
       expect(find.byType(LevelScreen), findsNothing);
-      expect(find.byType(LevelPicker), findsOneWidget);
+      expect(find.byType(StationMap), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

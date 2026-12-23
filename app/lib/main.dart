@@ -8,7 +8,8 @@ import 'navigation/level_flow.dart';
 import 'progress/progress.dart';
 import 'progress/progress_repository.dart';
 import 'progress/progress_store.dart';
-import 'screens/level_picker/level_picker.dart';
+import 'screens/start/start_screen.dart';
+import 'screens/station_map/station_map.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'theme/font_licences.dart';
@@ -38,6 +39,7 @@ class _RoboFixAppState extends State<RoboFixApp> {
   ProgressStore? _progress;
   LevelFlow? _flow;
   Settings _settings = const Settings();
+  bool _wasReset = false;
 
   @override
   void initState() {
@@ -66,6 +68,7 @@ class _RoboFixAppState extends State<RoboFixApp> {
       _progress = progress;
       _flow = LevelFlow(content: content, progress: progress);
       _settings = progress.settings;
+      _wasReset = saved.wasReset;
     });
   }
 
@@ -86,7 +89,10 @@ class _RoboFixAppState extends State<RoboFixApp> {
     builder: _withSettings,
     home: switch (_flow) {
       null => const ColoredBox(color: AppColors.cobalt),
-      final flow => LevelPicker(flow: flow, onLanguage: () => _switchLanguage(flow.progress)),
+      final flow => Builder(
+        builder: (context) =>
+            StartScreen(art: flow.content.art, wasReset: _wasReset, onPlay: () => _play(context, flow)),
+      ),
     },
   );
 
@@ -108,8 +114,22 @@ class _RoboFixAppState extends State<RoboFixApp> {
     );
   }
 
-  void _switchLanguage(ProgressStore progress) {
-    final now = _settings.language ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    progress.changeSettings(_settings.withLanguage(now == 'ar' ? 'en' : 'ar'));
+  /// A new player goes straight to the first level. The map is below it.
+  void _play(BuildContext context, LevelFlow flow) {
+    if (!ModalRoute.of(context)!.isCurrent) return;
+    if (_wasReset) setState(() => _wasReset = false);
+    final map = MaterialPageRoute<void>(
+      builder: (context) => StationMap(
+        flow: flow,
+        onBack: () {
+          if (ModalRoute.of(context)!.isCurrent) Navigator.pop(context);
+        },
+      ),
+    );
+    if (flow.progress.isNewPlayer) {
+      unawaited(flow.open(context, GameContent.levels.first, below: map));
+    } else {
+      unawaited(Navigator.push(context, map));
+    }
   }
 }

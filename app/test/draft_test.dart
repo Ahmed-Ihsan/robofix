@@ -23,9 +23,7 @@ void main() {
     return Player(tester);
   }
 
-  void openEverything() => storage.texts[FakeStorage.saveKey] = progressToText(
-    Progress(levels: {for (var n = 1; n <= 9; n++) idOf(n): const LevelProgress(isDone: true)}),
-  );
+  void openEverything() => storage.texts[FakeStorage.saveKey] = progressToText(fixedUpTo(9));
 
   testWidgets('an edit is saved within a second', (tester) async {
     await openApp(tester, storage: storage);
@@ -105,8 +103,11 @@ void main() {
   testWidgets('one damaged draft leaves the others alone', (tester) async {
     openEverything();
     final progress = progressFromText(storage.save!)
-        .withLevel('w1_l02', const LevelProgress().withDraft(programToJson(Program(body: [move('a'), move('b')]))))
-        .withLevel('w1_l03', const LevelProgress().withDraft({'schemaVersion': 1, 'body': 5}));
+        .withLevel(
+          'w1_l02',
+          const LevelProgress(isDone: true).withDraft(programToJson(Program(body: [move('a'), move('b')]))),
+        )
+        .withLevel('w1_l03', const LevelProgress(isDone: true).withDraft({'schemaVersion': 1, 'body': 5}));
     storage.texts[FakeStorage.saveKey] = progressToText(progress);
     await openApp(tester, storage: storage);
     var player = await openLevel(tester, 3);

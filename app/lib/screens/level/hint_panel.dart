@@ -36,10 +36,17 @@ Future<HintChoice?> showHints(
   required HintTracker hints,
   required bool canSkip,
   required ValueChanged<int> onShown,
-}) => showAppSheet<HintChoice>(
-  context,
-  (_) => HintPanel(content: content, level: level, number: number, hints: hints, canSkip: canSkip, onShown: onShown),
-);
+}) {
+  // Before the panel is built, because pages below it listen to [onShown].
+  if (hints.shown == 0) {
+    hints.showNext();
+    onShown(hints.shown);
+  }
+  return showAppSheet<HintChoice>(
+    context,
+    (_) => HintPanel(content: content, level: level, number: number, hints: hints, canSkip: canSkip, onShown: onShown),
+  );
+}
 
 /// One hint at a time. The player decides when to see a bigger one.
 class HintPanel extends StatefulWidget {
@@ -56,6 +63,8 @@ class HintPanel extends StatefulWidget {
   final GameContent content;
   final Level level;
   final int number;
+
+  /// At least one of them is shown.
   final HintTracker hints;
 
   /// Whether there is a level to skip to.
@@ -72,12 +81,6 @@ class _HintPanelState extends State<HintPanel> {
   /// The next hint takes the place of this one, so the second half of a double
   /// tap must not open one more.
   final _sinceBigger = Stopwatch();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.hints.shown == 0) _showNext();
-  }
 
   void _showNext() {
     widget.hints.showNext();

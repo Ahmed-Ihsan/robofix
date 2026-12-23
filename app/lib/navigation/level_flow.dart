@@ -30,8 +30,9 @@ final class LevelFlow {
   bool _isLoading = false;
 
   /// Opens a level over the page of [context], or in place of it if that page
-  /// is a level or came after one.
-  Future<void> open(BuildContext context, int number, {bool isReplay = false}) async {
+  /// is a level or came after one. The page [below] is put under the level, for
+  /// Back.
+  Future<void> open(BuildContext context, int number, {bool isReplay = false, Route<void>? below}) async {
     final from = ModalRoute.of(context)!;
     final navigator = Navigator.of(context);
     if (_isLoading || !from.isCurrent) return;
@@ -43,11 +44,14 @@ final class LevelFlow {
     } on FormatException {
       damaged.value = number;
       if (from is _FlowRoute && from.isCurrent) navigator.pop();
+      if (below != null && from.isCurrent) unawaited(navigator.push(below));
       return;
     } finally {
       _isLoading = false;
     }
-    if (from.isCurrent) _show(navigator, from, _levelRoute(level, number, isReplay: isReplay));
+    if (!from.isCurrent) return;
+    if (below != null) unawaited(navigator.push(below));
+    _show(navigator, from, _levelRoute(level, number, isReplay: isReplay));
   }
 
   void _show(NavigatorState navigator, Route<Object?> from, _FlowRoute route) =>

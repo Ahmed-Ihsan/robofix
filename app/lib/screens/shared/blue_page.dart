@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Scaffold;
 
@@ -93,18 +95,7 @@ class BluePage extends StatelessWidget {
       namesRoute: true,
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: _mostTitleScale,
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: titleFamily,
-            fontFamilyFallback: titleFallback,
-            fontSize: titleSize,
-            height: 1.25,
-            fontWeight: FontWeight.w900,
-            color: AppColors.white,
-          ),
-        ),
+        child: _Title(title, size: titleSize),
       ),
     ),
     ...words,
@@ -116,6 +107,44 @@ class BluePage extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 480),
       child: Column(spacing: 10, crossAxisAlignment: CrossAxisAlignment.stretch, children: buttons),
     ),
+  );
+}
+
+/// A big title that gets smaller when a word is wider than the page. A broken
+/// Arabic word cannot be read.
+class _Title extends StatelessWidget {
+  const _Title(this.title, {required this.size});
+
+  final String title;
+  final double size;
+
+  TextStyle _style(double size) => TextStyle(
+    fontFamily: titleFamily,
+    fontFamilyFallback: titleFallback,
+    fontSize: size,
+    height: 1.25,
+    fontWeight: FontWeight.w900,
+    color: AppColors.white,
+  );
+
+  double _widestWord(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: title.split(' ').join('\n'), style: DefaultTextStyle.of(context).style.merge(_style(size))),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // A little less, so that rounding cannot break the word.
+      final fit = min(1, (box.maxWidth - 1) / _widestWord(context));
+      return Text(title, textAlign: TextAlign.center, style: _style(size * fit));
+    },
   );
 }
 

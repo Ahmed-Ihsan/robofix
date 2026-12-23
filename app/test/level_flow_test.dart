@@ -7,7 +7,7 @@ import 'package:robofix/screens/complete/world_complete.dart';
 import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level/run_controller.dart';
 import 'package:robofix/screens/level/story_sheet.dart';
-import 'package:robofix/screens/level_picker/level_picker.dart';
+import 'package:robofix/screens/station_map/station_map.dart';
 
 import 'progress/fake_storage.dart';
 import 'support/app.dart';
@@ -152,7 +152,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.byType(LevelPicker), findsOneWidget);
+      expect(find.byType(StationMap), findsOneWidget);
       expect(find.byType(LevelComplete), findsNothing);
     });
   });
@@ -180,7 +180,7 @@ void main() {
       expect(shownLevel(tester), 2);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.byType(LevelPicker), findsOneWidget);
+      expect(find.byType(StationMap), findsOneWidget);
     });
 
     testWidgets('Next and then Station map does only one of them', (tester) async {
@@ -195,7 +195,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.byType(LevelComplete), findsNothing);
-      final isOnList = find.byType(LevelPicker).evaluate().isNotEmpty;
+      final isOnList = find.byType(StationMap).evaluate().isNotEmpty;
       final isInLevel = find.byType(LevelScreen).evaluate().isNotEmpty;
       expect(isOnList, isNot(isInLevel));
       expect(tester.takeException(), isNull);
@@ -219,7 +219,7 @@ void main() {
       expect(find.byType(WorldComplete), findsOneWidget);
       await tester.tap(find.text('Station map'));
       await tester.pumpAndSettle();
-      expect(find.byType(LevelPicker), findsOneWidget);
+      expect(find.byType(StationMap), findsOneWidget);
     });
 
     testWidgets('level 10 does not complete a world with a skipped level', (tester) async {

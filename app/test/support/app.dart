@@ -5,7 +5,9 @@ import 'package:robofix/main.dart';
 import 'package:robofix/progress/progress.dart';
 import 'package:robofix/progress/progress_repository.dart';
 import 'package:robofix/progress/progress_store.dart';
+import 'package:robofix/screens/level/level_screen.dart';
 import 'package:robofix/screens/level/story_sheet.dart';
+import 'package:robofix/screens/start/start_screen.dart';
 import 'package:robofix/theme/main_button.dart';
 import 'package:robofix/wiring/game_content.dart';
 
@@ -19,6 +21,10 @@ ProgressStore newProgress([Progress progress = const Progress()]) => ProgressSto
   progress: progress,
   levelIds: [for (final number in GameContent.levels) idOf(number)],
 );
+
+/// The levels up to [number] are fixed.
+Progress fixedUpTo(int number) =>
+    Progress(levels: {for (var n = 1; n <= number; n++) idOf(n): const LevelProgress(isDone: true)});
 
 /// Starts the whole app on a small phone, as after a fresh start of Android.
 Future<void> openApp(
@@ -63,10 +69,20 @@ Future<void> waitForPage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens a level from the list, and closes its story.
+/// Opens a level from Start or the map, and closes its story.
 Future<void> openLevelNumber(WidgetTester tester, int number, {bool closeStory = true}) async {
+  final play = find.byType(StartScreen);
+  if (play.hitTestable().evaluate().isNotEmpty) {
+    await tapAndLoad(tester, find.byType(MainButton));
+    // A new player is in level 1 now.
+    if (find.byType(LevelScreen).evaluate().isNotEmpty) {
+      if (number == 1) return closeStory ? closeTheStory(tester) : null;
+      await closeTheStory(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+  }
   final row = find.byKey(ValueKey('level $number'));
-  await tester.scrollUntilVisible(row, 100);
   await tester.ensureVisible(row);
   await tester.pumpAndSettle();
   await tapAndLoad(tester, row);

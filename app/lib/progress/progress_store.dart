@@ -35,6 +35,12 @@ class ProgressStore extends ChangeNotifier {
     return before.isDone || before.isSkipped || level(id).isDone;
   }
 
+  /// The level to play now: the first that is neither done nor skipped, or the
+  /// first skipped one when only those are left. Null when all are done.
+  String? get presentLevel =>
+      _levelIds.where((id) => !level(id).isDone && !level(id).isSkipped).firstOrNull ??
+      _levelIds.where((id) => !level(id).isDone).firstOrNull;
+
   bool get isNewPlayer => _levelIds.every((id) => !level(id).isDone && !level(id).isSkipped);
   bool get isWorldDone => _levelIds.every((id) => level(id).isDone);
 

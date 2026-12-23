@@ -1,11 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:robofix/l10n/app_text.dart';
+import 'package:robofix/progress/progress_json.dart';
 import 'package:robofix/screens/level/level_header.dart';
 import 'package:robofix/screens/level/level_screen.dart';
-import 'package:robofix/screens/level_picker/level_picker.dart';
+import 'package:robofix/screens/start/start_screen.dart';
+import 'package:robofix/screens/station_map/map_place.dart';
 import 'package:robofix/wiring/game_content.dart';
 
+import 'progress/fake_storage.dart';
 import 'support/app.dart';
 import 'support/levels.dart';
 import 'support/play.dart';
@@ -15,7 +18,7 @@ void main() {
   for (final language in ['en', 'ar']) {
     testWidgets('all levels are played one after the other in $language', (tester) async {
       await openApp(tester, language: language);
-      final text = AppText.of(tester.element(find.byType(LevelPicker)));
+      final text = AppText.of(tester.element(find.byType(StartScreen)));
       await openLevelNumber(tester, 1);
       for (final number in GameContent.levels) {
         expect(tester.widget<LevelHeader>(find.byType(LevelHeader)).number, number);
@@ -39,11 +42,16 @@ void main() {
       await tester.tap(find.text(text.continueLabel));
       await tester.pumpAndSettle();
       expect(find.text(text.worldDone), findsOneWidget);
+      await tester.tap(find.text(text.stationMap));
+      await tester.pumpAndSettle();
+      final places = tester.widgetList<MapPlace>(find.byType(MapPlace));
+      expect(places.map((place) => place.look), List.filled(10, PlaceLook.fixed));
+      expect(tester.takeException(), isNull);
     });
   }
 
   testWidgets('Android Back closes a picker, then Python, then the level', (tester) async {
-    await openApp(tester);
+    await openApp(tester, storage: FakeStorage(progressToText(fixedUpTo(7))));
     await openLevelNumber(tester, 8);
     final player = Player(tester);
     await player.add('core.if');
@@ -79,15 +87,6 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(LevelScreen), findsNothing);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the language button changes every title', (tester) async {
-    await openApp(tester);
-    expect(find.text('Wake up, Bolt!'), findsOneWidget);
-    await tester.tap(find.byTooltip('Language'));
-    await tester.pumpAndSettle();
-    expect(find.text('Wake up, Bolt!'), findsNothing);
-    expect(find.text('المستوى 1'), findsOneWidget);
   });
 
   testWidgets('the clock and battery are light on the blue background', (tester) async {
